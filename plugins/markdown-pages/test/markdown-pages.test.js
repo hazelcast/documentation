@@ -51,7 +51,7 @@ test('writes frontmatter and the converted body next to the HTML', async () => {
     md,
     '---\nurl: "https://docs.hazelcast.com/hazelcast/5.7/maps"\n---\n\n' +
       'For an index of every page in the current release of each product, see [llms.txt](https://docs.hazelcast.com/llms.txt). ' +
-      'Any page in these docs is available as Markdown by adding `.md` to its URL.\n\n' +
+      'Any page in these docs is available as Markdown by appending `.md` to its URL.\n\n' +
       '# Maps\n\nA `map` stores [keys](https://docs.hazelcast.com/hazelcast/5.7/keys).\n',
   )
 })

@@ -24,7 +24,7 @@ const frontmatter = (fields) =>
 // as prompt injection. No `>`: the body uses it only for real quotations.
 const preamble = (siteUrl) =>
   `For an index of every page in the current release of each product, see [llms.txt](${siteUrl}/llms.txt). ` +
-  'Any page in these docs is available as Markdown by adding `.md` to its URL.'
+  'Any page in these docs is available as Markdown by appending `.md` to its URL.'
 
 // Every published page of every version, with its version label. Unlisted pages are skipped: they render noindex, as in llms.txt.
 function publishedDocs (plugins) {
