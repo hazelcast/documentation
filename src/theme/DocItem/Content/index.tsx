@@ -5,8 +5,10 @@ import {useDoc} from '@docusaurus/plugin-content-docs/client';
 import Heading from '@theme/Heading';
 import MDXContent from '@theme/MDXContent';
 import {TitleBadgeRow, BADGE_KEYS} from '@site/src/components/Badge';
+import MarkdownMenu from '@site/src/components/MarkdownMenu';
 
-// Overrides the stock component so frontmatter page-level badges render above the title beside the version badge (see src/components/Badge).
+// Overrides the stock component so frontmatter page-level badges render above the title beside the version badge (see src/components/Badge),
+// with the Markdown menu at the row's right end.
 function useSyntheticTitle(): string | null {
   const {metadata, frontMatter, contentTitle} = useDoc();
   const shouldRender =
@@ -28,7 +30,7 @@ export default function DocItemContent({
   const badges = BADGE_KEYS.filter((key) => fm[key] === true);
   return (
     <>
-      <TitleBadgeRow names={badges} />
+      <TitleBadgeRow names={badges} action={<MarkdownMenu />} />
       <div className={clsx(ThemeClassNames.docs.docMarkdown, 'markdown')}>
         {syntheticTitle && (
           <header>
