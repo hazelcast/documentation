@@ -1,0 +1,136 @@
+'use strict'
+
+// Spec: toMarkdown converts a built page's content root to Markdown in which no block runs into the next. Each
+// container (tabs, admonitions, details, code callouts) has an opening and a closing tag; code keeps its lines,
+// language, and title; component chrome is dropped. Fixtures are trimmed copies of the built HTML.
+
+const test = require('node:test')
+const assert = require('node:assert/strict')
+const { toMarkdown } = require('../convert')
+
+const page = (body) => `<html><body><article><div class="theme-doc-markdown markdown">${body}</div></article></body></html>`
+const convert = (body, options) => toMarkdown(page(body), options)
+
+const codeBlock = (lang, lines) =>
+  `<div class="language-${lang} codeBlockContainer_Ckt0 theme-code-block"><div class=codeBlockContent_bxn0>` +
+  `<div class=codeBlockHeader_i5dE><span class=codeBlockLanguage_WBf3>${lang}</span><button>Copy</button></div>` +
+  `<pre tabindex=0 class="prism-code language-${lang}"><code class=codeBlockLines_p187>` +
+  lines.map((line) => `<div class=token-line><span class="token plain">${line}</span><br></div>`).join('') +
+  '</code></pre></div></div>'
+
+test('returns null without a content root', async () => {
+  assert.equal(await toMarkdown('<html><body><p>x</p></body></html>'), null)
+})
+
+test('drops heading permalinks, empty anchors, and React text separators', async () => {
+  const md = await convert(
+    '<h2 class=anchor id=maps>Maps<a href=#maps class=hash-link aria-label="Direct link to Maps">​</a></h2>' +
+      '<span id=non-stop></span><p>Hazelcast <!-- -->Enterprise<!-- --> Edition</p>',
+  )
+  assert.equal(md, '## Maps\n\nHazelcast Enterprise Edition\n')
+})
+
+test('code block: one line per line, with language and title, and without the language label', async () => {
+  const md = await convert(`<div class=codeBlockTitle_d3dP>Member API</div>${codeBlock('java', ['a();', '  b();'])}`)
+  assert.equal(md, '```java title="Member API"\na();\n  b();\n```\n')
+})
+
+test('code block: a conum stays on its line as (N)', async () => {
+  const md = await convert(
+    '<div class="language-xml theme-code-block"><pre><code><div class=token-line><span>&lt;url/&gt;</span> ' +
+      '<i class=conum data-value=1></i><b>(<!-- -->1<!-- -->)</b><br></div></code></pre></div>',
+  )
+  assert.equal(md, '```xml\n<url/> (1)\n```\n')
+})
+
+test('tabs: every panel, labelled, between <Tabs> and </Tabs>', async () => {
+  const md = await convert(
+    '<div class="theme-tabs-container tabs-container"><ul role=tablist class=tabs>' +
+      '<li role=tab aria-selected=true>XML</li><li role=tab aria-selected=false>Java</li></ul>' +
+      `<div class=margin-top--md><div role=tabpanel>${codeBlock('xml', ['&lt;map/&gt;'])}</div>` +
+      '<div role=tabpanel hidden><p>Use the API.</p></div></div></div><p>After the tabs.</p>',
+  )
+  assert.equal(
+    md,
+    '<Tabs>\n\n<Tab label="XML">\n\n```xml\n<map/>\n```\n\n</Tab>\n\n<Tab label="Java">\n\nUse the API.\n\n</Tab>\n\n</Tabs>\n\nAfter the tabs.\n',
+  )
+})
+
+test('tabs: nested groups convert too', async () => {
+  const group = (label, inner) =>
+    `<div class=tabs-container><ul role=tablist><li role=tab>${label}</li></ul><div><div role=tabpanel>${inner}</div></div></div>`
+  const md = await convert(group('Outer', group('Inner', '<p>Deep</p>')))
+  assert.match(md, /<Tab label="Outer">\n\n<Tabs>\n\n<Tab label="Inner">\n\nDeep\n\n<\/Tab>\n\n<\/Tabs>\n\n<\/Tab>/)
+})
+
+test('admonition: a tag named for its type, with a custom title as an attribute', async () => {
+  const admonition = (type, heading) =>
+    `<div class="theme-admonition theme-admonition-${type} alert"><div class=admonitionHeading_Gvgb>` +
+    `<span class=admonitionIcon_Rf37><svg aria-hidden></svg></span>${heading}</div>` +
+    '<div class=admonitionContent_BuS1><p>Body.</p></div></div>'
+  assert.equal(await convert(admonition('note', 'note')), '<Note>\n\nBody.\n\n</Note>\n')
+  assert.equal(await convert(admonition('caution', 'Deprecated "API"')), '<Caution title="Deprecated &quot;API&quot;">\n\nBody.\n\n</Caution>\n')
+})
+
+test('details: summary with inline code, content unwrapped, closing tag', async () => {
+  const md = await convert(
+    '<details class=details_lb9f data-collapsed=true><summary>Adding to <code>Config</code></summary>' +
+      '<div><div class=collapsibleContent_i85q><p>Inside.</p></div></div></details>',
+  )
+  assert.equal(md, '<details>\n<summary>Adding to `Config`</summary>\n\nInside.\n\n</details>\n')
+})
+
+test('code callouts: a numbered list between <CodeCallouts> tags', async () => {
+  const md = await convert(
+    '<div class=conum-list><div class=conum-item><i class=conum data-value=1></i><b>1</b> <!-- -->Repository.</div>' +
+      '<div class=conum-item><i class=conum data-value=2></i><b>2</b> Version.</div></div>',
+  )
+  assert.equal(md, '<CodeCallouts>\n\n1. Repository.\n2. Version.\n\n</CodeCallouts>\n')
+})
+
+test('inline badge: its label in brackets, without the tooltip', async () => {
+  const md = await convert(
+    '<p>Persistence<span class=badge_WFAO><span class="badge_wkXN trigger_fxE_" aria-label="Enterprise Edition: more information">' +
+      '<svg aria-hidden></svg><span class=content_LbIf>Enterprise Edition</span></span>' +
+      '<span role=note class=popover_Tx9d>This feature requires Hazelcast Enterprise.</span></span> stores data.</p>',
+  )
+  assert.equal(md, 'Persistence (Enterprise Edition) stores data.\n')
+})
+
+test('icon: its aria-label', async () => {
+  const md = await convert(
+    '<table><thead><tr><th>Feature</th><th>Enterprise</th></tr></thead><tbody><tr><td>CP</td>' +
+      '<td><div class=iconContainer_LQjW><svg role=img aria-label=Supported><path d=M0></path></svg></div></td></tr></tbody></table>',
+  )
+  assert.equal(md, '| Feature | Enterprise |\n| - | - |\n| CP | Supported |\n')
+})
+
+test('API reference placeholder: a link to the spec', async () => {
+  const md = await convert('<div class=placeholder_x data-spec-url=/hazelcast/5.7/_attachments/swagger/api.yaml>Loading API reference…</div>', {
+    siteUrl: 'https://docs.hazelcast.com',
+  })
+  assert.equal(md, 'The API reference on this page is generated from an OpenAPI specification: [api.yaml](https://docs.hazelcast.com/hazelcast/5.7/_attachments/swagger/api.yaml).\n')
+})
+
+test('a table with merged cells stays HTML, with its code lines intact and no blank lines', async () => {
+  const md = await convert(
+    '<table><colgroup><col></colgroup><tbody><tr><td colspan=2 class=x>Near Cache: <code><span style=white-space:nowrap>Near</span><wbr><span>Cache</span></code></td></tr>' +
+      `<tr><td>${codeBlock('java', ['a();', '', '  ', 'b();'])}</td><td>-</td></tr></tbody></table>`,
+  )
+  assert.equal(
+    md,
+    '<table><tbody><tr><td colspan="2">Near Cache: <code>NearCache</code></td></tr>' +
+      '<tr><td><pre><code class="language-java">a();\nb();</code></pre></td><td>-</td></tr></tbody></table>\n',
+  )
+})
+
+test('links: absolute, and to the .md copy when the target has one', async () => {
+  const md = await convert('<p><a href=/hazelcast/5.7/maps#ttl>Maps</a>, <a href=/hazelcast/5.2/old>old</a>, <a href=#local>here</a>, <img src=/assets/a.png alt=Diagram></p>', {
+    siteUrl: 'https://docs.hazelcast.com',
+    markdownRoutes: new Set(['/hazelcast/5.7/maps']),
+  })
+  assert.equal(
+    md,
+    '[Maps](https://docs.hazelcast.com/hazelcast/5.7/maps.md#ttl), [old](https://docs.hazelcast.com/hazelcast/5.2/old), [here](#local), ![Diagram](https://docs.hazelcast.com/assets/a.png)\n',
+  )
+})

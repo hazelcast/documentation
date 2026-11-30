@@ -1,7 +1,7 @@
 'use strict'
 
-// Spec: each published docs page gets a .md file next to its .html, holding YAML frontmatter (title, description,
-// url) and the page body converted from the built HTML. Page chrome outside the content root is left out.
+// Spec: each published docs page gets a .md file next to its .html, holding YAML frontmatter (url, version, page
+// badges) and the page body converted from the built HTML, H1 included. Page chrome outside the content root is left out.
 
 const test = require('node:test')
 const assert = require('node:assert/strict')
@@ -49,9 +49,28 @@ test('writes frontmatter and the converted body next to the HTML', async () => {
   const md = fs.readFileSync(path.join(outDir, 'hazelcast/5.7/maps.md'), 'utf8')
   assert.equal(
     md,
-    '---\ntitle: "Maps"\ndescription: "About maps."\nurl: "https://docs.hazelcast.com/hazelcast/5.7/maps"\n---\n\n' +
-      '# Maps\n\nA `map` stores [keys](/hazelcast/5.7/keys).\n',
+    '---\nurl: "https://docs.hazelcast.com/hazelcast/5.7/maps"\n---\n\n' +
+      '# Maps\n\nA `map` stores [keys](https://docs.hazelcast.com/hazelcast/5.7/keys).\n',
   )
+})
+
+test('states the version and page badges in frontmatter, and links sibling pages to their .md copies', async () => {
+  const outDir = site({
+    'hazelcast/5.7/maps.html': page('<p>See <a href=/hazelcast/5.7/keys>keys</a>.</p>'),
+    'hazelcast/5.7/keys.html': page('<p>Keys</p>'),
+  })
+  const docs = [doc('/hazelcast/5.7/maps', { frontMatter: { enterprise: true, beta: false } }), doc('/hazelcast/5.7/keys')]
+  const log = console.log
+  console.log = () => {}
+  try {
+    await markdownPages().postBuild({ outDir, siteConfig: SITE, plugins: [{ name: 'docusaurus-plugin-content-docs', content: { loadedVersions: [{ label: '5.7', docs }] } }] })
+  } finally {
+    console.log = log
+  }
+  const md = fs.readFileSync(path.join(outDir, 'hazelcast/5.7/maps.md'), 'utf8')
+  assert.match(md, /\nversion: "5.7"\nenterprise: true\n---/)
+  assert.doesNotMatch(md, /beta/)
+  assert.match(md, /\[keys\]\(https:\/\/docs.hazelcast.com\/hazelcast\/5.7\/keys.md\)/)
 })
 
 test('writes a version root page, whose permalink ends in a slash, next to its HTML', async () => {
@@ -77,7 +96,7 @@ test('skips unlisted and draft pages', async () => {
 
 test('fails on a page without a content root', async () => {
   const outDir = site({ 'a.html': '<html><body><p>No article</p></body></html>' })
-  await assert.rejects(run(outDir, [doc('/a')]), /no '.theme-doc-markdown' element/)
+  await assert.rejects(run(outDir, [doc('/a')]), /no content root/)
 })
 
 test('fails unless trailingSlash is false', async () => {
