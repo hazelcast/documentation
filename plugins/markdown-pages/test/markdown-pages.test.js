@@ -1,7 +1,7 @@
 'use strict'
 
 // Spec: each published docs page gets a .md file next to its .html, holding YAML frontmatter (url, version, page
-// badges) and the page body converted from the built HTML, H1 included. Page chrome outside the content root is left out.
+// badges), a one-paragraph pointer to llms.txt, and the page body converted from the built HTML, H1 included. Page chrome outside the content root is left out.
 
 const test = require('node:test')
 const assert = require('node:assert/strict')
@@ -50,6 +50,8 @@ test('writes frontmatter and the converted body next to the HTML', async () => {
   assert.equal(
     md,
     '---\nurl: "https://docs.hazelcast.com/hazelcast/5.7/maps"\n---\n\n' +
+      'For an index of every page in the current release of each product, see [llms.txt](https://docs.hazelcast.com/llms.txt). ' +
+      'Any page in these docs is available as Markdown by adding `.md` to its URL.\n\n' +
       '# Maps\n\nA `map` stores [keys](https://docs.hazelcast.com/hazelcast/5.7/keys).\n',
   )
 })
