@@ -62,6 +62,9 @@ The site is hosted on Netlify. Netlify reads its build settings from `netlify.to
 - It sets a cross-origin header on `/api/*`, because the Hazelcast Cloud console fetches `/api/cloud.json` from another domain.
 - It tells browsers to cache files under `/assets/` for a year without checking for a newer copy. Docusaurus puts a content hash in the name of every file there. A changed file therefore always gets a new name.
 - It redirects the per-product sitemaps of the previous Antora site, such as `/sitemap-hazelcast.xml`, to `/sitemap.xml`.
+- It serves each page's Markdown copy, such as `/hazelcast/5.7/maps.md`, as `text/markdown` with a `noindex` header. Search engines index the HTML page instead.
+
+Netlify also runs the edge function in `netlify/edge-functions/markdown-negotiation.js` on requests whose `Accept` header contains `text/markdown`, as some AI agents send. If the header prefers Markdown to HTML, the request gets the page's Markdown copy at the page's own URL. Any other request gets the HTML page. The function runs only on Netlify. The dev server and `npm run serve` do not run it.
 
 The sitemap lists only pages that are their own canonical URL. A page in an older release has the same page in the latest release as its canonical URL, and the sitemap leaves it out. A page that exists only in an older release stays in. Snapshot pages are always left out.
 
@@ -133,7 +136,21 @@ The build writes these files for other systems to read. Do not change their shap
 | File              | Written by                    | Read by                                                                                                                            |
 | ----------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | `/api/cloud.json` | `plugins/cloud-console-index` | The Hazelcast Cloud console, for its in-product help links. Built from the `cloud_*` frontmatter keys on Cloud and tutorial pages. |
-| `/llms.txt`       | `plugins/llms-txt`            | AI tools. It lists the pages of the latest release of each product.                                                                |
+| `/llms.txt`       | `plugins/llms-txt`            | AI tools. It links the Markdown copies of the pages of the latest release of each product.                                         |
+| `/<page>.md`      | `plugins/markdown-pages`      | AI tools. See [Markdown copies of pages](#markdown-copies-of-pages).                                                               |
+
+### Markdown copies of pages
+
+After the build, `plugins/markdown-pages` writes a Markdown copy of each page next to its HTML, e.g. `/hazelcast/5.7/maps.md` next to `/hazelcast/5.7/maps.html`. It converts the built HTML, not the MDX source. Partials, imported examples, and variables are therefore already resolved. Every version in the build gets copies. Unlisted pages and archived versions do not.
+
+AI tools reach the copies in three ways:
+- `/llms.txt` links them.
+- The **Markdown** menu above each page title copies or downloads the page's copy.
+- The edge function described in [Deployment](#deployment) serves the copy at the page's own URL to a request that asks for Markdown.
+
+Each copy starts with frontmatter for the page's URL, version, and page badges, then a sentence that links to `/llms.txt`. Components become tags with an opening and a closing tag, such as `<Tabs>`, `<Tab label="Java">`, `<Note>`, and `<CodeCallouts>`. A table that has merged cells, or a code block in a cell, stays HTML. Markdown tables support neither.
+
+The converter handles each component by the HTML it renders. If you add a component, or change the HTML an existing one renders, update `plugins/markdown-pages/convert.js` and its tests in `plugins/markdown-pages/test/convert.test.js`. Otherwise the component's markup, such as tooltip text or button labels, ends up in the copies as text. The dev server does not write the copies. Run `npm run build` to check them.
 
 ## External content
 
