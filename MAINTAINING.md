@@ -139,11 +139,12 @@ The crawler indexes only the latest release of each product. After a major or mi
 
 The build writes these files for other systems to read. Do not change their shape without checking with the consumer:
 
-| File              | Written by                    | Read by                                                                                                                            |
-| ----------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `/api/cloud.json` | `plugins/cloud-console-index` | The Hazelcast Cloud console, for its in-product help links. Built from the `cloud_*` frontmatter keys on Cloud and tutorial pages. |
-| `/llms.txt`       | `plugins/llms-txt`            | AI tools. It links the Markdown copies of the pages of the latest release of each product.                                         |
-| `/<page>.md`      | `plugins/markdown-pages`      | AI tools. See [Markdown copies of pages](#markdown-copies-of-pages).                                                               |
+| File                            | Written by                    | Read by                                                                                                                             |
+| ------------------------------- | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `/api/cloud.json`               | `plugins/cloud-console-index` | The Hazelcast Cloud console, for its in-product help links. Built from the `cloud_*` frontmatter keys on Cloud and tutorial pages.  |
+| `/llms.txt`                     | `plugins/llms-txt`            | AI tools. It links the Markdown copies of the pages of the latest release of each product, and the index of each version.           |
+| `/<product>/<version>/llms.txt` | `plugins/llms-txt`            | AI tools. It links the Markdown copies of the pages of one version, e.g. `/hazelcast/5.6/llms.txt`. Unversioned products have none. |
+| `/<page>.md`                    | `plugins/markdown-pages`      | AI tools. See [Markdown copies of pages](#markdown-copies-of-pages).                                                                |
 
 ### Markdown copies of pages
 

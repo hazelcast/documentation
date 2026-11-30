@@ -2,7 +2,7 @@
 
 // Spec: /llms.txt follows llmstxt.org (an H1 with the site name, a blockquote summary, then H2 sections of
 // `- [title](url): description` links) and lists every published page of each product's current release, once, in
-// sidebar order. The output is read back with remark, a Markdown parser independent of the generator.
+// sidebar order, after a Versions section linking <version root>/llms.txt, which lists one version's pages the same way. The output is read back with remark, a Markdown parser independent of the generator.
 
 const test = require('node:test')
 const assert = require('node:assert/strict')
@@ -37,7 +37,7 @@ function docsPlugin (id, versions) {
 const tmpDirs = []
 test.after(() => tmpDirs.forEach((dir) => fs.rmSync(dir, {recursive: true, force: true})))
 
-async function generate (plugins, siteConfig = SITE) {
+async function generate (plugins, siteConfig = SITE, file = 'llms.txt') {
   const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'llms-txt-'))
   tmpDirs.push(outDir)
   const log = console.log
@@ -47,7 +47,7 @@ async function generate (plugins, siteConfig = SITE) {
   } finally {
     console.log = log
   }
-  return fs.readFileSync(path.join(outDir, 'llms.txt'), 'utf8')
+  return fs.readFileSync(path.join(outDir, file), 'utf8')
 }
 
 async function parse (text) {
@@ -79,12 +79,14 @@ async function outline (text) {
 const PLATFORM = docsPlugin('hazelcast', [
   {
     isLast: false,
+    versionName: 'current',
     path: '/hazelcast/6.0-snapshot',
     docs: [doc('snapshot-only', '/hazelcast/6.0-snapshot/snapshot-only')],
     sidebars: {defaultSidebar: [{type: 'doc', id: 'snapshot-only'}]},
   },
   {
     isLast: true,
+    versionName: '5.7',
     path: '/hazelcast/5.7',
     docs: [
       doc('intro', '/hazelcast/5.7/intro'),
@@ -113,7 +115,16 @@ const PLATFORM = docsPlugin('hazelcast', [
       ],
     },
   },
+  {
+    isLast: false,
+    versionName: '5.6',
+    path: '/hazelcast/5.6',
+    docs: [doc('old', '/hazelcast/5.6/old')],
+    sidebars: {defaultSidebar: [{type: 'category', label: 'Basics', items: [{type: 'doc', id: 'old'}]}]},
+  },
 ])
+
+const products = (sections) => sections.filter((s) => s.depth === 2 && s.heading !== 'Versions').map((s) => s.heading)
 
 const CLOUD = docsPlugin('cloud', [
   {isLast: true, path: '/cloud', docs: [doc('overview', '/cloud/overview')], sidebars: {defaultSidebar: [{type: 'doc', id: 'overview'}]}},
@@ -130,7 +141,7 @@ test('the file opens with the site title as H1 and the tagline as a blockquote',
 
 test('each product is an H2 named as in the navbar, in navbar order, with its release segment when versioned', async () => {
   const {sections} = await outline(await generate([CLOUD, PLATFORM]))
-  assert.deepEqual(sections.filter((s) => s.depth === 2).map((s) => s.heading), ['Platform 5.7', 'Cloud'])
+  assert.deepEqual(products(sections), ['Platform 5.7', 'Cloud'])
 })
 
 test('a docs instance the navbar does not name is listed last, under its id in title case', async () => {
@@ -138,13 +149,45 @@ test('a docs instance the navbar does not name is listed last, under its id in t
     {isLast: true, path: '/management-center/5.11', docs: [doc('a', '/management-center/5.11/a')], sidebars: {s: [{type: 'doc', id: 'a'}]}},
   ])
   const {sections} = await outline(await generate([other, CLOUD, PLATFORM]))
-  assert.deepEqual(sections.filter((s) => s.depth === 2).map((s) => s.heading), ['Platform 5.7', 'Cloud', 'Management Center 5.11'])
+  assert.deepEqual(products(sections), ['Platform 5.7', 'Cloud', 'Management Center 5.11'])
 })
 
-test('only the release marked isLast is indexed', async () => {
+test('only the pages of the release marked isLast are listed in the root index', async () => {
   const text = await generate([PLATFORM])
   assert.ok(!text.includes('snapshot-only'))
-  assert.ok(!text.includes('/6.0-snapshot/'))
+  assert.ok(!text.includes('/hazelcast/5.6/old'))
+})
+
+test('the root index opens with a Versions section linking each version index of each versioned product', async () => {
+  const {sections} = await outline(await generate([CLOUD, PLATFORM]))
+  const versions = sections.find((s) => s.depth === 2)
+  assert.equal(versions.heading, 'Versions')
+  assert.deepEqual(versions.links.map((l) => [l.text, l.url, l.rest]), [
+    ['Platform 6.0-snapshot', 'https://docs.hazelcast.com/hazelcast/6.0-snapshot/llms.txt', ': Unreleased'],
+    ['Platform 5.7', 'https://docs.hazelcast.com/hazelcast/5.7/llms.txt', ': Current release, listed below'],
+    ['Platform 5.6', 'https://docs.hazelcast.com/hazelcast/5.6/llms.txt', ''],
+  ])
+})
+
+test('a version index has the product and version as H1, links back to the root index, and lists only its own pages', async () => {
+  const text = await generate([PLATFORM], SITE, 'hazelcast/5.6/llms.txt')
+  const {tree, sections} = await outline(text)
+  assert.equal(tree.children[0].depth, 1)
+  assert.equal(textOf(tree.children[0]), 'Platform 5.6')
+  assert.ok(text.includes('[llms.txt](https://docs.hazelcast.com/llms.txt)'))
+  assert.ok(!text.includes('unreleased'))
+  assert.deepEqual(sections.map((s) => [s.heading, s.depth, s.links.map((l) => l.url)]), [
+    ['Platform 5.6', 1, []],
+    ['Basics', 2, ['https://docs.hazelcast.com/hazelcast/5.6/old.md']],
+  ])
+})
+
+test('the snapshot gets a version index that says it is unreleased; an unversioned product gets none', async () => {
+  const text = await generate([PLATFORM], SITE, 'hazelcast/6.0-snapshot/llms.txt')
+  assert.ok(text.includes('This version is unreleased.'))
+  assert.ok(text.includes('/hazelcast/6.0-snapshot/snapshot-only.md)'))
+  await assert.rejects(generate([CLOUD], SITE, 'cloud/llms.txt'), /ENOENT/)
+  assert.ok(!(await generate([CLOUD])).includes('## Versions'))
 })
 
 test('pages follow sidebar order: loose pages, then one H3 per top-level category, then unreachable pages', async () => {
