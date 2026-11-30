@@ -3,8 +3,8 @@
 const path = require('node:path')
 const fs = require('node:fs')
 
-const { normalizeUrl } = require('@docusaurus/utils')
 const { applyTrailingSlash } = require('@docusaurus/utils-common')
+const { productLabels, productLabel, versionIndex } = require('../lib/version-index')
 
 // Emits /llms.txt at build time (llmstxt.org): an H1, a blockquote summary, then one H2 per product listing
 // `- [Title](absolute url): description` entries, all taken from the docs plugin's loaded content. Also emits
@@ -28,23 +28,6 @@ function summarise (text) {
   return (lastSpace > 0 ? cut.slice(0, lastSpace) : cut) + '…'
 }
 
-// 'management-center' -> 'Management Center'; only used for instances the navbar doesn't name.
-const titleCase = (id) =>
-  id.split(/[-_]/).map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')
-
-// Product display names from the navbar, so the index can't drift from the site (`hazelcast` is the URL
-// segment, the product is "Platform"). Only `docSidebar` items name an instance; others fall back to their id.
-function productLabels (siteConfig) {
-  const items = siteConfig.themeConfig?.navbar?.items ?? []
-  const labels = new Map()
-  items.forEach((item, position) => {
-    if (item.type === 'docSidebar' && item.docsPluginId) {
-      labels.set(item.docsPluginId, { label: item.label, position })
-    }
-  })
-  return labels
-}
-
 // The version indexed per component: `isLast`, which src/docsPlugins.ts sets to the newest release, so
 // snapshots are excluded as in the sitemap and canonical. An unversioned component has one version.
 function currentVersion (plugin) {
@@ -54,14 +37,6 @@ function currentVersion (plugin) {
     throw new Error(`[llms-txt] docs instance '${plugin.options.id}' has no version marked isLast`)
   }
   return version
-}
-
-// URL segment the version is served under, or null if unversioned (versioned instances serve one segment
-// below the component root, unversioned ones at the root).
-function versionSegment (plugin, version, baseUrl) {
-  const root = normalizeUrl([baseUrl, plugin.options.routeBasePath])
-  const prefix = root.endsWith('/') ? root : `${root}/`
-  return version.path.startsWith(prefix) ? version.path.slice(prefix.length) : null
 }
 
 // Keyed by id, as sidebar items are. Unlisted pages are omitted: they render noindex.
@@ -137,8 +112,8 @@ function renderSections ({ loose, groups, unreachable }, siteConfig, lines, h) {
   }
 }
 
-const versionName = (index) => (index.segment ? `${index.label} ${index.segment}` : index.label)
-const versionFileUrl = (index, siteConfig) => `${siteConfig.url}${index.version.path}/llms.txt`
+// 'Platform 5.7', or just the label for an unversioned product.
+const versionName = (index) => index.link?.name ?? index.label
 const finish = (lines) => lines.join('\n').replace(/\n+$/, '\n')
 
 // The root index: a link to the index of every version of each versioned product, then each product's current release in full.
@@ -157,7 +132,7 @@ function render (products, siteConfig) {
     lines.push('## Versions', '')
     for (const index of versioned) {
       const note = index.snapshot ? ': Unreleased' : index === index.product.current ? ': Current release, listed below' : ''
-      lines.push(`- [${versionName(index)}](${versionFileUrl(index, siteConfig)})${note}`)
+      lines.push(`- [${index.link.name}](${index.link.url})${note}`)
     }
     lines.push('')
   }
@@ -199,7 +174,7 @@ module.exports = function llmsTxtPlugin () {
         .map((plugin, index) => {
           const id = plugin.options.id
           const named = labels.get(id)
-          const label = named?.label ?? titleCase(id)
+          const label = productLabel(labels, id)
           const last = currentVersion(plugin)
           const product = {
             // Instances the navbar doesn't name sort last, in config order.
@@ -209,17 +184,17 @@ module.exports = function llmsTxtPlugin () {
             product,
             version,
             label,
-            segment: versionSegment(plugin, version, siteConfig.baseUrl),
+            link: versionIndex(plugin, version, siteConfig, labels),
             // Docusaurus names the docs folder's own version 'current'; unless it is the newest release, it is the snapshot.
             snapshot: !version.isLast && version.versionName === 'current',
             ...sections(version, publishedDocs(version)),
           })
           product.current = indexOf(last)
-          // In loadedVersions order: the snapshot, then releases newest first. An unversioned product has no segment
+          // In loadedVersions order: the snapshot, then releases newest first. An unversioned product has no link
           // and no index of its own, because the root index already lists all of it.
           product.versions = plugin.content.loadedVersions
             .map((version) => (version === last ? product.current : indexOf(version)))
-            .filter((v) => v.segment)
+            .filter((v) => v.link)
           return product
         })
         .sort((a, b) => a.order - b.order)
