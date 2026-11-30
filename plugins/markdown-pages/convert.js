@@ -121,17 +121,20 @@ function apiReferences ($, root) {
   })
 }
 
-// GFM tables cannot merge cells; a table that does stays HTML, minus TableCodeBreaks' <span>/<wbr> line-break hints.
+// A GFM table cell holds one line, and cannot merge cells. A table with merged cells or a code block (by now a <pre>,
+// from codeBlocks) stays HTML, minus TableCodeBreaks' <span>/<wbr> line-break hints.
 // It is carried in a <pre data-raw>, because rehype-remark would collapse the newlines in its code anywhere else.
 // Blank lines in its code are dropped: a blank line ends an HTML block, and Markdown parsers would read the rest of the
 // table as Markdown.
-function mergedCellTables ($, root) {
-  root.find('table:has([rowspan], [colspan])').each((_, table) => {
+function htmlTables ($, root) {
+  root.find('table:has([rowspan], [colspan], pre)').each((_, table) => {
     $(table).find('colgroup, wbr').remove()
     $(table).find('span').each((_, span) => { $(span).replaceWith($(span).contents()) })
     $(table).find('*').removeAttr('class').removeAttr('style')
-    $(table).find('pre[data-lang]').each((_, pre) => {
-      $(pre).replaceWith($('<pre></pre>').append($('<code></code>').addClass(`language-${$(pre).attr('data-lang')}`).text($(pre).text().replace(/\n\s*(?=\n)/g, ''))))
+    $(table).find('pre').each((_, pre) => {
+      const code = $('<code></code>').text($(pre).text().replace(/\n\s*(?=\n)/g, ''))
+      if ($(pre).attr('data-lang')) code.addClass(`language-${$(pre).attr('data-lang')}`)
+      $(pre).replaceWith($('<pre></pre>').append(code))
     })
     $(table).replaceWith($('<pre data-raw></pre>').text($.html(table)))
   })
@@ -149,7 +152,7 @@ function links ($, root, { siteUrl, markdownRoutes }) {
 }
 
 // Inline replacements run first, so tab labels, admonition titles, and summaries read clean text.
-const TRANSFORMS = [stripChrome, badges, icons, apiReferences, codeBlocks, tabs, admonitions, details, codeCallouts, mergedCellTables, links]
+const TRANSFORMS = [stripChrome, badges, icons, apiReferences, codeBlocks, tabs, admonitions, details, codeCallouts, htmlTables, links]
 
 // mdast HTML node; at block level remark-stringify puts a blank line on each side.
 const html = (value) => ({ type: 'html', value })
@@ -157,7 +160,7 @@ const capitalize = (s) => s.charAt(0).toUpperCase() + s.slice(1)
 
 // rehype-remark handlers for the placeholders. state.toFlow wraps loose inline content in paragraphs.
 const HANDLERS = {
-  // Only the <pre> elements codeBlocks() and mergedCellTables() wrote exist by now; their only child is text.
+  // Only the <pre> elements codeBlocks() and htmlTables() wrote exist by now; their only child is text.
   pre: (state, node) => {
     const { dataLang, dataTitle, dataRaw } = node.properties
     if (dataRaw !== undefined) return html(node.children.map((c) => c.value).join(''))

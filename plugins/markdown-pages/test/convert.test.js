@@ -124,6 +124,11 @@ test('a table with merged cells stays HTML, with its code lines intact and no bl
   )
 })
 
+test('a table with a code block stays HTML, because a Markdown table cell holds one line', async () => {
+  const md = await convert(`<table><thead><tr><th>3.x</th></tr></thead><tbody><tr><td>${codeBlock('xml', ['&lt;quorum&gt;', '&lt;/quorum&gt;'])}</td></tr></tbody></table>`)
+  assert.equal(md, '<table><thead><tr><th>3.x</th></tr></thead><tbody><tr><td><pre><code class="language-xml">&lt;quorum&gt;\n&lt;/quorum&gt;</code></pre></td></tr></tbody></table>\n')
+})
+
 test('links: absolute, and to the .md copy when the target has one', async () => {
   const md = await convert('<p><a href=/hazelcast/5.7/maps#ttl>Maps</a>, <a href=/hazelcast/5.2/old>old</a>, <a href=#local>here</a>, <img src=/assets/a.png alt=Diagram></p>', {
     siteUrl: 'https://docs.hazelcast.com',
