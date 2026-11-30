@@ -22,9 +22,11 @@ export function prefersMarkdown (accept) {
 
 // What the URL serves without negotiation, marked as varying by Accept: this request asked for Markdown and got HTML.
 // A missing page gets the Markdown 404 instead of the HTML one.
-async function fallback (url, context) {
-  const response = await context.next()
-  if (response.status === 404 || response.status === 410) return notFound(url.origin)
+// The original request is passed again: after context.next() served the .md request, next() alone does not serve the
+// original URL (on Netlify it returned a 404 for the home page).
+async function fallback (request, context) {
+  const response = await context.next(request)
+  if (response.status === 404 || response.status === 410) return notFound(new URL(request.url).origin)
   response.headers.append('Vary', 'Accept')
   return response
 }
@@ -43,7 +45,7 @@ export default async function markdownNegotiation (request, context) {
   headers.set('accept', '*/*')
   const markdown = await context.next(new Request(url, { headers, redirect: 'manual' }))
   // Not a docs page (the home page, a redirect stub, a missing page).
-  if (!markdown.ok) return fallback(url, context)
+  if (!markdown.ok) return fallback(request, context)
   // The .md file's own headers include netlify.toml's noindex, which suits the Markdown at any URL.
   const responseHeaders = new Headers(markdown.headers)
   responseHeaders.set('Content-Type', 'text/markdown; charset=utf-8')
