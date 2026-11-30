@@ -8,6 +8,14 @@
   [headers.values]
     Access-Control-Allow-Origin = "*"
 
+# The Markdown copy of each page (plugins/markdown-pages) is for agents. Search engines index the HTML page instead.
+# netlify/edge-functions/markdown-negotiation.js also serves the copy at the page's URL to requests that ask for Markdown.
+[[headers]]
+  for = "/*.md"
+  [headers.values]
+    Content-Type = "text/markdown; charset=utf-8"
+    X-Robots-Tag = "noindex"
+
 # Every file under /assets/ has a content hash in its name, so a cached copy is never stale.
 [[headers]]
   for = "/assets/*"
