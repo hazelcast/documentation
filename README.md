@@ -87,7 +87,7 @@ The code that builds the site is in these folders:
   -  `src/redirects.ts` holds redirects from old page URLs.
 - `plugins/` holds local Docusaurus plugins.
 - `static/` holds files served as-is, such as `static/_redirects`.
-- `netlify/` holds the Netlify edge functions, with their tests in `netlify/test/`.
+- `netlify/` holds the Netlify edge functions, the code they share in `netlify/lib/`, and their tests in `netlify/test/`.
 - A `test/` folder next to the code holds that code's unit tests, e.g. `plugins/llms-txt/test/`. The top-level `test/helpers/` loads the site's TypeScript and React modules into those tests.
 - `.github/` holds CI workflows and the release script.
 - `AGENTS.md` holds instructions for AI coding agents working in this repo.

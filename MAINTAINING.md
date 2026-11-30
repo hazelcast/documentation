@@ -64,7 +64,13 @@ The site is hosted on Netlify. Netlify reads its build settings from `netlify.to
 - It redirects the per-product sitemaps of the previous Antora site, such as `/sitemap-hazelcast.xml`, to `/sitemap.xml`.
 - It serves each page's Markdown copy, such as `/hazelcast/5.7/maps.md`, as `text/markdown` with a `noindex` header. Search engines index the HTML page instead.
 
-Netlify also runs the edge function in `netlify/edge-functions/markdown-negotiation.js` on requests whose `Accept` header contains `text/markdown`, as some AI agents send. If the header prefers Markdown to HTML, the request gets the page's Markdown copy at the page's own URL. Any other request gets the HTML page. The function runs only on Netlify. The dev server and `npm run serve` do not run it.
+Netlify also runs the edge function in `netlify/edge-functions/markdown-negotiation.js` on requests whose `Accept` header contains `text/markdown`, as some AI agents send. If the header prefers Markdown to HTML, the request gets the page's Markdown copy at the page's own URL. Any other request gets the HTML page.
+
+When an agent requests a URL that has no page, it can get a short Markdown 404 page instead of the HTML one. The Markdown 404 page has status 404 and links to `/llms.txt` and the sitemap. Which request gets it depends on the URL:
+- A request for a URL without `.md`, such as `/hazelcast/5.7/no-such-page`, gets the Markdown 404 page if its `Accept` header prefers Markdown. The `markdown-negotiation.js` function serves it. Any other request for that URL gets the HTML 404 page.
+- A request for a URL that ends in `.md`, such as `/hazelcast/5.7/no-such-page.md`, always gets the Markdown 404 page. The `netlify/edge-functions/markdown-not-found.js` function serves it.
+
+The edge functions run only on Netlify. The dev server and `npm run serve` do not run them.
 
 The sitemap lists only pages that are their own canonical URL. A page in an older release has the same page in the latest release as its canonical URL, and the sitemap leaves it out. A page that exists only in an older release stays in. Snapshot pages are always left out.
 

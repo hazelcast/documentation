@@ -1,3 +1,5 @@
+import { notFound } from '../lib/not-found.js'
+
 // Content negotiation: a request for a page that prefers text/markdown in its Accept header gets the page's
 // Markdown copy (plugins/markdown-pages writes <route>.md next to each <route>.html) at the page's own URL.
 // Agents such as Claude Code send that header; browsers never do, and they get the HTML as before.
@@ -18,9 +20,11 @@ export function prefersMarkdown (accept) {
   return markdown > 0 && markdown >= (q['text/html'] ?? 0)
 }
 
-// The response the URL serves anyway, marked as varying by Accept: this request asked for Markdown and got HTML.
-async function passThrough (context) {
+// What the URL serves without negotiation, marked as varying by Accept: this request asked for Markdown and got HTML.
+// A missing page gets the Markdown 404 instead of the HTML one.
+async function fallback (url, context) {
   const response = await context.next()
+  if (response.status === 404 || response.status === 410) return notFound(url.origin)
   response.headers.append('Vary', 'Accept')
   return response
 }
@@ -38,8 +42,8 @@ export default async function markdownNegotiation (request, context) {
   const headers = new Headers(request.headers)
   headers.set('accept', '*/*')
   const markdown = await context.next(new Request(url, { headers, redirect: 'manual' }))
-  // Not a docs page (the home page, a redirect stub, a 404): serve what the URL serves.
-  if (!markdown.ok) return passThrough(context)
+  // Not a docs page (the home page, a redirect stub, a missing page).
+  if (!markdown.ok) return fallback(url, context)
   // The .md file's own headers include netlify.toml's noindex, which suits the Markdown at any URL.
   const responseHeaders = new Headers(markdown.headers)
   responseHeaders.set('Content-Type', 'text/markdown; charset=utf-8')
