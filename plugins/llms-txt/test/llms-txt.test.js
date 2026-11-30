@@ -162,15 +162,15 @@ test('drafts and unlisted pages are left out, and a page the sidebar reaches twi
   const text = await generate([PLATFORM])
   assert.ok(!text.includes('/draft'))
   assert.ok(!text.includes('/hidden'))
-  assert.equal(text.split('/hazelcast/5.7/intro)').length - 1, 1)
+  assert.equal(text.split('/hazelcast/5.7/intro.md)').length - 1, 1)
 })
 
-test('links are absolute URLs on the site origin, without a trailing slash', async () => {
+test('links are absolute URLs on the site origin, to the Markdown copy, without a trailing slash', async () => {
   const plugin = docsPlugin('cloud', [
     {isLast: true, path: '/cloud', docs: [doc('a', '/cloud/a/')], sidebars: {s: [{type: 'doc', id: 'a'}]}},
   ])
   const {sections} = await outline(await generate([plugin]))
-  assert.equal(sections.find((s) => s.heading === 'Cloud').links[0].url, 'https://docs.hazelcast.com/cloud/a')
+  assert.equal(sections.find((s) => s.heading === 'Cloud').links[0].url, 'https://docs.hazelcast.com/cloud/a.md')
 })
 
 test('a description is one line, capped at 200 characters on a word boundary; a page without one has no colon', async () => {
@@ -188,14 +188,14 @@ test('a description is one line, capped at 200 characters on a word boundary; a 
     },
   ])
   const text = await generate([plugin])
-  const line = (id) => text.split('\n').find((l) => l.includes(`/cloud/${id})`))
+  const line = (id) => text.split('\n').find((l) => l.includes(`/cloud/${id}.md)`))
   assert.ok(line('multi').endsWith('): Line one. Line two.'))
   const description = line('long').split('): ')[1]
   assert.ok(description.length <= 201, 'at most 200 characters plus the ellipsis')
   assert.ok(description.endsWith('…'))
   assert.ok(long.startsWith(description.slice(0, -1)), 'cut at a word boundary of the original')
   assert.ok(!long.startsWith(description.slice(0, -1) + 'x'))
-  assert.ok(line('none').endsWith('(https://docs.hazelcast.com/cloud/none)'))
+  assert.ok(line('none').endsWith('(https://docs.hazelcast.com/cloud/none.md)'))
 })
 
 test('the same input produces byte-identical output', async () => {

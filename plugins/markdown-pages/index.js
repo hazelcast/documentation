@@ -19,6 +19,13 @@ const BADGE_KEYS = ['enterprise', 'beta', 'experimental']
 const frontmatter = (fields) =>
   ['---', ...Object.entries(fields).filter(([, v]) => v).map(([k, v]) => `${k}: ${JSON.stringify(v)}`), '---', ''].join('\n')
 
+// A Markdown page has no site navigation, so it points to the index. Body text, not frontmatter: fetch tools that
+// summarize a page keep visible text more reliably. Neutral wording, because a page that commands the reader reads
+// as prompt injection. No `>`: the body uses it only for real quotations.
+const preamble = (siteUrl) =>
+  `For an index of every page in the current release of each product, see [llms.txt](${siteUrl}/llms.txt). ` +
+  'Any page in these docs is available as Markdown by adding `.md` to its URL.'
+
 // Every published page of every version, with its version label. Unlisted pages are skipped: they render noindex, as in llms.txt.
 function publishedDocs (plugins) {
   return plugins
@@ -57,7 +64,7 @@ module.exports = function markdownPagesPlugin () {
           version: versionLabel,
           ...badges,
         })
-        fs.writeFileSync(htmlPath.replace(/\.html$/, '.md'), `${header}\n${body}`, 'utf8')
+        fs.writeFileSync(htmlPath.replace(/\.html$/, '.md'), `${header}\n${preamble(siteConfig.url)}\n\n${body}`, 'utf8')
       }
       console.log(`[markdown-pages] Wrote ${pages.length} Markdown pages`)
     },
