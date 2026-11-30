@@ -25,7 +25,15 @@ function context (requestUrl, files) {
     const path = new URL(url).pathname
     return path in files ? new Response(files[path].body, { status: files[path].status ?? 200 }) : new Response('<h1>Page Not Found</h1>', { status: 404 })
   }
-  return { next: async (request) => serve(request ? request.url : requestUrl) }
+  // Like Netlify: once next() has served another request, next() without one no longer serves the original URL.
+  let served = false
+  return {
+    next: async (request) => {
+      if (!request && served) return new Response('', { status: 404 })
+      served = true
+      return serve(request ? request.url : requestUrl)
+    },
+  }
 }
 
 async function negotiate (path, files, accept = 'text/markdown') {
