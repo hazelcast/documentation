@@ -11,6 +11,7 @@ import type SearchBarType from '@theme/SearchBar';
 import type {WrapperProps} from '@docusaurus/types';
 import type {DocSearchHit, DocSearchTransformClient} from '@docsearch/react';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
+import {useLocation} from '@docusaurus/router';
 import {useSearchResultUrlProcessor} from '@docusaurus/theme-search-algolia/client';
 import {pushDataLayer} from '@site/src/lib/analytics';
 import styles from './styles.module.css';
@@ -56,6 +57,14 @@ const ATTRIBUTES_TO_RETRIEVE = [
   'url',
   'breadcrumb',
 ];
+
+// The product a page belongs to, from the first path segment after the base URL (`/management-center/...`), or null
+// for pages outside every product, which keep the "All" default.
+function productForPath(pathname: string, baseUrl: string): string | null {
+  const rest = pathname.startsWith(baseUrl) ? pathname.slice(baseUrl.length) : pathname.replace(/^\//, '');
+  const [segment] = rest.split('/');
+  return PRODUCTS.find(({id}) => id === segment)?.id ?? null;
+}
 
 const escapeHtml = (s: string): string =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -216,6 +225,22 @@ export default function SearchBarWrapper(props: Props): ReactNode {
 
   // The modal is portalled outside our tree, so watch for it mounting.
   const [modal, setModal] = useState<HTMLElement | null>(null);
+
+  // Each time the modal opens, scope the search to the product of the current page. Set before the first query runs
+  // (the modal opens on its empty "Recent" screen), so no requery is needed. The filter can still be changed in the modal.
+  const {pathname} = useLocation();
+  const {
+    siteConfig: {baseUrl},
+  } = useDocusaurusContext();
+  const pathnameRef = useRef(pathname);
+  pathnameRef.current = pathname;
+  useEffect(() => {
+    if (!modal) return;
+    const id = productForPath(pathnameRef.current, baseUrl);
+    setSelected(id);
+    facetFilters[0] = filtersFor(id);
+  }, [modal, baseUrl, facetFilters]);
+
   useEffect(() => {
     const find = () => document.querySelector<HTMLElement>('.DocSearch-Modal');
     const observer = new MutationObserver(() => setModal(find()));
