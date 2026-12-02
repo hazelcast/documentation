@@ -159,6 +159,7 @@ This document was generated from comments in the Go code in the api/ directory.
 - [PVCNamePrefix](#pvcnameprefix)
 - [PVCTemplateConfiguration](#pvctemplateconfiguration)
 - [PermissionItem](#permissionitem)
+- [PermissionType](#permissiontype)
 - [PermissionWithName](#permissionwithname)
 - [PersistenceStartupAction](#persistencestartupaction)
 - [Phase](#phase)
@@ -408,7 +409,9 @@ CacheStatus defines the observed state of Cache
 | `priorityGrant` |  | `*bool` | false | - |
 | `onJoinOperation` |  | [`ClientOnJoinOperation`](#clientonjoinoperation) | false | - |
 | `all` |  | [`*PermissionItem`](#permissionitem) | false | - |
-| `permissions` |  | [`map[string][]PermissionWithName`](#permissionwithname) | false | - |
+| `transaction` |  | [`*PermissionItem`](#permissionitem) | false | - |
+| `config` |  | [`*PermissionItem`](#permissionitem) | false | - |
+| `permissions` |  | [`map[PermissionType][]PermissionWithName`](#permissionwithname) | false | - |
 
 [Back to TOC](#table-of-contents)
 
@@ -2652,6 +2655,13 @@ PVCNamePrefix specifies the prefix of existing PVCs
 | --- | --- |
 | `"persistence"` | Persistence format is persistence. |
 | `"hot-restart-persistence"` | HotRestartPersistence format is hot-restart-persistence. |
+
+[Back to TOC](#table-of-contents)
+
+### PermissionType
+
+| Value | Description |
+| --- | --- |
 
 [Back to TOC](#table-of-contents)
 
