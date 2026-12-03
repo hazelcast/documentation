@@ -177,7 +177,7 @@ module.exports = function llmsTxtPlugin () {
           const label = productLabel(labels, id)
           const last = currentVersion(plugin)
           const product = {
-            // Instances the navbar doesn't name sort last, in config order.
+            // Instances without a docSidebar navbar item sort last, in config order.
             order: named?.position ?? afterNavbar + index,
           }
           const indexOf = (version) => ({

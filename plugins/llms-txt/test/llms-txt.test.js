@@ -144,7 +144,7 @@ test('each product is an H2 named as in the navbar, in navbar order, with its re
   assert.deepEqual(products(sections), ['Platform 5.7', 'Cloud'])
 })
 
-test('a docs instance the navbar does not name is listed last, under its id in title case', async () => {
+test('a docs instance without a docSidebar navbar item is listed last, under its id in title case', async () => {
   const other = docsPlugin('management-center', [
     {isLast: true, path: '/management-center/5.11', docs: [doc('a', '/management-center/5.11/a')], sidebars: {s: [{type: 'doc', id: 'a'}]}},
   ])

@@ -5,7 +5,7 @@
 
 const { normalizeUrl } = require('@docusaurus/utils')
 
-// 'management-center' -> 'Management Center'; only used for instances the navbar doesn't name.
+// 'management-center' -> 'Management Center'; only used for instances without a docSidebar navbar item.
 const titleCase = (id) =>
   id.split(/[-_]/).map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')
 
