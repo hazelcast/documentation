@@ -12,8 +12,8 @@ This reference lists all the Hazelcast Platform Operator custom resources. These
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `type` | Type represents how a batch of replication events is considered successfully replicated. | [`AcknowledgementType`](#acknowledgementtype) | false | `ACK_ON_OPERATION_COMPLETE` |
-| `timeout` | Timeout represents the time in milliseconds the source cluster waits for the acknowledgement. After timeout, the events will be resent. | `int32` | false | `60000` |
+| `type` | Represents how a batch of replication events is considered successfully replicated. | [`AcknowledgementType`](#acknowledgementtype) | false | `ACK_ON_OPERATION_COMPLETE` |
+| `timeout` | Represents the time in milliseconds the source cluster waits for the acknowledgement. After timeout, the events will be resent. | `int32` | false | `60000` |
 
 ## `AdvancedNetwork`
 
@@ -29,7 +29,7 @@ This reference lists all the Hazelcast Platform Operator custom resources. These
 | --- | --- | --- | --- | --- |
 | `repository` | Repository to pull [Hazelcast Platform Operator Agent](https://github.com/hazelcast/platform-operator-agent) | `string` | false | `docker.io/hazelcast/platform-operator-agent` |
 | `version` | Version of Hazelcast Platform Operator Agent. | `string` | false | `5.19.0` |
-| `resources` | Compute Resources required by the Agent container. | [`*corev1.ResourceRequirements`](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.32/#resourcerequirements-v1-core) | false | - |
+| `resources` | Compute resources required by the agent container. | [`*corev1.ResourceRequirements`](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.32/#resourcerequirements-v1-core) | false | - |
 
 ## `AttributeConfig`
 
@@ -49,8 +49,8 @@ This reference lists all the Hazelcast Platform Operator custom resources. These
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `size` | Size represents the maximum batch size. | `int32` | false | `500` |
-| `maximumDelay` | MaximumDelay represents the maximum delay in milliseconds. If the batch size is not reached, the events will be sent after the maximum delay. | `int32` | false | `1000` |
+| `size` | Represents the maximum batch size. | `int32` | false | `500` |
+| `maximumDelay` | Represents the maximum delay in milliseconds. If the batch size is not reached, the events will be sent after the maximum delay. | `int32` | false | `1000` |
 
 ## `BitmapIndexOptionsConfig`
 
@@ -70,11 +70,11 @@ This reference lists all the Hazelcast Platform Operator custom resources. These
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `secret` | secret is a deprecated alias for secretName. | `string` | false | - |
+| `secret` | `secret` is a deprecated alias for `secretName`. | `string` | false | - |
 
 ## `BucketSource`
 
-BucketSource defines the configuration for a single cloud storage bucket.
+`BucketSource` defines the configuration for a single cloud storage bucket.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
@@ -87,13 +87,13 @@ CPSubsystem contains the configuration of a component of a Hazelcast that builds
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `sessionTTLSeconds` | SessionTTLSeconds is the duration for a CP session to be kept alive after the last received heartbeat. Must be greater than or equal to SessionHeartbeatIntervalSeconds and smaller than or equal to MissingCpMemberAutoRemovalSeconds. | `*int32` | false | - |
-| `sessionHeartbeatIntervalSeconds` | SessionHeartbeatIntervalSeconds Interval in seconds for the periodically committed CP session heartbeats. Must be smaller than SessionTTLSeconds. | `*int32` | false | - |
-| `missingCpMemberAutoRemovalSeconds` | MissingCpMemberAutoRemovalSeconds is the duration in seconds to wait before automatically removing a missing CP member from the CP Subsystem. | `*int32` | false | - |
+| `sessionTTLSeconds` | Duration for a CP session to be kept alive after the last received heartbeat. Must be greater than or equal to `sessionHeartbeatIntervalSeconds` and smaller than or equal to `missingCpMemberAutoRemovalSeconds`. | `*int32` | false | - |
+| `sessionHeartbeatIntervalSeconds` | Interval in seconds for the periodically committed CP session heartbeats. Must be smaller than `sessionTTLSeconds`. | `*int32` | false | - |
+| `missingCpMemberAutoRemovalSeconds` | Duration in seconds to wait before automatically removing a missing CP member from the CP Subsystem. | `*int32` | false | - |
 | `failOnIndeterminateOperationState` | FailOnIndeterminateOperationState indicated whether CP Subsystem operations use at-least-once and at-most-once execution guarantees. | `*bool` | false | - |
-| `dataLoadTimeoutSeconds` | DataLoadTimeoutSeconds is the timeout duration in seconds for CP members to restore their persisted data from disk | `*int32` | false | - |
+| `dataLoadTimeoutSeconds` | Timeout duration in seconds for CP members to restore their persisted data from disk. | `*int32` | false | - |
 | `pvc` | PVC is the configuration of PersistenceVolumeClaim. | [`*PvcConfiguration`](#pvcconfiguration) | false | - |
-| `pvcName` | PVCName is the name of the mounted PVC | `string` | false | - |
+| `pvcName` | Name of the mounted PVC. | `string` | false | - |
 
 ## `Cache`
 
@@ -107,7 +107,7 @@ Cache is the Schema for the caches API
 
 ## `CacheList`
 
-CacheList contains a list of Cache
+`CacheList` contains a list of `Cache`.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
@@ -121,25 +121,25 @@ CacheSpec defines the desired state of Cache It cannot be updated after the Cach
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
 | `name` | Name of the data structure config to be created. If empty, CR name will be used. It cannot be updated after the config is created successfully. | `string` | false | - |
-| `hazelcastResourceName` | HazelcastResourceName defines the name of the Hazelcast resource that this resource is created for. | `string` | true | - |
+| `hazelcastResourceName` | Defines the name of the `Hazelcast` resource that this resource is created for. | `string` | true | - |
 | `backupCount` | Number of synchronous backups. | `*int32` | false | `1` |
 | `asyncBackupCount` | Number of asynchronous backups. | `int32` | false | `0` |
 | `userCodeNamespace` | Name of the User Code Namespace applied to this instance | `string` | false | - |
-| `keyType` | Class name of the key type | `string` | false | - |
-| `valueType` | Class name of the value type | `string` | false | - |
+| `keyType` | Class name of the key type. | `string` | false | - |
+| `valueType` | Class name of the value type. | `string` | false | - |
 | `persistenceEnabled` | When enabled, cache data will be persisted. | `bool` | false | `false` |
-| `inMemoryFormat` | InMemoryFormat specifies in which format data will be stored in your cache | [`InMemoryFormatType`](#inmemoryformattype) | false | `BINARY` |
-| `eventJournal` | EventJournal specifies event journal configuration of the Cache | [`*EventJournal`](#eventjournal) | false | - |
+| `inMemoryFormat` | Specifies in which format data will be stored in your cache. | [`InMemoryFormatType`](#inmemoryformattype) | false | `BINARY` |
+| `eventJournal` | Specifies event journal configuration of the cache. | [`*EventJournal`](#eventjournal) | false | - |
 
 ## `CacheStatus`
 
-CacheStatus defines the observed state of Cache
+`CacheStatus` defines the observed state of `Cache`.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `state` | State of the data structure | [`DataStructureConfigState`](#datastructureconfigstate) | false | - |
-| `message` | Message explaining the current state | `string` | false | - |
-| `memberStatuses` | Holds status of data structure for each Hazelcast member | [`map[string]DataStructureConfigState`](#datastructureconfigstate) | false | - |
+| `state` | State of the data structure. | [`DataStructureConfigState`](#datastructureconfigstate) | false | - |
+| `message` | Message explaining the current state. | `string` | false | - |
+| `memberStatuses` | Holds status of data structure for each Hazelcast member. | [`map[string]DataStructureConfigState`](#datastructureconfigstate) | false | - |
 
 ## `ClientAuthentication`
 
@@ -171,28 +171,28 @@ CacheStatus defines the observed state of Cache
 
 ## `ClientTLS`
 
-ClientTLS is used for client TLS configuration in Hazelcast CR
+`ClientTLS` is used for client TLS configuration in `Hazelcast` CR.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
 | `secretName` | Name of the secret with TLS certificate and key. | `string` | true | - |
-| `clientAuthentication` | Mutual authentication configuration for the client. It is None by default which means the client side of connection is not authenticated. | [`MutualAuthentication`](#mutualauthentication) | false | `None` |
+| `clientAuthentication` | Mutual authentication configuration for the client. It is `None` by default which means the client side of connection is not authenticated. | [`MutualAuthentication`](#mutualauthentication) | false | `None` |
 | `keyMaterialDuration` |  | [`*metav1.Duration`](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.32/#duration-v1-meta) | false | - |
 
 ### Deprecated {/* #deprecated-2 */}
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `mutualAuthentication` | mutualAuthentication is deprecated. Use clientAuthentication field instead. Mutual authentication configuration. It’s None by default which means the client side of connection is not authenticated. | [`MutualAuthentication`](#mutualauthentication) | false | - |
+| `mutualAuthentication` | `mutualAuthentication` is deprecated. Use `clientAuthentication` field instead. Mutual authentication configuration. It’s `None` by default which means the client side of connection is not authenticated. | [`MutualAuthentication`](#mutualauthentication) | false | - |
 
 ## `CompactSerializationConfig`
 
-CompactSerializationConfig is the configuration for the Hazelcast Compact serialization.
+`CompactSerializationConfig` is the configuration for the Hazelcast Compact serialization.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `serializers` | Serializers is the list of explicit serializers to be registered. | `[]string` | false | - |
-| `classes` | Classes is the list of class names for which a zero-config serializer will be registered, without implementing an explicit serializer. | `[]string` | false | - |
+| `serializers` | List of explicit serializers to be registered. | `[]string` | false | - |
+| `classes` | List of class names for which a zero-config serializer will be registered, without implementing an explicit serializer. | `[]string` | false | - |
 
 ## `CronHotBackup`
 
@@ -206,7 +206,7 @@ CronHotBackup is the Schema for the cronhotbackups API
 
 ## `CronHotBackupList`
 
-CronHotBackupList contains a list of CronHotBackup
+`CronHotBackupList` contains a list of `CronHotBackup`.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
@@ -215,7 +215,7 @@ CronHotBackupList contains a list of CronHotBackup
 
 ## `CronHotBackupSpec`
 
-CronHotBackupSpec defines the desired state of CronHotBackup
+`CronHotBackupSpec` defines the desired state of `CronHotBackup`.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
@@ -223,11 +223,11 @@ CronHotBackupSpec defines the desired state of CronHotBackup
 | `hotBackupTemplate` | Specifies the hot backup that will be created when executing a CronHotBackup. | [`HotBackupTemplateSpec`](#hotbackuptemplatespec) | true | - |
 | `successfulHotBackupsHistoryLimit` | The number of successful finished hot backups to retain. | `*int32` | false | `5` |
 | `failedHotBackupsHistoryLimit` | The number of failed finished hot backups to retain. | `*int32` | false | `3` |
-| `suspend` | When true, CronHotBackup will stop creating HotBackup CRs until it is disabled | `bool` | false | `false` |
+| `suspend` | When `true`, `CronHotBackup` will stop creating `HotBackup` CRs until it is disabled. | `bool` | false | `false` |
 
 ## `CronHotBackupStatus`
 
-CronHotBackupStatus defines the observed state of CronHotBackup
+`CronHotBackupStatus` defines the observed state of `CronHotBackup`.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
@@ -236,21 +236,21 @@ CronHotBackupStatus defines the observed state of CronHotBackup
 
 ## `CustomConfig`
 
-CustomConfig contains the name of the custom configuration object
+`CustomConfig` contains the name of the custom configuration object.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `customConfigCmName` | Name of the ConfigMap with the Hazelcast custom configuration. This configuration from the ConfigMap might be overridden by the Hazelcast CR configuration. | `string` | false | - |
+| `customConfigCmName` | Name of the ConfigMap with the Hazelcast custom configuration. This configuration from the ConfigMap might be overridden by the `Hazelcast` CR configuration. | `string` | false | - |
 | `customConfigSecretName` | Name of the Secret with the Hazelcast custom configuration. This configuration from the ConfigMap might be overridden by the Hazelcast CR configuration. | `string` | false | - |
 
 ## `DataStructureSpec`
 
-DataStructureSpec is a common spec for data structures.
+`DataStructureSpec` is a common spec for data structures.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
 | `name` | Name of the data structure config to be created. If empty, CR name will be used. It cannot be updated after the config is created successfully. | `string` | false | - |
-| `hazelcastResourceName` | HazelcastResourceName defines the name of the Hazelcast resource that this resource is created for. | `string` | true | - |
+| `hazelcastResourceName` | Defines the name of the `Hazelcast` resource that this resource is created for. | `string` | true | - |
 | `backupCount` | Number of synchronous backups. | `*int32` | false | `1` |
 | `asyncBackupCount` | Number of asynchronous backups. | `int32` | false | `0` |
 | `userCodeNamespace` | Name of the User Code Namespace applied to this instance | `string` | false | - |
@@ -259,13 +259,13 @@ DataStructureSpec is a common spec for data structures.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `state` | State of the data structure | [`DataStructureConfigState`](#datastructureconfigstate) | false | - |
-| `message` | Message explaining the current state | `string` | false | - |
-| `memberStatuses` | Holds status of data structure for each Hazelcast member | [`map[string]DataStructureConfigState`](#datastructureconfigstate) | false | - |
+| `state` | State of the data structure. | [`DataStructureConfigState`](#datastructureconfigstate) | false | - |
+| `message` | Message explaining the current state. | `string` | false | - |
+| `memberStatuses` | Holds status of data structure for each Hazelcast member. | [`map[string]DataStructureConfigState`](#datastructureconfigstate) | false | - |
 
 ## `Diagnostics`
 
-Diagnostics configures the diagnostics logging.
+`Diagnostics` configures the diagnostics logging.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
@@ -273,10 +273,10 @@ Diagnostics configures the diagnostics logging.
 | `includeEpochTime` |  | `*bool` | false | `true` |
 | `maxRolledFileSize` |  | `*resource.Quantity` | true | `50M` |
 | `maxRolledFileCount` |  | `int32` | true | `10` |
-| `fileNamePrefix` | FileNamePrefix is the prefix of the diagnostics logs file. | `string` | false | - |
-| `pluginProperties` | PluginProperties specifies the properties for the diagnostics plugin. | `map[string]string` | false | - |
+| `fileNamePrefix` | Prefix of the diagnostics logs file. | `string` | false | - |
+| `pluginProperties` | Specifies the properties for the diagnostics plugin. | `map[string]string` | false | - |
 | `autoOffTimerInMinutes` | AutoOffTimerInMinutes if present, sets the time in minuter after which the diagnostic logging will be turned off. | `*int32` | false | - |
-| `pvcName` | PVCName is the name of the PVC. | `string` | false | - |
+| `pvcName` | Name of the PVC. | `string` | false | - |
 
 ## `DiagnosticsFileConfiguration`
 
@@ -284,13 +284,13 @@ Diagnostics configures the diagnostics logging.
 | --- | --- | --- | --- | --- |
 | `maxRolledFileSizeInMB` |  | `int32` | true | `50` |
 | `maxRolledFileCount` |  | `int32` | true | `10` |
-| `fileNamePrefix` | FileNamePrefix is the prefix of the diagnostics logs file. | `string` | false | - |
+| `fileNamePrefix` | Prefix of the diagnostics logs file. | `string` | false | - |
 
 ## `DurableExecutorServiceConfiguration`
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `name` | The name of the executor service | `string` | false | `default` |
+| `name` | The name of the executor service. | `string` | false | `default` |
 | `poolSize` | The number of executor threads per member. | `int32` | false | `16` |
 | `durability` | Durability of the executor. | `int32` | false | `1` |
 | `capacity` | Capacity of the executor task per partition. | `int32` | false | `100` |
@@ -300,16 +300,16 @@ Diagnostics configures the diagnostics logging.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `className` | ClassName is the fully qualified name of the class that implements any of the Listener interface. | `string` | true | - |
-| `includeValues` | IncludeValues is an optional attribute that indicates whether the event will contain the map value. Defaults to true. | `*bool` | false | `true` |
-| `local` | Local is an optional attribute that indicates whether the map on the local member can be listened to. Defaults to false. | `bool` | false | `false` |
+| `className` | Fully qualified name of the class that implements any of the Listener interface. | `string` | true | - |
+| `includeValues` | Optional attribute that indicates whether the event will contain the map value. Defaults to `true`. | `*bool` | false | `true` |
+| `local` | Optional attribute that indicates whether the map on the local member can be listened to. Defaults to `false`. | `bool` | false | `false` |
 
 ## `EventJournal`
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `capacity` | Capacity sets the capacity of the ringbuffer underlying the event journal. | `int32` | false | `10000` |
-| `timeToLiveSeconds` | TimeToLiveSeconds indicates how long the items remain in the event journal before they are expired. | `int32` | false | `0` |
+| `capacity` | Sets the capacity of the ringbuffer underlying the event journal. | `int32` | false | `10000` |
+| `timeToLiveSeconds` | Indicates how long the items remain in the event journal before they are expired. | `int32` | false | `0` |
 
 ## `EvictionConfig`
 
@@ -317,20 +317,20 @@ Diagnostics configures the diagnostics logging.
 | --- | --- | --- | --- | --- |
 | `evictionPolicy` | Eviction policy to be applied when map reaches its max size according to the max size policy. | [`EvictionPolicyType`](#evictionpolicytype) | false | `NONE` |
 | `maxSize` | Max size of the map. | `int32` | false | `0` |
-| `maxSizePolicy` | Policy for deciding if the maxSize is reached. | [`MaxSizePolicyType`](#maxsizepolicytype) | false | `PER_NODE` |
+| `maxSizePolicy` | Policy for deciding if the `maxSize` is reached. | [`MaxSizePolicyType`](#maxsizepolicytype) | false | `PER_NODE` |
 
 ## `ExecutorServiceConfiguration`
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `name` | The name of the executor service | `string` | false | `default` |
+| `name` | The name of the executor service. | `string` | false | `default` |
 | `poolSize` | The number of executor threads per member. | `int32` | false | `8` |
 | `queueCapacity` | Task queue capacity of the executor. | `int32` | false | `0` |
 | `userCodeNamespace` | Name of the User Code Namespace applied to this instance | `string` | false | - |
 
 ## `ExposeExternallyConfiguration`
 
-ExposeExternallyConfiguration defines how to expose Hazelcast cluster to external clients
+`ExposeExternallyConfiguration` defines how to expose Hazelcast cluster to external clients.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
@@ -340,23 +340,23 @@ ExposeExternallyConfiguration defines how to expose Hazelcast cluster to externa
 
 ## `ExternalConnectivityConfiguration`
 
-ExternalConnectivityConfiguration defines how to expose Management Center pod.
+`ExternalConnectivityConfiguration` defines how to expose Management Center pod.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
 | `serviceType` | How Management Center is exposed. Valid values are: - "ClusterIP" - "NodePort" - "LoadBalancer" (default) | [`ExternalConnectivityServiceType`](#externalconnectivityservicetype) | false | - |
-| `ingress` | Ingress configuration of Management Center | [`*ExternalConnectivityIngress`](#externalconnectivityingress) | false | - |
-| `route` | OpenShift Route configuration of Management Center | [`*ExternalConnectivityRoute`](#externalconnectivityroute) | false | - |
+| `ingress` | Ingress configuration of Management Center. | [`*ExternalConnectivityIngress`](#externalconnectivityingress) | false | - |
+| `route` | OpenShift Route configuration of Management Center. | [`*ExternalConnectivityRoute`](#externalconnectivityroute) | false | - |
 
 ### Deprecated {/* #deprecated-3 */}
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `type` | type is a deprecated alias for serviceType. | [`ExternalConnectivityServiceType`](#externalconnectivityservicetype) | false | - |
+| `type` | `type` is a deprecated alias for `serviceType`. | [`ExternalConnectivityServiceType`](#externalconnectivityservicetype) | false | - |
 
 ## `ExternalConnectivityIngress`
 
-ExternalConnectivityIngress defines ingress configuration of Management Center
+`ExternalConnectivityIngress` defines ingress configuration of Management Center.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
@@ -367,19 +367,19 @@ ExternalConnectivityIngress defines ingress configuration of Management Center
 
 ## `ExternalConnectivityRoute`
 
-ExternalConnectivityRoute defines OpenShift route configuration of Management Center
+`ExternalConnectivityRoute` defines OpenShift route configuration of Management Center.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `hostname` | Hostname of Management Center exposed by route. Openshift routers will use this hostname to route inbound traffic. | `string` | true | - |
+| `hostname` | Hostname of Management Center exposed by route. OpenShift routers will use this hostname to route inbound traffic. | `string` | true | - |
 
 ## `GlobalSerializer`
 
-GlobalSerializer is registered as a fallback serializer to handle all other objects if a serializer cannot be located for them.
+`GlobalSerializer` is registered as a fallback serializer to handle all other objects if a serializer cannot be located for them.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `overrideJavaSerialization` | If set to true, will replace the internal Java serialization. | `*bool` | false | - |
+| `overrideJavaSerialization` | If set to `true`, will replace the internal Java serialization. | `*bool` | false | - |
 | `className` | Class name of the GlobalSerializer. | `string` | true | - |
 
 ## `Hazelcast`
@@ -396,14 +396,14 @@ Hazelcast is the Schema for the hazelcasts API
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `name` | Name of the Hazelcast cluster that Management Center will connect to, default is dev. | `string` | false | `dev` |
-| `address` | IP address or DNS name of the Hazelcast cluster. If the cluster is exposed with a service name in a different namespace, use the following syntax "\<service-name\>.\<service-namespace\>". | `string` | true | - |
+| `name` | Name of the Hazelcast cluster that Management Center will connect to, default is `dev`. | `string` | false | `dev` |
+| `address` | IP address or DNS name of the Hazelcast cluster. If the cluster is exposed with a service name in a different namespace, use the following syntax `<service-name>.<service-namespace>`. | `string` | true | - |
 | `tls` | TLS client configuration. | [`*MCClientTLS`](#mcclienttls) | false | - |
 | `security` | Security client configuration. | [`*ClientSecurity`](#clientsecurity) | false | - |
 
 ## `HazelcastClusterStatus`
 
-HazelcastClusterStatus defines the status of the Hazelcast cluster
+`HazelcastClusterStatus` defines the status of the Hazelcast cluster.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
@@ -421,7 +421,7 @@ HazelcastEndpoint is the Schema for the hazelcastendpoints API
 
 ## `HazelcastEndpointList`
 
-HazelcastEndpointList contains a list of HazelcastEndpoint
+`HazelcastEndpointList` contains a list of `HazelcastEndpoint`.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
@@ -430,17 +430,17 @@ HazelcastEndpointList contains a list of HazelcastEndpoint
 
 ## `HazelcastEndpointSpec`
 
-HazelcastEndpointSpec defines the desired state of HazelcastEndpoint
+`HazelcastEndpointSpec` defines the desired state of `HazelcastEndpoint`.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `type` | Type defines the endpoint connection. It is used to identify the target of the endpoint. | [`HazelcastEndpointType`](#hazelcastendpointtype) | true | - |
+| `type` | Defines the endpoint connection. It is used to identify the target of the endpoint. | [`HazelcastEndpointType`](#hazelcastendpointtype) | true | - |
 | `port` | Port of the endpoint. | `int32` | true | - |
-| `hazelcastResourceName` | HazelcastResourceName defines the name of the Hazelcast resource that this resource is created for. | `string` | true | - |
+| `hazelcastResourceName` | Defines the name of the `Hazelcast` resource that this resource is created for. | `string` | true | - |
 
 ## `HazelcastEndpointStatus`
 
-HazelcastEndpointStatus defines the observed state of HazelcastEndpoint
+`HazelcastEndpointStatus` defines the observed state of `HazelcastEndpoint`.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
@@ -448,7 +448,7 @@ HazelcastEndpointStatus defines the observed state of HazelcastEndpoint
 
 ## `HazelcastList`
 
-HazelcastList contains a list of Hazelcast
+`HazelcastList` contains a list of `Hazelcast`.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
@@ -457,23 +457,23 @@ HazelcastList contains a list of Hazelcast
 
 ## `HazelcastMemberStatus`
 
-HazelcastMemberStatus defines the observed state of the individual Hazelcast member.
+`HazelcastMemberStatus` defines the observed state of the individual Hazelcast member.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `podName` | PodName is the name of the Hazelcast member pod. | `string` | false | - |
-| `uid` | Uid is the unique member identifier within the cluster. | `string` | false | - |
-| `ip` | Ip is the IP address of the member within the cluster. | `string` | false | - |
-| `version` | Version represents the Hazelcast version of the member. | `string` | false | - |
-| `state` | State represents the observed state of the member. | [`NodeState`](#nodestate) | false | - |
+| `podName` | Name of the Hazelcast member pod. | `string` | false | - |
+| `uid` | Unique member identifier within the cluster. | `string` | false | - |
+| `ip` | IP address of the member within the cluster. | `string` | false | - |
+| `version` | Represents the Hazelcast version of the member. | `string` | false | - |
+| `state` | Represents the observed state of the member. | [`NodeState`](#nodestate) | false | - |
 | `master` | Master flag is set to true if the member is master. | `bool` | false | - |
-| `lite` | Lite is the flag that is true when the member is lite-member. | `bool` | false | - |
-| `ownedPartitions` | OwnedPartitions represents the partitions count on the member. | `int32` | false | - |
-| `connected` | Ready is the flag that is set to true when the member is successfully started, connected to cluster and ready to accept connections. | `bool` | false | - |
-| `message` | Message contains the optional message with the details of the cluster state. | `string` | false | - |
-| `reason` | Reason contains the optional reason of member crash or restart. | `string` | false | - |
-| `restartCount` | RestartCount is the number of times the member has been restarted. | `int32` | false | - |
-| `diagnosticsEnabled` | DiagnosticsEnabled indicates the status of diagnostic logging configuration. | `bool` | false | - |
+| `lite` | Flag that is `true` when the member is lite-member. | `bool` | false | - |
+| `ownedPartitions` | Represents the partitions count on the member. | `int32` | false | - |
+| `connected` | Flag that is set to `true` when the member is successfully started, connected to cluster and ready to accept connections. | `bool` | false | - |
+| `message` | Contains the optional message with the details of the cluster state. | `string` | false | - |
+| `reason` | Contains the optional reason of member crash or restart. | `string` | false | - |
+| `restartCount` | Number of times the member has been restarted. | `int32` | false | - |
+| `diagnosticsEnabled` | Indicates the status of diagnostic logging configuration. | `bool` | false | - |
 
 ## `HazelcastPersistenceConfiguration`
 
@@ -484,88 +484,88 @@ HazelcastPersistenceConfiguration contains the configuration for Hazelcast Persi
 | `clusterDataRecoveryPolicy` | Configuration of the cluster recovery strategy. | [`DataRecoveryPolicyType`](#datarecoverypolicytype) | false | `PartialRecoveryMostComplete` |
 | `dataRecoveryTimeout` | DataRecoveryTimeout is timeout for each step of data recovery in seconds. Maximum timeout is equal to DataRecoveryTimeout\*2 (for each step: validation and data-load). | `int32` | false | - |
 | `pvc` | Configuration of PersistenceVolumeClaim. | [`*PvcConfiguration`](#pvcconfiguration) | false | - |
-| `pvcName` | PVCName is the name of the mounted PVC | `string` | false | - |
-| `restore` | Restore configuration | [`RestoreConfiguration`](#restoreconfiguration) | false | `{}` |
+| `pvcName` | Name of the mounted PVC. | `string` | false | - |
+| `restore` | Restore configuration. | [`RestoreConfiguration`](#restoreconfiguration) | false | `{}` |
 
 ### Deprecated {/* #deprecated-4 */}
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `baseDir` | BaseDir is deprecated. Use restore.localConfig to restore from a local backup. | `string` | false | - |
+| `baseDir` | `baseDir` is deprecated. Use `restore.localConfig` to restore from a local backup. | `string` | false | - |
 | `startupAction` | DEPRECATED: DeprecatedStartupAction is deprecated. Use ClusterDataRecoveryPolicy PartialRecoveryMostComplete instead. DeprecatedStartupAction represents the action triggered when the cluster starts to force the cluster startup. | [`PersistenceStartupAction`](#persistencestartupaction) | false | - |
 
 ## `HazelcastSpec`
 
-HazelcastSpec defines the desired state of Hazelcast
+`HazelcastSpec` defines the desired state of `Hazelcast`.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
 | `clusterSize` | Number of Hazelcast members in the cluster. | `*int32` | false | `3` |
 | `repository` | Repository to pull the Hazelcast Platform image from. | `string` | false | `docker.io/hazelcast/hazelcast-enterprise` |
 | `version` | Version of Hazelcast Platform. | `string` | false | `5.7.1` |
-| `imagePullPolicy` | Pull policy for the Hazelcast Platform image | [`corev1.PullPolicy`](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.32/#pullpolicy-v1-core) | false | `IfNotPresent` |
-| `imagePullSecrets` | Image pull secrets for the Hazelcast Platform image | [`[]corev1.LocalObjectReference`](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.32/#localobjectreference-v1-core) | false | - |
+| `imagePullPolicy` | Pull policy for the Hazelcast Platform image. | [`corev1.PullPolicy`](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.32/#pullpolicy-v1-core) | false | `IfNotPresent` |
+| `imagePullSecrets` | Image pull secrets for the Hazelcast Platform image. | [`[]corev1.LocalObjectReference`](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.32/#localobjectreference-v1-core) | false | - |
 | `licenseKeySecretName` | Name of the secret with Hazelcast Enterprise License Key. | `string` | true | - |
 | `exposeExternally` | Configuration to expose Hazelcast cluster to external clients. | [`*ExposeExternallyConfiguration`](#exposeexternallyconfiguration) | false | - |
 | `clusterName` | Name of the Hazelcast cluster. | `string` | false | `dev` |
-| `scheduling` | Scheduling details | [`*SchedulingConfiguration`](#schedulingconfiguration) | false | - |
-| `resources` | Compute Resources required by the Hazelcast container. | [`*corev1.ResourceRequirements`](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.32/#resourcerequirements-v1-core) | false | - |
-| `persistence` | Persistence configuration | [`*HazelcastPersistenceConfiguration`](#hazelcastpersistenceconfiguration) | false | - |
+| `scheduling` | Scheduling details. | [`*SchedulingConfiguration`](#schedulingconfiguration) | false | - |
+| `resources` | Compute resources required by the Hazelcast container. | [`*corev1.ResourceRequirements`](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.32/#resourcerequirements-v1-core) | false | - |
+| `persistence` | Persistence configuration. | [`*HazelcastPersistenceConfiguration`](#hazelcastpersistenceconfiguration) | false | - |
 | `agent` | B&R Agent configurations | [`AgentConfiguration`](#agentconfiguration) | false | - |
 | `initContainer` | InitContainer configurations. | [`*InitContainerConfiguration`](#initcontainerconfiguration) | false | - |
-| `jet` | Jet Engine configuration | [`*JetEngineConfiguration`](#jetengineconfiguration) | false | `{enabled: true, resourceUploadEnabled: false}` |
-| `executorServices` | Java Executor Service configurations, see [Java Executor Service](/hazelcast/latest/computing/executor-service) | [`[]ExecutorServiceConfiguration`](#executorserviceconfiguration) | false | - |
-| `durableExecutorServices` | Durable Executor Service configurations, see [Durable Executor Service](/hazelcast/latest/computing/durable-executor-service) | [`[]DurableExecutorServiceConfiguration`](#durableexecutorserviceconfiguration) | false | - |
-| `scheduledExecutorServices` | Scheduled Executor Service configurations, see [Scheduled Executor Service](/hazelcast/latest/computing/scheduled-executor-service) | [`[]ScheduledExecutorServiceConfiguration`](#scheduledexecutorserviceconfiguration) | false | - |
-| `properties` | Hazelcast system properties, see [System properties](/hazelcast/latest/system-properties) | `map[string]string` | false | - |
-| `loggingLevel` | Logging level for Hazelcast members | [`LoggingLevel`](#logginglevel) | false | `INFO` |
+| `jet` | Jet engine configuration. | [`*JetEngineConfiguration`](#jetengineconfiguration) | false | `{enabled: true, resourceUploadEnabled: false}` |
+| `executorServices` | Java Executor Service configurations. See [Java Executor Service](/hazelcast/latest/computing/executor-service). | [`[]ExecutorServiceConfiguration`](#executorserviceconfiguration) | false | - |
+| `durableExecutorServices` | Durable Executor Service configurations. See [Durable Executor Service](/hazelcast/latest/computing/durable-executor-service). | [`[]DurableExecutorServiceConfiguration`](#durableexecutorserviceconfiguration) | false | - |
+| `scheduledExecutorServices` | Scheduled Executor Service configurations. See [Scheduled Executor Service](/hazelcast/latest/computing/scheduled-executor-service). | [`[]ScheduledExecutorServiceConfiguration`](#scheduledexecutorserviceconfiguration) | false | - |
+| `properties` | Hazelcast system properties. See [System properties](/hazelcast/latest/system-properties). | `map[string]string` | false | - |
+| `loggingLevel` | Logging level for Hazelcast members. | [`LoggingLevel`](#logginglevel) | false | `INFO` |
 | `loggingConfiguration` | LoggingConfiguration specify the logging configuration file to be mounted to the Hazelcast members. | [`*LoggingConfiguration`](#loggingconfiguration) | false | - |
-| `highAvailabilityMode` | Configuration to create clusters resilient to node and zone failures | [`HighAvailabilityMode`](#highavailabilitymode) | false | - |
-| `jvm` | Hazelcast JVM configuration | [`*JVMConfiguration`](#jvmconfiguration) | false | - |
+| `highAvailabilityMode` | Configuration to create clusters resilient to node and zone failures. | [`HighAvailabilityMode`](#highavailabilitymode) | false | - |
+| `jvm` | Hazelcast JVM configuration. | [`*JVMConfiguration`](#jvmconfiguration) | false | - |
 | `nativeMemory` | Hazelcast Native Memory (HD Memory) configuration | [`*NativeMemoryConfiguration`](#nativememoryconfiguration) | false | - |
-| `advancedNetwork` | Hazelcast Advanced Network configuration | [`*AdvancedNetwork`](#advancednetwork) | false | - |
+| `advancedNetwork` | Hazelcast Advanced Network configuration. | [`*AdvancedNetwork`](#advancednetwork) | false | - |
 | `managementCenter` | Hazelcast Management Center Configuration | [`*ManagementCenterConfig`](#managementcenterconfig) | false | - |
-| `tls` | Hazelcast TLS configuration | [`*TLS`](#tls) | false | - |
-| `serialization` | Hazelcast serialization configuration | [`*SerializationConfig`](#serializationconfig) | false | - |
-| `customConfigCmName` | Name of the ConfigMap with the Hazelcast custom configuration. This configuration from the ConfigMap might be overridden by the Hazelcast CR configuration. | `string` | false | - |
+| `tls` | Hazelcast TLS configuration. | [`*TLS`](#tls) | false | - |
+| `serialization` | Hazelcast serialization configuration. | [`*SerializationConfig`](#serializationconfig) | false | - |
+| `customConfigCmName` | Name of the ConfigMap with the Hazelcast custom configuration. This configuration from the ConfigMap might be overridden by the `Hazelcast` CR configuration. | `string` | false | - |
 | `customConfigSecretName` | Name of the Secret with the Hazelcast custom configuration. This configuration from the ConfigMap might be overridden by the Hazelcast CR configuration. | `string` | false | - |
-| `sql` | Hazelcast SQL configuration | [`*SQL`](#sql) | false | - |
+| `sql` | Hazelcast SQL configuration. | [`*SQL`](#sql) | false | - |
 | `annotations` | Hazelcast Kubernetes resource annotations | `map[string]string` | false | - |
 | `labels` | Hazelcast Kubernetes resource labels | `map[string]string` | false | - |
 | `serviceAccountName` | ServiceAccountName is the name of the ServiceAccount to use to run Hazelcast cluster. More info: [Configure Service Accounts for Pods](https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/) | `string` | false | - |
-| `cpSubsystem` | CPSubsystem is the configuration of the Hazelcast CP Subsystem. | [`*CPSubsystem`](#cpsubsystem) | false | - |
+| `cpSubsystem` | Configuration of the Hazelcast CP Subsystem. | [`*CPSubsystem`](#cpsubsystem) | false | - |
 | `userCodeNamespaces` | UserCodeNamespaces provide a container for Java classpath resources, such as user code and accompanying artifacts like property files | [`*UserCodeNamespacesConfig`](#usercodenamespacesconfig) | false | - |
-| `env` | Env configuration of environment variables | [`[]corev1.EnvVar`](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.32/#envvar-v1-core) | false | - |
-| `envFrom` | EnvFrom defines sources to populate environment variables in the Hazelcast container. Allows referencing entire ConfigMaps or Secrets. | [`[]corev1.EnvFromSource`](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.32/#envfromsource-v1-core) | false | - |
+| `env` | Configuration of environment variables. | [`[]corev1.EnvVar`](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.32/#envvar-v1-core) | false | - |
+| `envFrom` | Defines sources to populate environment variables in the Hazelcast container. Allows referencing entire ConfigMaps or Secrets. | [`[]corev1.EnvFromSource`](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.32/#envfromsource-v1-core) | false | - |
 | `liteMember` |  | [`*LiteMember`](#litemember) | false | - |
 | `security` |  | [`*Security`](#security) | false | - |
 | `diagnostics` |  | [`*Diagnostics`](#diagnostics) | false | - |
-| `persistenceVolumeClaims` | PersistenceVolumeClaims specifies the PVCs that will be created and attached to the created StatefulSet. | [`[]PVCTemplateConfiguration`](#pvctemplateconfiguration) | false | - |
-| `kubernetesMaster` | KubernetesMaster is the URL of the Kubernetes master used by the Hazelcast discovery plugin to discover other members. Defaults to `https://kubernetes.default.svc`. | `string` | false | - |
-| `ipFamily` | IPFamily selects the network stack for Hazelcast members. | [`IPFamily`](#ipfamily) | false | `IPv4` |
+| `persistenceVolumeClaims` | Specifies the PVCs that will be created and attached to the created StatefulSet. | [`[]PVCTemplateConfiguration`](#pvctemplateconfiguration) | false | - |
+| `kubernetesMaster` | URL of the Kubernetes master used by the Hazelcast discovery plugin to discover other members. Defaults to `https://kubernetes.default.svc`. | `string` | false | - |
+| `ipFamily` | Selects the network stack for Hazelcast members. | [`IPFamily`](#ipfamily) | false | `IPv4` |
 | `moduleDeployment` | ModuleDeployment defines the modules to Download into CLASSPATH | [`*ModuleDeploymentConfiguration`](#moduledeploymentconfiguration) | false | - |
 
 ### Deprecated {/* #deprecated-5 */}
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `licenseKeySecret` | licenseKeySecret is a deprecated alias for licenseKeySecretName. | `string` | false | - |
+| `licenseKeySecret` | `licenseKeySecret` is a deprecated alias for `licenseKeySecretName`. | `string` | false | - |
 | `userCodeDeployment` | User Codes to Download into CLASSPATH | [`*UserCodeDeploymentConfig`](#usercodedeploymentconfig) | false | - |
 
 ## `HazelcastStatus`
 
-HazelcastStatus defines the observed state of Hazelcast
+`HazelcastStatus` defines the observed state of `Hazelcast`.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
 | `clusterSize` | Number of Hazelcast members in the cluster. | `int32` | false | - |
 | `liteMemberCount` | Number of Hazelcast lite members in the cluster. | `int32` | false | - |
-| `selector` | Selector is a label selector used by HorizontalPodAutoscaler to autoscale Hazelcast resource. | `string` | false | - |
-| `phase` | Phase of the Hazelcast cluster | [`Phase`](#phase) | false | - |
-| `hazelcastClusterStatus` | Status of the Hazelcast cluster | [`HazelcastClusterStatus`](#hazelcastclusterstatus) | false | - |
-| `message` | Message about the Hazelcast cluster state | `string` | false | - |
-| `members` | Status of Hazelcast members | [`[]HazelcastMemberStatus`](#hazelcastmemberstatus) | false | - |
-| `restore` | Status of restore process of the Hazelcast cluster | [`RestoreStatus`](#restorestatus) | false | `{}` |
+| `selector` | Label selector used by HorizontalPodAutoscaler to autoscale `Hazelcast` resource. | `string` | false | - |
+| `phase` | Phase of the Hazelcast cluster. | [`Phase`](#phase) | false | - |
+| `hazelcastClusterStatus` | Status of the Hazelcast cluster. | [`HazelcastClusterStatus`](#hazelcastclusterstatus) | false | - |
+| `message` | Message about the Hazelcast cluster state. | `string` | false | - |
+| `members` | Status of Hazelcast members. | [`[]HazelcastMemberStatus`](#hazelcastmemberstatus) | false | - |
+| `restore` | Status of restore process of the Hazelcast cluster. | [`RestoreStatus`](#restorestatus) | false | `{}` |
 
 ## `HotBackup`
 
@@ -579,7 +579,7 @@ HotBackup is the Schema for the hot backup API
 
 ## `HotBackupList`
 
-HotBackupList contains a list of HotBackup
+`HotBackupList` contains a list of `HotBackup`.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
@@ -588,11 +588,11 @@ HotBackupList contains a list of HotBackup
 
 ## `HotBackupSpec`
 
-HotBackupSpec defines the Spec of HotBackup
+`HotBackupSpec` defines the Spec of `HotBackup`.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `hazelcastResourceName` | HazelcastResourceName defines the name of the Hazelcast resource | `string` | true | - |
+| `hazelcastResourceName` | Defines the name of the `Hazelcast` resource. | `string` | true | - |
 | `bucketURI` | URL of the bucket to download HotBackup folders. AWS S3, GCP Bucket and Azure Blob storage buckets are supported. Example bucket URIs: - AWS S3     -\> s3://bucket-name/path/to/folder - GCP Bucket -\> gs://bucket-name/path/to/folder - Azure Blob -\> azblob://bucket-name/path/to/folder | `string` | false | - |
 | `secretName` | Name of the secret with credentials for cloud providers. | `string` | false | - |
 
@@ -600,11 +600,11 @@ HotBackupSpec defines the Spec of HotBackup
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `secret` | secret is a deprecated alias for secretName. | `string` | false | - |
+| `secret` | `secret` is a deprecated alias for `secretName`. | `string` | false | - |
 
 ## `HotBackupStatus`
 
-HotBackupStatus defines the observed state of HotBackup
+`HotBackupStatus` defines the observed state of `HotBackup`.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
@@ -625,15 +625,15 @@ HotBackupStatus defines the observed state of HotBackup
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
 | `name` | Name of the index config. | `string` | false | - |
-| `type` | Type of the index. See [Indexing Maps](/hazelcast/latest/query/indexing-maps#index-types) | [`IndexType`](#indextype) | true | - |
+| `type` | Type of the index. See [Indexing Maps](/hazelcast/latest/query/indexing-maps#index-types). | [`IndexType`](#indextype) | true | - |
 | `attributes` | Attributes of the index. At least one attribute is required; duplicates are not allowed. | `[]string` | true | - |
-| `bitMapIndexOptions` | Options for "BITMAP" index type only. See [Indexing Maps](/hazelcast/latest/query/indexing-maps#configuring-bitmap-indexes) | [`*BitmapIndexOptionsConfig`](#bitmapindexoptionsconfig) | false | - |
+| `bitMapIndexOptions` | Options for `BITMAP` index type only. See [Indexing Maps](/hazelcast/latest/query/indexing-maps#configuring-bitmap-indexes). | [`*BitmapIndexOptionsConfig`](#bitmapindexoptionsconfig) | false | - |
 
 ## `InitContainerConfiguration`
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `resources` | Compute Resources required by the Hazelcast init container. | [`*corev1.ResourceRequirements`](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.32/#resourcerequirements-v1-core) | false | - |
+| `resources` | Compute resources required by the Hazelcast init container. | [`*corev1.ResourceRequirements`](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.32/#resourcerequirements-v1-core) | false | - |
 
 ## `JAASAuthItem`
 
@@ -650,53 +650,53 @@ Contains the fields of [`corev1.LocalObjectReference`](https://kubernetes.io/doc
 
 ## `JAASPropertyFromSource`
 
-JAASPropertyFromSource represents the source for the JAAS Properties
+`JAASPropertyFromSource` represents the source for the JAAS Properties.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `configMapRef` | The ConfigMap to select from | [`*JAASPropertiesSource`](#jaaspropertiessource) | false | - |
-| `secretRef` | The Secret to select from | [`*JAASPropertiesSource`](#jaaspropertiessource) | false | - |
+| `configMapRef` | The ConfigMap to select from. | [`*JAASPropertiesSource`](#jaaspropertiessource) | false | - |
+| `secretRef` | The Secret to select from. | [`*JAASPropertiesSource`](#jaaspropertiessource) | false | - |
 
 ## `JVMConfiguration`
 
-JVMConfiguration is a Hazelcast JVM configuration
+`JVMConfiguration` is a Hazelcast JVM configuration.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `memory` | Memory is a JVM memory configuration | [`*JVMMemoryConfiguration`](#jvmmemoryconfiguration) | false | - |
-| `gc` | GC is for configuring JVM Garbage Collector | [`*JVMGCConfiguration`](#jvmgcconfiguration) | false | - |
-| `args` | Args is for arbitrary JVM arguments | `[]string` | false | - |
-| `debug` | Debug configures remote JVM debugging. | [`*JVMDebugConfiguration`](#jvmdebugconfiguration) | false | - |
+| `memory` | JVM memory configuration. | [`*JVMMemoryConfiguration`](#jvmmemoryconfiguration) | false | - |
+| `gc` | For configuring JVM Garbage Collector. | [`*JVMGCConfiguration`](#jvmgcconfiguration) | false | - |
+| `args` | For arbitrary JVM arguments. | `[]string` | false | - |
+| `debug` | Configures remote JVM debugging. | [`*JVMDebugConfiguration`](#jvmdebugconfiguration) | false | - |
 
 ## `JVMDebugConfiguration`
 
-JVMDebugConfiguration configures remote JVM debugging via JDWP.
+`JVMDebugConfiguration` configures remote JVM debugging via JDWP.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `enabled` | Enabled turns on JVM debug mode. | `*bool` | false | - |
-| `port` | Port is the TCP port the JVM listens on for debugger connections (listen mode) | `*int32` | false | `5005` |
-| `suspend` | Suspend when true blocks JVM startup until a debugger connects. Pods may remain NotReady until a debugger attaches | `*bool` | false | - |
+| `enabled` | Turns on JVM debug mode. | `*bool` | false | - |
+| `port` | TCP port the JVM listens on for debugger connections (listen mode). | `*int32` | false | `5005` |
+| `suspend` | When `true`, blocks JVM startup until a debugger connects. Pods may remain `NotReady` until a debugger attaches. | `*bool` | false | - |
 | `attach` | Attach is the host:port of a listening debugger (attach mode). When set, the JVM connects out to the debugger instead of listening in the pod | `string` | false | - |
 
 ## `JVMGCConfiguration`
 
-JVMGCConfiguration is for configuring JVM Garbage Collector
+`JVMGCConfiguration` is for configuring JVM Garbage Collector.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `logging` | Logging enables logging when set to true | `*bool` | false | - |
-| `collector` | Collector is the Garbage Collector type | [`*GCType`](#gctype) | false | - |
+| `logging` | Enables logging when set to `true`. | `*bool` | false | - |
+| `collector` | Garbage Collector type. | [`*GCType`](#gctype) | false | - |
 
 ## `JVMMemoryConfiguration`
 
-JVMMemoryConfiguration is a JVM memory configuration
+`JVMMemoryConfiguration` is a JVM memory configuration.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `initialRAMPercentage` | InitialRAMPercentage configures JVM initial heap size | `*string` | false | - |
-| `minRAMPercentage` | MinRAMPercentage sets the minimum heap size for a JVM | `*string` | false | - |
-| `maxRAMPercentage` | MaxRAMPercentage sets the maximum heap size for a JVM | `*string` | false | - |
+| `initialRAMPercentage` | Configures JVM initial heap size. | `*string` | false | - |
+| `minRAMPercentage` | Sets the minimum heap size for a JVM. | `*string` | false | - |
+| `maxRAMPercentage` | Sets the maximum heap size for a JVM. | `*string` | false | - |
 
 ## `JavaFilterConfig`
 
@@ -717,8 +717,8 @@ JVMMemoryConfiguration is a JVM memory configuration
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `enabled` | When false, disables Jet Engine. | `*bool` | false | `true` |
-| `resourceUploadEnabled` | When true, enables resource uploading for Jet jobs. | `bool` | false | `false` |
+| `enabled` | When `false`, disables the Jet engine. | `*bool` | false | `true` |
+| `resourceUploadEnabled` | When `true`, enables resource uploading for Jet jobs. | `bool` | false | `false` |
 | `bucketConfigs` | Bucket configs from where the JAR files will be downloaded. | [`[]BucketSource`](#bucketsource) | false | - |
 | `configMaps` | Names of the list of ConfigMaps. Files in each ConfigMap will be downloaded. | `[]string` | false | - |
 | `remoteURLs` | List of URLs from where the files will be downloaded. | `[]string` | false | - |
@@ -729,12 +729,12 @@ JVMMemoryConfiguration is a JVM memory configuration
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `cooperativeThreadCount` | The number of threads Jet creates in its cooperative multithreading pool. Its default value is the number of cores | `*int32` | false | - |
+| `cooperativeThreadCount` | The number of threads Jet creates in its cooperative multithreading pool. Its default value is the number of cores. | `*int32` | false | - |
 | `flowControlPeriodMillis` | The duration of the interval between flow-control packets. | `int32` | false | `100` |
-| `backupCount` | The number of synchronous backups to configure on the IMap that Jet needs internally to store job metadata and snapshots. | `int32` | false | `1` |
+| `backupCount` | The number of synchronous backups to configure on the `IMap` that Jet needs internally to store job metadata and snapshots. | `int32` | false | `1` |
 | `scaleUpDelayMillis` | The delay after which the auto-scaled jobs restart if a new member joins the cluster. | `int32` | false | `10000` |
 | `losslessRestartEnabled` | Specifies whether the Lossless Cluster Restart feature is enabled. | `bool` | false | `false` |
-| `maxProcessorAccumulatedRecords` | Specifies the maximum number of records that can be accumulated by any single processor instance. Default value is Long.MAX\_VALUE | `*int64` | false | - |
+| `maxProcessorAccumulatedRecords` | Specifies the maximum number of records that can be accumulated by any single processor instance. Default value is `Long.MAX_VALUE`. | `*int64` | false | - |
 
 ## `JetJob`
 
@@ -748,7 +748,7 @@ JetJob is the Schema for the jetjobs API
 
 ## `JetJobList`
 
-JetJobList contains a list of JetJob
+`JetJobList` contains a list of `JetJob`.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
@@ -767,7 +767,7 @@ JetJobSnapshot is the Schema for the jetjobsnapshots API
 
 ## `JetJobSnapshotList`
 
-JetJobSnapshotList contains a list of JetJobSnapshot
+`JetJobSnapshotList` contains a list of `JetJobSnapshot`.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
@@ -776,44 +776,44 @@ JetJobSnapshotList contains a list of JetJobSnapshot
 
 ## `JetJobSnapshotSpec`
 
-JetJobSnapshotSpec defines the desired state of JetJobSnapshot
+`JetJobSnapshotSpec` defines the desired state of `JetJobSnapshot`.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `name` | Name of the exported snapshot | `string` | false | - |
-| `cancelJob` | CancelJob determines whether the job is canceled after exporting snapshot | `bool` | false | `false` |
-| `jetJobResourceName` | JetJobResourceName is the name of the JetJob CR where the Snapshot is exported from | `string` | true | - |
+| `name` | Name of the exported snapshot. | `string` | false | - |
+| `cancelJob` | Determines whether the job is canceled after exporting snapshot. | `bool` | false | `false` |
+| `jetJobResourceName` | Name of the `JetJob` CR where the snapshot is exported from. | `string` | true | - |
 
 ## `JetJobSnapshotStatus`
 
-JetJobSnapshotStatus defines the observed state of JetJobSnapshot
+`JetJobSnapshotStatus` defines the observed state of `JetJobSnapshot`.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
 | `state` |  | [`JetJobSnapshotState`](#jetjobsnapshotstate) | false | - |
 | `message` |  | `string` | false | - |
 | `creationTime` |  | [`*metav1.Time`](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.32/#time-v1-meta) | false | - |
-| `hazelcastResourceName` | HazelcastResourceName defines the name of the Hazelcast resource that JetJobSnapshot is applied to. | `string` | false | - |
+| `hazelcastResourceName` | Defines the name of the `Hazelcast` resource that `JetJobSnapshot` is applied to. | `string` | false | - |
 
 ## `JetJobSpec`
 
-JetJobSpec defines the desired state of JetJob
+`JetJobSpec` defines the desired state of `JetJob`.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
 | `name` | Name of the JetJob to be created. If empty, CR name will be used. It cannot be updated after the config is created successfully. | `string` | false | - |
 | `hazelcastResourceName` | HazelcastResourceName defines the name of the Hazelcast resource that this resource is created for. | `string` | true | - |
-| `state` | State is used to manage the job state. | [`JetJobState`](#jetjobstate) | true | `Running` |
+| `state` | Used to manage the job state. | [`JetJobState`](#jetjobstate) | true | `Running` |
 | `jarName` | JarName specify the name of the Jar to run that is present on the member. | `string` | true | - |
 | `mainClass` | MainClass is the name of the main class that will be run on the submitted job. | `string` | false | - |
 | `initialSnapshotResourceName` | InitialSnapshotResourceName specify the name of the JetJobSnapshot object from which the JetJob is initialized. | `string` | false | - |
-| `parameters` | Parameters to be passed to Jet Job. | `[]string` | false | - |
+| `parameters` | Parameters to be passed to the Jet job. | `[]string` | false | - |
 | `bucketConfig` | Bucket config from where the JAR files will be downloaded. | [`*BucketConfiguration`](#bucketconfiguration) | false | - |
 | `remoteURL` | URL from where the file will be downloaded. | `string` | false | - |
 
 ## `JetJobStatus`
 
-JetJobStatus defines the observed state of JetJob
+`JetJobStatus` defines the observed state of `JetJob`.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
@@ -835,7 +835,7 @@ JetJobStatus defines the observed state of JetJob
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `url` | URL of your LDAP server, including schema (ldap:// or ldaps://) and port. | `string` | true | - |
+| `url` | URL of your LDAP server, including schema (`ldap://` or `ldaps://`) and port. | `string` | true | - |
 | `credentialsSecretName` | CredentialsSecretName is the name of the secret that contains username and password of a user that has admin privileges on the LDAP server. The username must be the DN of the user. It is used to connect to the server when authenticating users. | `string` | true | - |
 | `userDN` | DN to be used for searching users. | `string` | true | - |
 | `groupDN` | DN to be used for searching groups. | `string` | true | - |
@@ -843,10 +843,10 @@ JetJobStatus defines the observed state of JetJob
 | `userGroups` | Members of these groups and its nested groups have read and write privileges on the Management Center. | `[]string` | true | - |
 | `readonlyUserGroups` | Members of these groups and its nested groups have only read privilege on the Management Center. | `[]string` | true | - |
 | `metricsOnlyGroups` | Members of these groups and its nested groups have the privilege to see only the metrics on the Management Center. | `[]string` | true | - |
-| `userSearchFilter` | LDAP search filter expression to search for the users. For example, uid=\{0\} searches for a username that matches with the uid attribute. | `string` | true | - |
-| `groupSearchFilter` | LDAP search filter expression to search for the groups. For example, uniquemember=\{0\} searches for a group that matches with the uniquemember attribute. | `string` | true | - |
-| `nestedGroupSearch` | NestedGroupSearch enables searching for nested LDAP groups. | `bool` | true | `true` |
-| `tls` | TLS configures the TLS connection for LDAP. | [`*LdapTLS`](#ldaptls) | false | - |
+| `userSearchFilter` | LDAP search filter expression to search for the users. For example, `uid={0}` searches for a username that matches with the uid attribute. | `string` | true | - |
+| `groupSearchFilter` | LDAP search filter expression to search for the groups. For example, `uniquemember={0}` searches for a group that matches with the uniquemember attribute. | `string` | true | - |
+| `nestedGroupSearch` | Enables searching for nested LDAP groups. | `bool` | true | `true` |
+| `tls` | Configures the TLS connection for LDAP. | [`*LdapTLS`](#ldaptls) | false | - |
 
 ## `LdapTLS`
 
@@ -860,15 +860,15 @@ JetJobStatus defines the observed state of JetJob
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
 | `count` |  | `int32` | true | - |
-| `scheduling` | Scheduling details | [`*SchedulingConfiguration`](#schedulingconfiguration) | false | - |
-| `jvm` | Hazelcast JVM configuration | [`*JVMConfiguration`](#jvmconfiguration) | false | - |
-| `resources` | Compute Resources required by the Hazelcast container. | [`*corev1.ResourceRequirements`](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.32/#resourcerequirements-v1-core) | false | - |
-| `env` | Env configuration of environment variables | [`[]corev1.EnvVar`](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.32/#envvar-v1-core) | false | - |
-| `envFrom` | EnvFrom defines sources to populate environment variables in the Hazelcast lite member container. Allows referencing entire ConfigMaps or Secrets. | [`[]corev1.EnvFromSource`](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.32/#envfromsource-v1-core) | false | - |
+| `scheduling` | Scheduling details. | [`*SchedulingConfiguration`](#schedulingconfiguration) | false | - |
+| `jvm` | Hazelcast JVM configuration. | [`*JVMConfiguration`](#jvmconfiguration) | false | - |
+| `resources` | Compute resources required by the Hazelcast container. | [`*corev1.ResourceRequirements`](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.32/#resourcerequirements-v1-core) | false | - |
+| `env` | Configuration of environment variables. | [`[]corev1.EnvVar`](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.32/#envvar-v1-core) | false | - |
+| `envFrom` | Defines sources to populate environment variables in the Hazelcast lite member container. Allows referencing entire ConfigMaps or Secrets. | [`[]corev1.EnvFromSource`](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.32/#envfromsource-v1-core) | false | - |
 
 ## `LoggingConfiguration`
 
-LoggingConfiguration specify the file to be mounted as logging configuration.
+`LoggingConfiguration` specify the file to be mounted as logging configuration.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
@@ -881,13 +881,13 @@ MCClientTLS is used by Management Center CR, MC has nothing to do with MemberAut
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
 | `secretName` | Name of the secret with TLS certificate and key. | `string` | true | - |
-| `clientAuthentication` | Mutual authentication configuration for the client. It is None by default which means the client side of connection is not authenticated. | [`MutualAuthentication`](#mutualauthentication) | false | `None` |
+| `clientAuthentication` | Mutual authentication configuration for the client. It is `None` by default which means the client side of connection is not authenticated. | [`MutualAuthentication`](#mutualauthentication) | false | `None` |
 
 ### Deprecated {/* #deprecated-7 */}
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `mutualAuthentication` | mutualAuthentication is deprecated. Use clientAuthentication field instead. Mutual authentication configuration. It’s None by default which means the client side of connection is not authenticated. | [`MutualAuthentication`](#mutualauthentication) | false | - |
+| `mutualAuthentication` | `mutualAuthentication` is deprecated. Use `clientAuthentication` field instead. Mutual authentication configuration. It’s `None` by default which means the client side of connection is not authenticated. | [`MutualAuthentication`](#mutualauthentication) | false | - |
 
 ## `MCJVMConfiguration`
 
@@ -895,7 +895,7 @@ MCJVMConfiguration is a ManagementCenter JVM configuration
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `args` | Args is for arbitrary JVM arguments | `[]string` | false | - |
+| `args` | For arbitrary JVM arguments. | `[]string` | false | - |
 
 ## `MCPersistenceConfiguration`
 
@@ -926,7 +926,7 @@ ManagementCenter is the Schema for the managementcenters API
 
 ## `ManagementCenterList`
 
-ManagementCenterList contains a list of ManagementCenter
+`ManagementCenterList` contains a list of `ManagementCenter`.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
@@ -935,40 +935,40 @@ ManagementCenterList contains a list of ManagementCenter
 
 ## `ManagementCenterSpec`
 
-ManagementCenterSpec defines the desired state of ManagementCenter.
+`ManagementCenterSpec` defines the desired state of `ManagementCenter`.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
 | `repository` | Repository to pull the Management Center image from. | `string` | false | `docker.io/hazelcast/management-center` |
 | `version` | Version of Management Center. | `string` | false | `5.11.1` |
-| `imagePullPolicy` | Pull policy for the Management Center image | [`corev1.PullPolicy`](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.32/#pullpolicy-v1-core) | false | `IfNotPresent` |
-| `imagePullSecrets` | Image pull secrets for the Management Center image | [`[]corev1.LocalObjectReference`](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.32/#localobjectreference-v1-core) | false | - |
+| `imagePullPolicy` | Pull policy for the Management Center image. | [`corev1.PullPolicy`](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.32/#pullpolicy-v1-core) | false | `IfNotPresent` |
+| `imagePullSecrets` | Image pull secrets for the Management Center image. | [`[]corev1.LocalObjectReference`](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.32/#localobjectreference-v1-core) | false | - |
 | `licenseKeySecretName` | Name of the secret with Hazelcast Enterprise License Key. | `string` | true | - |
 | `hazelcastClusters` | Connection configuration for the Hazelcast clusters that Management Center will monitor. | [`[]HazelcastClusterConfig`](#hazelcastclusterconfig) | false | - |
 | `externalConnectivity` | Configuration to expose Management Center to outside. | [`*ExternalConnectivityConfiguration`](#externalconnectivityconfiguration) | false | `{serviceType: "LoadBalancer"}` |
 | `persistence` | Configuration for Management Center persistence. | [`*MCPersistenceConfiguration`](#mcpersistenceconfiguration) | false | `{enabled: true, size: "10Gi"}` |
-| `scheduling` | Scheduling details | [`*SchedulingConfiguration`](#schedulingconfiguration) | false | `{}` |
+| `scheduling` | Scheduling details. | [`*SchedulingConfiguration`](#schedulingconfiguration) | false | `{}` |
 | `resources` | Compute Resources required by the MC container. | [`*corev1.ResourceRequirements`](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.32/#resourcerequirements-v1-core) | false | `{}` |
 | `jvm` | ManagementCenter JVM configuration | [`*MCJVMConfiguration`](#mcjvmconfiguration) | false | - |
 | `securityProvider` | SecurityProviders to authenticate users in Management Center | [`*SecurityProviders`](#securityproviders) | false | - |
 | `annotations` | ManagementCenter Kubernetes resource annotations | `map[string]string` | false | - |
 | `labels` | ManagementCenter Kubernetes resource labels | `map[string]string` | false | - |
-| `env` | Env configuration of environment variables | [`[]corev1.EnvVar`](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.32/#envvar-v1-core) | false | - |
+| `env` | Configuration of environment variables. | [`[]corev1.EnvVar`](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.32/#envvar-v1-core) | false | - |
 | `moduleDeployment` | ModuleDeployment defines the modules to Download into MC\_CLASSPATH | [`*ModuleDeploymentConfiguration`](#moduledeploymentconfiguration) | false | - |
 | `agent` | Agent configurations is the configuration for the InitContainer. | [`AgentConfiguration`](#agentconfiguration) | false | - |
 | `serviceAccountName` | ServiceAccountName is the name of the ServiceAccount to use to run InitContainer for ManagementCenter. More info: [Configure Service Accounts for Pods](https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/) | `string` | false | - |
-| `prometheusMonitoring` | PrometheusMonitoring configures the integration with Prometheus. | [`*PrometheusMonitoring`](#prometheusmonitoring) | false | - |
+| `prometheusMonitoring` | Configures the integration with Prometheus. | [`*PrometheusMonitoring`](#prometheusmonitoring) | false | - |
 
 ## `ManagementCenterStatus`
 
-ManagementCenterStatus defines the observed state of ManagementCenter.
+`ManagementCenterStatus` defines the observed state of `ManagementCenter`.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `phase` | Phase of the Management Center | [`MCPhase`](#mcphase) | false | - |
-| `configured` | Configured is a flag that indicates if the configuration step has successfully passed | `bool` | false | - |
-| `message` | Message about the Management Center state | `string` | false | - |
-| `externalAddresses` | External addresses of the Management Center instance | `string` | false | - |
+| `phase` | Phase of the Management Center. | [`MCPhase`](#mcphase) | false | - |
+| `configured` | Flag that indicates if the configuration step has successfully passed. | `bool` | false | - |
+| `message` | Message about the Management Center state. | `string` | false | - |
+| `externalAddresses` | External addresses of the Management Center instance. | `string` | false | - |
 
 ## `Map`
 
@@ -982,7 +982,7 @@ Map is the Schema for the maps API
 
 ## `MapList`
 
-MapList contains a list of Map
+`MapList` contains a list of `Map`.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
@@ -991,12 +991,12 @@ MapList contains a list of Map
 
 ## `MapSpec`
 
-MapSpec defines the desired state of Hazelcast Map Config
+`MapSpec` defines the desired state of Hazelcast map config.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
 | `name` | Name of the data structure config to be created. If empty, CR name will be used. It cannot be updated after the config is created successfully. | `string` | false | - |
-| `hazelcastResourceName` | HazelcastResourceName defines the name of the Hazelcast resource that this resource is created for. | `string` | true | - |
+| `hazelcastResourceName` | Defines the name of the `Hazelcast` resource that this resource is created for. | `string` | true | - |
 | `backupCount` | Number of synchronous backups. | `*int32` | false | `1` |
 | `asyncBackupCount` | Number of asynchronous backups. | `int32` | false | `0` |
 | `userCodeNamespace` | Name of the User Code Namespace applied to this instance | `string` | false | - |
@@ -1004,18 +1004,18 @@ MapSpec defines the desired state of Hazelcast Map Config
 | `maxIdleSeconds` | Maximum time in seconds for each entry to stay idle in the map. Entries that are idle for more than this time are evicted automatically. It can be updated. | `int32` | false | `0` |
 | `eviction` | Configuration for removing data from the map when it reaches its max size. It can be updated. | [`EvictionConfig`](#evictionconfig) | false | - |
 | `indexes` | Indexes to be created for the map data. You can learn more at [Indexing Maps](/hazelcast/latest/query/indexing-maps). It cannot be updated after map config is created successfully. | [`[]IndexConfig`](#indexconfig) | false | - |
-| `attributes` | Attributes to be used with Predicates API. You can learn more at [Predicates API](/hazelcast/latest/query/predicate-overview#creating-custom-query-attributes) | [`[]AttributeConfig`](#attributeconfig) | false | - |
+| `attributes` | Attributes to be used with Predicates API. You can learn more at [Predicates API](/hazelcast/latest/query/predicate-overview#creating-custom-query-attributes). | [`[]AttributeConfig`](#attributeconfig) | false | - |
 | `persistenceEnabled` | When enabled, map data will be persisted. It cannot be updated after map config is created successfully. | `bool` | false | `false` |
 | `mapStore` | Configuration options when you want to load/store the map entries from/to a persistent data store such as a relational database You can learn more at [Building a `Cache` with `MapStore`](/hazelcast/latest/mapstore/working-with-external-data). | [`*MapStoreConfig`](#mapstoreconfig) | false | - |
-| `inMemoryFormat` | InMemoryFormat specifies in which format data will be stored in your map | [`InMemoryFormatType`](#inmemoryformattype) | false | `BINARY` |
-| `entryListeners` | EntryListeners contains the configuration for the map-level or entry-based events listeners provided by the Hazelcast’s eventing framework. You can learn more at [Distributed Object Events](/hazelcast/latest/events/object-events). | [`[]EntryListenerConfiguration`](#entrylistenerconfiguration) | false | - |
+| `inMemoryFormat` | Specifies in which format data will be stored in your map. | [`InMemoryFormatType`](#inmemoryformattype) | false | `BINARY` |
+| `entryListeners` | Contains the configuration for the map-level or entry-based events listeners provided by the Hazelcast’s eventing framework. You can learn more at [Distributed Object Events](/hazelcast/latest/events/object-events). | [`[]EntryListenerConfiguration`](#entrylistenerconfiguration) | false | - |
 | `nearCache` | InMemoryFormat specifies near cache configuration for map | [`*NearCache`](#nearcache) | false | - |
-| `eventJournal` | EventJournal specifies event journal configuration of the Map | [`*EventJournal`](#eventjournal) | false | - |
-| `merkleTree` | MerkleTree defines the configuration for the Merkle tree data structure. | [`*MerkleTreeConfig`](#merkletreeconfig) | false | - |
+| `eventJournal` | Specifies event journal configuration of the map. | [`*EventJournal`](#eventjournal) | false | - |
+| `merkleTree` | Defines the configuration for the Merkle tree data structure. | [`*MerkleTreeConfig`](#merkletreeconfig) | false | - |
 
 ## `MapStatus`
 
-MapStatus defines the observed state of Map
+`MapStatus` defines the observed state of `Map`.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
@@ -1028,17 +1028,17 @@ MapStatus defines the observed state of Map
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
 | `initialMode` | Sets the initial entry loading mode. | [`InitialModeType`](#initialmodetype) | false | `LAZY` |
-| `className` | Name of your class implementing MapLoader and/or MapStore interface. | `string` | true | - |
+| `className` | Name of your class implementing `MapLoader` and/or `MapStore` interface. | `string` | true | - |
 | `writeDelaySeconds` | Number of seconds to delay the storing of entries. | `int32` | false | - |
 | `writeBatchSize` | Used to create batches when writing to map store. | `int32` | false | `1` |
-| `writeCoalescing` | It is meaningful if you are using write behind in MapStore. When it is set to true, only the latest store operation on a key during the write-delay-seconds will be reflected to MapStore. | `*bool` | false | `true` |
-| `propertiesSecretName` | Properties can be used for giving information to the MapStore implementation | `string` | false | - |
+| `writeCoalescing` | It is meaningful if you are using write behind in `MapStore`. When it is set to `true`, only the latest store operation on a key during the write-delay-seconds will be reflected to `MapStore`. | `*bool` | false | `true` |
+| `propertiesSecretName` | Properties can be used for giving information to the `MapStore` implementation. | `string` | false | - |
 
 ## `MerkleTreeConfig`
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `depth` | Depth of the merkle tree. | `int32` | false | `10` |
+| `depth` | Depth of the Merkle tree. | `int32` | false | `10` |
 
 ## `ModuleDeploymentConfiguration`
 
@@ -1061,7 +1061,7 @@ MultiMap is the Schema for the multimaps API
 
 ## `MultiMapList`
 
-MultiMapList contains a list of MultiMap
+`MultiMapList` contains a list of `MultiMap`.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
@@ -1070,27 +1070,27 @@ MultiMapList contains a list of MultiMap
 
 ## `MultiMapSpec`
 
-MultiMapSpec defines the desired state of MultiMap
+`MultiMapSpec` defines the desired state of `MultiMap`.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
 | `name` | Name of the data structure config to be created. If empty, CR name will be used. It cannot be updated after the config is created successfully. | `string` | false | - |
-| `hazelcastResourceName` | HazelcastResourceName defines the name of the Hazelcast resource that this resource is created for. | `string` | true | - |
+| `hazelcastResourceName` | Defines the name of the `Hazelcast` resource that this resource is created for. | `string` | true | - |
 | `backupCount` | Number of synchronous backups. | `*int32` | false | `1` |
 | `asyncBackupCount` | Number of asynchronous backups. | `int32` | false | `0` |
 | `userCodeNamespace` | Name of the User Code Namespace applied to this instance | `string` | false | - |
-| `binary` | Specifies in which format data will be stored in your MultiMap. false: OBJECT true: BINARY | `bool` | false | `false` |
-| `collectionType` | Type of the value collection | [`CollectionType`](#collectiontype) | false | `SET` |
+| `binary` | Specifies in which format data will be stored in your `MultiMap`. `false`: `OBJECT` `true`: `BINARY`. | `bool` | false | `false` |
+| `collectionType` | Type of the value collection. | [`CollectionType`](#collectiontype) | false | `SET` |
 
 ## `MultiMapStatus`
 
-MultiMapStatus defines the observed state of MultiMap
+`MultiMapStatus` defines the observed state of `MultiMap`.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `state` | State of the data structure | [`DataStructureConfigState`](#datastructureconfigstate) | false | - |
-| `message` | Message explaining the current state | `string` | false | - |
-| `memberStatuses` | Holds status of data structure for each Hazelcast member | [`map[string]DataStructureConfigState`](#datastructureconfigstate) | false | - |
+| `state` | State of the data structure. | [`DataStructureConfigState`](#datastructureconfigstate) | false | - |
+| `message` | Message explaining the current state. | `string` | false | - |
+| `memberStatuses` | Holds status of data structure for each Hazelcast member. | [`map[string]DataStructureConfigState`](#datastructureconfigstate) | false | - |
 
 ## `NativeMemoryConfiguration`
 
@@ -1099,22 +1099,22 @@ NativeMemoryConfiguration is a Hazelcast HD memory configuration
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
 | `allocatorType` | AllocatorType specifies one of 2 types of mechanism for allocating memory to HD | [`NativeMemoryAllocatorType`](#nativememoryallocatortype) | false | `STANDARD` |
-| `size` | Size of the total native memory to allocate | `resource.Quantity` | false | `512M` |
-| `minBlockSize` | MinBlockSize is the size of smallest block that will be allocated. It is used only by the POOLED memory allocator. | `int32` | false | - |
-| `pageSize` | PageSize is the size of the page in bytes to allocate memory as a block. It is used only by the POOLED memory allocator. | `int32` | false | `4194304` |
-| `metadataSpacePercentage` | MetadataSpacePercentage defines percentage of the allocated native memory that is used for the metadata of other map components such as index (for predicates), offset, etc. | `int32` | false | `12` |
+| `size` | Size of the total native memory to allocate. | `resource.Quantity` | false | `512M` |
+| `minBlockSize` | Size of smallest block that will be allocated. It is used only by the `POOLED` memory allocator. | `int32` | false | - |
+| `pageSize` | Size of the page in bytes to allocate memory as a block. It is used only by the `POOLED` memory allocator. | `int32` | false | `4194304` |
+| `metadataSpacePercentage` | Defines percentage of the allocated native memory that is used for the metadata of other map components such as index (for predicates), offset, etc. | `int32` | false | `12` |
 
 ## `NearCache`
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `name` | Name is name of the near cache | `string` | false | `default` |
-| `inMemoryFormat` | InMemoryFormat specifies in which format data will be stored in your near cache | [`InMemoryFormatType`](#inmemoryformattype) | false | `BINARY` |
-| `invalidateOnChange` | InvalidateOnChange specifies whether the cached entries are evicted when the entries are updated or removed | `*bool` | false | `true` |
-| `timeToLiveSeconds` | TimeToLiveSeconds maximum number of seconds for each entry to stay in the Near Cache | `uint` | false | `0` |
-| `maxIdleSeconds` | MaxIdleSeconds Maximum number of seconds each entry can stay in the Near Cache as untouched (not read) | `uint` | false | `0` |
-| `eviction` | NearCacheEviction specifies the eviction behavior in Near Cache | [`NearCacheEviction`](#nearcacheeviction) | true | - |
-| `cacheLocalEntries` | CacheLocalEntries specifies whether the local entries are cached | `*bool` | false | `false` |
+| `name` | Name of the Near Cache. | `string` | false | `default` |
+| `inMemoryFormat` | Specifies in which format data will be stored in your Near Cache. | [`InMemoryFormatType`](#inmemoryformattype) | false | `BINARY` |
+| `invalidateOnChange` | Specifies whether the cached entries are evicted when the entries are updated or removed. | `*bool` | false | `true` |
+| `timeToLiveSeconds` | Maximum number of seconds for each entry to stay in the Near Cache. | `uint` | false | `0` |
+| `maxIdleSeconds` | Maximum number of seconds each entry can stay in the Near Cache as untouched (not read). | `uint` | false | `0` |
+| `eviction` | Specifies the eviction behavior in Near Cache. | [`NearCacheEviction`](#nearcacheeviction) | true | - |
+| `cacheLocalEntries` | Specifies whether the local entries are cached. | `*bool` | false | `false` |
 | `serializeKeys` | SerializeKeys specifies whether NearCache key in serialized format or by-reference. | `*bool` | false | `false` |
 
 ## `NearCacheEviction`
@@ -1123,7 +1123,7 @@ NativeMemoryConfiguration is a Hazelcast HD memory configuration
 | --- | --- | --- | --- | --- |
 | `evictionPolicy` | EvictionPolicy to be applied when near cache reaches its max size according to the max size policy. | [`EvictionPolicyType`](#evictionpolicytype) | false | `LRU` |
 | `maxSizePolicy` | MaxSizePolicy for deciding if the maxSize is reached. | [`NearCacheMaxSizePolicyType`](#nearcachemaxsizepolicytype) | false | `ENTRY_COUNT` |
-| `size` | Size is maximum size of the Near Cache used for max-size-policy | `uint32` | false | `0` |
+| `size` | Maximum size of the Near Cache used for max-size-policy. | `uint32` | false | `0` |
 
 ## `PVCTemplateConfiguration`
 
@@ -1161,7 +1161,7 @@ PermissionWithName is used for instance permissions like map, queue etc.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `timestampEnabled` | TimestampEnabled configures whether to send timestamp of the individual members' metrics to Prometheus. | `bool` | true | `true` |
+| `timestampEnabled` | Configures whether to send timestamp of the individual members' metrics to Prometheus. | `bool` | true | `true` |
 | `filterMetrics` | FilterMetrics configure metrics in the /metrics endpoint. | [`PrometheusFilterMetrics`](#prometheusfiltermetrics) | false | - |
 | `printers` | Printers configure the set of metrics to expose. | [`[]PrometheusPrinter`](#prometheusprinter) | false | - |
 
@@ -1176,7 +1176,7 @@ PermissionWithName is used for instance permissions like map, queue etc.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `credentialsSecretName` | CredentialsSecretName is the name of the secret that contains username and password basic authentication to secure the scrape endpoint. If the CredentialsSecretName is not set, the basic authentication on the scrape endpoint will be disabled. | `string` | false | - |
+| `credentialsSecretName` | Name of the secret that contains username and password basic authentication to secure the scrape endpoint. If `credentialsSecretName` is not set, the basic authentication on the scrape endpoint will be disabled. | `string` | false | - |
 | `exporter` | Exporter configures the reformating of all Hazelcast cluster metrics for compatibility with Prometheus. | [`PrometheusExporter`](#prometheusexporter) | true | - |
 
 ## `PvcConfiguration`
@@ -1199,7 +1199,7 @@ Queue is the Schema for the queues API
 
 ## `QueueList`
 
-QueueList contains a list of Queue
+`QueueList` contains a list of `Queue`.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
@@ -1208,12 +1208,12 @@ QueueList contains a list of Queue
 
 ## `QueueSetting`
 
-QueueSetting defines the configuration for Hazelcast WAN queue
+`QueueSetting` defines the configuration for Hazelcast WAN queue.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `capacity` | Capacity is the total capacity of WAN queue. | `int32` | false | `10000` |
-| `fullBehavior` | FullBehavior represents the behavior of the new arrival when the queue is full. | [`FullBehaviorSetting`](#fullbehaviorsetting) | false | `DISCARD_AFTER_MUTATION` |
+| `capacity` | Total capacity of WAN queue. | `int32` | false | `10000` |
+| `fullBehavior` | Represents the behavior of the new arrival when the queue is full. | [`FullBehaviorSetting`](#fullbehaviorsetting) | false | `DISCARD_AFTER_MUTATION` |
 
 ## `QueueSpec`
 
@@ -1222,7 +1222,7 @@ QueueSpec defines the desired state of Queue It cannot be updated after the Queu
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
 | `name` | Name of the data structure config to be created. If empty, CR name will be used. It cannot be updated after the config is created successfully. | `string` | false | - |
-| `hazelcastResourceName` | HazelcastResourceName defines the name of the Hazelcast resource that this resource is created for. | `string` | true | - |
+| `hazelcastResourceName` | Defines the name of the `Hazelcast` resource that this resource is created for. | `string` | true | - |
 | `backupCount` | Number of synchronous backups. | `*int32` | false | `1` |
 | `asyncBackupCount` | Number of asynchronous backups. | `int32` | false | `0` |
 | `userCodeNamespace` | Name of the User Code Namespace applied to this instance | `string` | false | - |
@@ -1232,13 +1232,13 @@ QueueSpec defines the desired state of Queue It cannot be updated after the Queu
 
 ## `QueueStatus`
 
-QueueStatus defines the observed state of Queue
+`QueueStatus` defines the observed state of `Queue`.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `state` | State of the data structure | [`DataStructureConfigState`](#datastructureconfigstate) | false | - |
-| `message` | Message explaining the current state | `string` | false | - |
-| `memberStatuses` | Holds status of data structure for each Hazelcast member | [`map[string]DataStructureConfigState`](#datastructureconfigstate) | false | - |
+| `state` | State of the data structure. | [`DataStructureConfigState`](#datastructureconfigstate) | false | - |
+| `message` | Message explaining the current state. | `string` | false | - |
+| `memberStatuses` | Holds status of data structure for each Hazelcast member. | [`map[string]DataStructureConfigState`](#datastructureconfigstate) | false | - |
 
 ## `Realm`
 
@@ -1259,7 +1259,7 @@ QueueStatus defines the observed state of Queue
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `bucketConfig` | bucketConfig is deprecated. Use bucketConfigs instead. Bucket config from where the JAR files will be downloaded. | [`*BucketConfiguration`](#bucketconfiguration) | false | - |
+| `bucketConfig` | `bucketConfig` is deprecated. Use `bucketConfigs` instead. Bucket config from where the JAR files will be downloaded. | [`*BucketConfiguration`](#bucketconfiguration) | false | - |
 
 ## `ReplicatedMap`
 
@@ -1273,7 +1273,7 @@ ReplicatedMap is the Schema for the replicatedmaps API
 
 ## `ReplicatedMapList`
 
-ReplicatedMapList contains a list of ReplicatedMap
+`ReplicatedMapList` contains a list of `ReplicatedMap`.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
@@ -1282,57 +1282,57 @@ ReplicatedMapList contains a list of ReplicatedMap
 
 ## `ReplicatedMapSpec`
 
-ReplicatedMapSpec defines the desired state of ReplicatedMap
+`ReplicatedMapSpec` defines the desired state of `ReplicatedMap`.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
 | `name` | Name of the ReplicatedMap config to be created. If empty, CR name will be used. | `string` | false | - |
-| `asyncFillup` | AsyncFillup specifies whether the ReplicatedMap is available for reads before the initial replication is completed | `*bool` | false | `true` |
-| `inMemoryFormat` | InMemoryFormat specifies in which format data will be stored in the ReplicatedMap | [`RMInMemoryFormatType`](#rminmemoryformattype) | false | `OBJECT` |
-| `hazelcastResourceName` | HazelcastResourceName defines the name of the Hazelcast resource. | `string` | true | - |
+| `asyncFillup` | Specifies whether the `ReplicatedMap` is available for reads before the initial replication is completed. | `*bool` | false | `true` |
+| `inMemoryFormat` | Specifies in which format data will be stored in the `ReplicatedMap`. | [`RMInMemoryFormatType`](#rminmemoryformattype) | false | `OBJECT` |
+| `hazelcastResourceName` | Defines the name of the `Hazelcast` resource. | `string` | true | - |
 | `userCodeNamespace` | Name of the User Code Namespace applied to this instance | `string` | false | - |
 
 ## `ReplicatedMapStatus`
 
-ReplicatedMapStatus defines the observed state of ReplicatedMap
+`ReplicatedMapStatus` defines the observed state of `ReplicatedMap`.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `state` | State of the data structure | [`DataStructureConfigState`](#datastructureconfigstate) | false | - |
-| `message` | Message explaining the current state | `string` | false | - |
-| `memberStatuses` | Holds status of data structure for each Hazelcast member | [`map[string]DataStructureConfigState`](#datastructureconfigstate) | false | - |
+| `state` | State of the data structure. | [`DataStructureConfigState`](#datastructureconfigstate) | false | - |
+| `message` | Message explaining the current state. | `string` | false | - |
+| `memberStatuses` | Holds status of data structure for each Hazelcast member. | [`map[string]DataStructureConfigState`](#datastructureconfigstate) | false | - |
 
 ## `ResourceSpec`
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `name` | Name is the name of custom resource to which WAN replication applies. | `string` | true | - |
-| `kind` | Kind is the kind of custom resource to which WAN replication applies. | [`ResourceKind`](#resourcekind) | false | `Map` |
+| `name` | Name of custom resource to which WAN replication applies. | `string` | true | - |
+| `kind` | Kind of custom resource to which WAN replication applies. | [`ResourceKind`](#resourcekind) | false | `Map` |
 
 ## `RestoreConfiguration`
 
-RestoreConfiguration contains the configuration for Restore operation
+`RestoreConfiguration` contains the configuration for Restore operation.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
 | `bucketConfig` | Bucket Configuration from which the backup will be downloaded. | [`*BucketConfiguration`](#bucketconfiguration) | false | - |
-| `hotBackupResourceName` | Name of the HotBackup resource from which backup will be fetched. | `string` | false | - |
-| `localConfig` | Configuration to restore from local backup | [`*RestoreFromLocalConfiguration`](#restorefromlocalconfiguration) | false | - |
+| `hotBackupResourceName` | Name of the `HotBackup` resource from which backup will be fetched. | `string` | false | - |
+| `localConfig` | Configuration to restore from local backup. | [`*RestoreFromLocalConfiguration`](#restorefromlocalconfiguration) | false | - |
 
 ## `RestoreFromLocalConfiguration`
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `pvcNamePrefix` | PVC name prefix used in existing PVCs | [`PVCNamePrefix`](#pvcnameprefix) | false | `persistence` |
-| `baseDir` | Persistence base directory | `string` | false | - |
-| `backupDir` | Local backup base directory | `string` | false | - |
-| `backupFolder` | Backup directory | `string` | false | - |
+| `pvcNamePrefix` | PVC name prefix used in existing PVCs. | [`PVCNamePrefix`](#pvcnameprefix) | false | `persistence` |
+| `baseDir` | Persistence base directory. | `string` | false | - |
+| `backupDir` | Local backup base directory. | `string` | false | - |
+| `backupFolder` | Backup directory. | `string` | false | - |
 
 ## `RestoreStatus`
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `state` | State shows the current phase of the restore process of the cluster. | [`RestoreState`](#restorestate) | false | - |
+| `state` | Shows the current phase of the restore process of the cluster. | [`RestoreState`](#restorestate) | false | - |
 | `remainingValidationTime` | RemainingValidationTime show the time in seconds remained for the restore validation step. | `int64` | false | - |
 | `remainingDataLoadTime` | RemainingDataLoadTime show the time in seconds remained for the restore data load step. | `int64` | false | - |
 
@@ -1340,14 +1340,14 @@ RestoreConfiguration contains the configuration for Restore operation
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `statementTimeout` | StatementTimeout defines the timeout in milliseconds that is applied to queries without an explicit timeout. | `int32` | false | `0` |
+| `statementTimeout` | Defines the timeout in milliseconds that is applied to queries without an explicit timeout. | `int32` | false | `0` |
 | `catalogPersistenceEnabled` | CatalogPersistenceEnabled sets whether SQL Catalog persistence is enabled for the node. With SQL Catalog persistence enabled you can restart the whole cluster without losing schema definition objects (such as MAPPINGs, TYPEs, VIEWs and DATA CONNECTIONs). The feature is implemented on top of the Hot Restart feature of Hazelcast which persists the data to disk. If enabled, you have to also configure Hot Restart. Feature is disabled by default. | `bool` | false | `false` |
 
 ## `ScheduledExecutorServiceConfiguration`
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `name` | The name of the executor service | `string` | false | `default` |
+| `name` | The name of the executor service. | `string` | false | `default` |
 | `poolSize` | The number of executor threads per member. | `int32` | false | `16` |
 | `durability` | Durability of the executor. | `int32` | false | `1` |
 | `capacity` | Capacity of the executor task per partition. | `int32` | false | `100` |
@@ -1356,7 +1356,7 @@ RestoreConfiguration contains the configuration for Restore operation
 
 ## `SchedulingConfiguration`
 
-SchedulingConfiguration defines the pods scheduling details
+`SchedulingConfiguration` defines the pods' scheduling details.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
@@ -1378,11 +1378,11 @@ SchedulingConfiguration defines the pods scheduling details
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `ldap` | LDAP security provider | [`*LDAPProvider`](#ldapprovider) | false | - |
+| `ldap` | LDAP security provider. | [`*LDAPProvider`](#ldapprovider) | false | - |
 
 ## `SerializationConfig`
 
-SerializationConfig contains the configuration for the Hazelcast serialization.
+`SerializationConfig` contains the configuration for the Hazelcast serialization.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
@@ -1391,10 +1391,10 @@ SerializationConfig contains the configuration for the Hazelcast serialization.
 | `enableCompression` | Enables compression when default Java serialization is used. | `bool` | false | `false` |
 | `enableSharedObject` | Enables shared object when default Java serialization is used. | `bool` | false | `false` |
 | `allowUnsafe` | Allow the usage of unsafe. | `bool` | false | `false` |
-| `dataSerializableFactories` | Lists class implementations of Hazelcast's DataSerializableFactory. | `[]string` | false | - |
-| `portableFactories` | Lists class implementations of Hazelcast's PortableFactory. | `[]string` | false | - |
+| `dataSerializableFactories` | Lists class implementations of Hazelcast's `DataSerializableFactory`. | `[]string` | false | - |
+| `portableFactories` | Lists class implementations of Hazelcast's `PortableFactory`. | `[]string` | false | - |
 | `globalSerializer` | List of global serializers. | [`*GlobalSerializer`](#globalserializer) | false | - |
-| `serializers` | List of serializers (classes) that implemented using Hazelcast's StreamSerializer, ByteArraySerializer etc. | [`[]Serializer`](#serializer) | false | - |
+| `serializers` | List of serializers (classes) that implemented using Hazelcast's `StreamSerializer`, `ByteArraySerializer` etc. | [`[]Serializer`](#serializer) | false | - |
 | `compactSerialization` | Configuration attributes the compact serialization. | [`*CompactSerializationConfig`](#compactserializationconfig) | false | - |
 | `javaSerializationFilter` | Blacklist and whitelist for deserialized classes when Java serialization is used. | [`*JavaFilterConfig`](#javafilterconfig) | false | - |
 
@@ -1403,12 +1403,12 @@ SerializationConfig contains the configuration for the Hazelcast serialization.
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
 | `classes` | List of class names to be filtered. | `[]string` | false | - |
-| `packages` | List of packages to be filtered | `[]string` | false | - |
+| `packages` | List of packages to be filtered. | `[]string` | false | - |
 | `prefixes` | List of prefixes to be filtered. | `[]string` | false | - |
 
 ## `Serializer`
 
-Serializer allows to plug in a custom serializer for serializing objects.
+`Serializer` allows to plug in a custom serializer for serializing objects.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
@@ -1429,14 +1429,14 @@ Serializer allows to plug in a custom serializer for serializing objects.
 
 ## `TLS`
 
-TLS is used by Hazelcast CR
+`TLS` is used by `Hazelcast` CR.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
 | `secretName` | Name of the secret with TLS certificate and key. | `string` | true | - |
-| `clientAuthentication` | Mutual authentication configuration for the client. It is None by default which means the client side of connection is not authenticated. | [`MutualAuthentication`](#mutualauthentication) | false | `None` |
+| `clientAuthentication` | Mutual authentication configuration for the client. It is `None` by default which means the client side of connection is not authenticated. | [`MutualAuthentication`](#mutualauthentication) | false | `None` |
 | `keyMaterialDuration` |  | [`*metav1.Duration`](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.32/#duration-v1-meta) | false | - |
-| `memberAuthentication` | Mutual authentication configuration between members. It is Required by default which means the connections between members are authenticated. | [`MutualAuthentication`](#mutualauthentication) | false | `Required` |
+| `memberAuthentication` | Mutual authentication configuration between members. It is `Required` by default which means the connections between members are authenticated. | [`MutualAuthentication`](#mutualauthentication) | false | `Required` |
 
 ## `Topic`
 
@@ -1450,7 +1450,7 @@ Topic is the Schema for the topics API
 
 ## `TopicList`
 
-TopicList contains a list of Topic
+`TopicList` contains a list of `Topic`.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
@@ -1459,25 +1459,25 @@ TopicList contains a list of Topic
 
 ## `TopicSpec`
 
-TopicSpec defines the desired state of Topic
+`TopicSpec` defines the desired state of `Topic`.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
 | `name` | Name of the topic config to be created. If empty, CR name will be used. | `string` | false | - |
 | `globalOrderingEnabled` | globalOrderingEnabled allows all nodes listening to the same topic get their messages in the same order the same order | `bool` | false | `false` |
 | `multiThreadingEnabled` | multiThreadingEnabled enables multi-threaded processing of incoming messages a single thread will handle all topic messages | `bool` | false | `false` |
-| `hazelcastResourceName` | HazelcastResourceName defines the name of the Hazelcast resource for which topic config will be created | `string` | true | - |
+| `hazelcastResourceName` | Defines the name of the `Hazelcast` resource for which topic config will be created. | `string` | true | - |
 | `userCodeNamespace` | Name of the User Code Namespace applied to this instance | `string` | false | - |
 
 ## `TopicStatus`
 
-TopicStatus defines the observed state of Topic
+`TopicStatus` defines the observed state of `Topic`.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `state` | State of the data structure | [`DataStructureConfigState`](#datastructureconfigstate) | false | - |
-| `message` | Message explaining the current state | `string` | false | - |
-| `memberStatuses` | Holds status of data structure for each Hazelcast member | [`map[string]DataStructureConfigState`](#datastructureconfigstate) | false | - |
+| `state` | State of the data structure. | [`DataStructureConfigState`](#datastructureconfigstate) | false | - |
+| `message` | Message explaining the current state. | `string` | false | - |
+| `memberStatuses` | Holds status of data structure for each Hazelcast member. | [`map[string]DataStructureConfigState`](#datastructureconfigstate) | false | - |
 
 ## `User`
 
@@ -1488,11 +1488,11 @@ TopicStatus defines the observed state of Topic
 
 ## `UserCodeDeploymentConfig`
 
-UserCodeDeploymentConfig contains the configuration for User Code download operation
+`UserCodeDeploymentConfig` contains the configuration for User Code download operation.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `clientEnabled` | When true, allows user code deployment from clients. | `*bool` | false | - |
+| `clientEnabled` | When `true`, allows user code deployment from clients. | `*bool` | false | - |
 | `triggerSequence` | A string for triggering a rolling restart for re-downloading the user code. | `string` | false | - |
 | `bucketConfigs` | Bucket configs from where the JAR files will be downloaded. | [`[]BucketSource`](#bucketsource) | false | - |
 | `configMaps` | Names of the list of ConfigMaps. Files in each ConfigMap will be downloaded. | `[]string` | false | - |
@@ -1510,7 +1510,7 @@ UserCodeNamespace is the Schema for the usercodenamespaces API
 
 ## `UserCodeNamespaceList`
 
-UserCodeNamespaceList contains a list of UserCodeNamespace
+`UserCodeNamespaceList` contains a list of `UserCodeNamespace`.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
@@ -1519,16 +1519,16 @@ UserCodeNamespaceList contains a list of UserCodeNamespace
 
 ## `UserCodeNamespaceSpec`
 
-UserCodeNamespaceSpec defines the desired state of UserCodeNamespace
+`UserCodeNamespaceSpec` defines the desired state of `UserCodeNamespace`.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
 | `bucketConfig` | Bucket config from where the JAR files will be downloaded. | [`*BucketConfiguration`](#bucketconfiguration) | false | - |
-| `hazelcastResourceName` | HazelcastResourceName defines the name of the Hazelcast resource that this resource is created for. | `string` | true | - |
+| `hazelcastResourceName` | Defines the name of the `Hazelcast` resource that this resource is created for. | `string` | true | - |
 
 ## `UserCodeNamespaceStatus`
 
-UserCodeNamespaceStatus defines the observed state of UserCodeNamespace
+`UserCodeNamespaceStatus` defines the observed state of `UserCodeNamespace`.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
@@ -1553,7 +1553,7 @@ VectorCollection is the Schema for the vectorcollections API
 
 ## `VectorCollectionList`
 
-VectorCollectionList contains a list of VectorCollection
+`VectorCollectionList` contains a list of `VectorCollection`.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
@@ -1562,33 +1562,33 @@ VectorCollectionList contains a list of VectorCollection
 
 ## `VectorCollectionSpec`
 
-VectorCollectionSpec defines the desired state of VectorCollection
+`VectorCollectionSpec` defines the desired state of `VectorCollection`.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
 | `name` | Name of the data structure config to be created. If empty, CR name will be used. It cannot be updated after the config is created successfully. | `string` | false | - |
-| `hazelcastResourceName` | HazelcastResourceName defines the name of the Hazelcast resource that this resource is created for. | `string` | true | - |
-| `indexes` | Information about indexes configuration | [`[]VectorIndex`](#vectorindex) | true | - |
+| `hazelcastResourceName` | Defines the name of the `Hazelcast` resource that this resource is created for. | `string` | true | - |
+| `indexes` | Information about indexes configuration. | [`[]VectorIndex`](#vectorindex) | true | - |
 
 ## `VectorCollectionStatus`
 
-VectorCollectionStatus defines the observed state of VectorCollection
+`VectorCollectionStatus` defines the observed state of `VectorCollection`.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `state` | State of the data structure | [`DataStructureConfigState`](#datastructureconfigstate) | false | - |
-| `message` | Message explaining the current state | `string` | false | - |
-| `memberStatuses` | Holds status of data structure for each Hazelcast member | [`map[string]DataStructureConfigState`](#datastructureconfigstate) | false | - |
+| `state` | State of the data structure. | [`DataStructureConfigState`](#datastructureconfigstate) | false | - |
+| `message` | Message explaining the current state. | `string` | false | - |
+| `memberStatuses` | Holds status of data structure for each Hazelcast member. | [`map[string]DataStructureConfigState`](#datastructureconfigstate) | false | - |
 
 ## `VectorIndex`
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `name` | Name is name of the vector index. Can include letters, numbers, and the symbols - and \_. Required for single-index vector collections. Optional for multi-index collection. | `string` | false | - |
+| `name` | Name of the vector index. Can include letters, numbers, and the symbols `-` and `_`. Required for single-index vector collections. Optional for multi-index collection. | `string` | false | - |
 | `dimension` | Dimension of the vector. | `int32` | true | - |
-| `metric` | Metric is used to calculate the distance between two vectors. | [`VectorMetric`](#vectormetric) | true | - |
+| `metric` | Used to calculate the distance between two vectors. | [`VectorMetric`](#vectormetric) | true | - |
 | `maxDegree` | MaxDegree is used to calculate the maximum number of neighbors per node. The calculation used is max-degree \* 2. | `int32` | true | - |
-| `efConstruction` | EfConstruction is the size of the search queue to use when finding nearest neighbors. | `int32` | true | - |
+| `efConstruction` | Size of the search queue to use when finding nearest neighbors. | `int32` | true | - |
 | `useDeduplication` | UseDeduplication specify whether to use vector deduplication. | `bool` | true | - |
 
 ## `WANConfig`
@@ -1609,8 +1609,8 @@ VectorCollectionStatus defines the observed state of VectorCollection
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `isConnected` | IsConnected defines whether the member is connected | `bool` | false | - |
-| `state` | State is the WAN state of the member | `string` | false | - |
+| `isConnected` | Defines whether the member is connected. | `bool` | false | - |
+| `state` | WAN state of the member. | `string` | false | - |
 
 ## `WanReplication`
 
@@ -1624,7 +1624,7 @@ WanReplication is the Schema for the wanreplications API
 
 ## `WanReplicationList`
 
-WanReplicationList contains a list of WanReplication
+`WanReplicationList` contains a list of `WanReplication`.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
@@ -1635,34 +1635,34 @@ WanReplicationList contains a list of WanReplication
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `resourceName` | ResourceName is the name of the Map Custom Resource. | `string` | false | - |
-| `publisherId` | PublisherId is the ID used for WAN publisher ID | `string` | false | - |
-| `status` | Status is the status of WAN replication | [`WanStatus`](#wanstatus) | false | - |
-| `membersStatus` | MembersStatus is the wan status of each member | [`map[string]WanMemberStatus`](#wanmemberstatus) | false | - |
-| `message` | Message is the field to show detail information or error | `string` | false | - |
+| `resourceName` | Name of the `Map` Custom Resource. | `string` | false | - |
+| `publisherId` | ID used for WAN publisher ID. | `string` | false | - |
+| `status` | Status of WAN replication. | [`WanStatus`](#wanstatus) | false | - |
+| `membersStatus` | WAN status of each member. | [`map[string]WanMemberStatus`](#wanmemberstatus) | false | - |
+| `message` | Field to show detail information or error. | `string` | false | - |
 
 ## `WanReplicationSpec`
 
-WanReplicationSpec defines the desired state of WanReplication
+`WanReplicationSpec` defines the desired state of `WanReplication`.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `resources` | Resources is the list of custom resources to which WAN replication applies. | [`[]ResourceSpec`](#resourcespec) | true | - |
+| `resources` | List of custom resources to which WAN replication applies. | [`[]ResourceSpec`](#resourcespec) | true | - |
 | `targetClusterName` | ClusterName is the clusterName field of the target Hazelcast resource. | `string` | true | - |
 | `endpoints` | Endpoints is the target cluster comma separated endpoint list . | `string` | true | - |
-| `queue` | Queue is the configuration for WAN events queue. | [`QueueSetting`](#queuesetting) | false | - |
-| `batch` | Batch is the configuration for WAN events batch. | [`BatchSetting`](#batchsetting) | false | - |
-| `acknowledgement` | Acknowledgement is the configuration for the condition when the next batch of WAN events are sent. | [`AcknowledgementSetting`](#acknowledgementsetting) | false | - |
-| `syncConsistencyCheckStrategy` | SyncConsistencyCheckStrategy is the strategy for checking the consistency of data between replicas. | [`SyncConsistencyCheckStrategy`](#syncconsistencycheckstrategy) | false | - |
+| `queue` | Configuration for WAN events queue. | [`QueueSetting`](#queuesetting) | false | - |
+| `batch` | Configuration for WAN events batch. | [`BatchSetting`](#batchsetting) | false | - |
+| `acknowledgement` | Configuration for the condition when the next batch of WAN events are sent. | [`AcknowledgementSetting`](#acknowledgementsetting) | false | - |
+| `syncConsistencyCheckStrategy` | Strategy for checking the consistency of data between replicas. | [`SyncConsistencyCheckStrategy`](#syncconsistencycheckstrategy) | false | - |
 
 ## `WanReplicationStatus`
 
-WanReplicationStatus defines the observed state of WanReplication
+`WanReplicationStatus` defines the observed state of `WanReplication`.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `status` | Status is the status of WAN replication | [`WanStatus`](#wanstatus) | false | - |
-| `message` | Message is the field to show detail information or error | `string` | false | - |
+| `status` | Status of WAN replication. | [`WanStatus`](#wanstatus) | false | - |
+| `message` | Field to show detail information or error. | `string` | false | - |
 | `wanReplicationMapsStatus` | WanReplicationMapsStatus is the WAN Replication status of the Maps given in the spec directly or indirectly by Hazelcast resource. | [`map[string]WanReplicationMapStatus`](#wanreplicationmapstatus) | false | - |
 
 ## `WanSync`
@@ -1677,7 +1677,7 @@ WanSync is the Schema for the wansyncs API
 
 ## `WanSyncList`
 
-WanSyncList contains a list of WanSync
+`WanSyncList` contains a list of `WanSync`.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
@@ -1688,14 +1688,14 @@ WanSyncList contains a list of WanSync
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `resourceName` | ResourceName is the name of the Map Custom Resource. | `string` | false | - |
-| `publisherId` | PublisherId is the ID used for WAN publisher ID | `string` | false | - |
+| `resourceName` | Name of the `Map` Custom Resource. | `string` | false | - |
+| `publisherId` | ID used for WAN publisher ID. | `string` | false | - |
 | `phase` | Status is the status of the resource WAN sync | [`WanSyncPhase`](#wansyncphase) | false | - |
-| `message` | Message is the field to show detail information or error | `string` | false | - |
+| `message` | Field to show detail information or error. | `string` | false | - |
 
 ## `WanSyncSpec`
 
-WanSyncSpec defines the desired state of WanSync
+`WanSyncSpec` defines the desired state of `WanSync`.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
@@ -1703,12 +1703,12 @@ WanSyncSpec defines the desired state of WanSync
 
 ## `WanSyncStatus`
 
-WanSyncStatus defines the observed state of WanSync
+`WanSyncStatus` defines the observed state of `WanSync`.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `status` | Status is the status of WAN Sync | [`WanSyncPhase`](#wansyncphase) | false | - |
-| `message` | Message is the field to show detail information or error | `string` | false | - |
+| `status` | Status of WAN Sync. | [`WanSyncPhase`](#wansyncphase) | false | - |
+| `message` | Field to show detail information or error. | `string` | false | - |
 | `wanSyncMapsStatus` | WanSyncMapStatus is the WAN Sync status of the Maps given in the spec directly or indirectly by Hazelcast resource. | [`map[string]WanSyncMapStatus`](#wansyncmapstatus) | false | - |
 
 ## `AcknowledgementType`
@@ -1722,18 +1722,18 @@ WanSyncStatus defines the observed state of WanSync
 
 | Value | Description |
 | --- | --- |
-| `Native` | NativeByteOrder uses the native byte order of the underlying platform. |
-| `BigEndian` | BigEndian uses the big-endian byte order. |
+| `Native` | Uses the native byte order of the underlying platform. |
+| `BigEndian` | Uses the big-endian byte order. |
 | `LittleEndian` | LittleEndian uses the kittle-endian byte order. |
 
 ## `CapacityPolicyType`
 
-CapacityPolicyType represents the active policy types for the capacity setting
+`CapacityPolicyType` represents the active policy types for the capacity setting.
 
 | Value | Description |
 | --- | --- |
-| `PER_NODE` | CapacityPolicyPerNode is the policy for limiting the maximum number of tasks in each Hazelcast instance |
-| `PER_PARTITION` | CapacityPolicyPerPartition is the policy for limiting the maximum number of tasks within each partition. |
+| `PER_NODE` | Policy for limiting the maximum number of tasks in each Hazelcast instance. |
+| `PER_PARTITION` | Policy for limiting the maximum number of tasks within each partition. |
 
 ## `ClientOnJoinOperation`
 
@@ -1745,7 +1745,7 @@ CapacityPolicyType represents the active policy types for the capacity setting
 
 ## `CollectionType`
 
-CollectionType represents the value collection options for storing the data in the multiMap.
+`CollectionType` represents the value collection options for storing the data in the `MultiMap`.
 
 | Value | Description |
 | --- | --- |
@@ -1754,7 +1754,7 @@ CollectionType represents the value collection options for storing the data in t
 
 ## `DataRecoveryPolicyType`
 
-DataRecoveryPolicyType represents the options for data recovery policy when the whole cluster restarts.
+`DataRecoveryPolicyType` represents the options for data recovery policy when the whole cluster restarts.
 
 | Value | Description |
 | --- | --- |
@@ -1768,9 +1768,9 @@ DataRecoveryPolicyType represents the options for data recovery policy when the 
 | --- | --- |
 | `Failed` | Data structure is not successfully applied. |
 | `Success` | Data structure configuration is applied successfully. |
-| `Pending` | Data structure configuration is being applied |
+| `Pending` | Data structure configuration is being applied. |
 | `Persisting` | The config is added into all members but waiting for the config to be persisted into ConfigMap |
-| `Terminating` | Data structure is marked to be deleted, |
+| `Terminating` | Data structure is marked to be deleted. |
 
 ## `DiagnosticsOutputType`
 
@@ -1782,7 +1782,7 @@ DataRecoveryPolicyType represents the options for data recovery policy when the 
 
 ## `EvictionPolicyType`
 
-EvictionPolicyType represents the eviction policy to be applied.
+`EvictionPolicyType` represents the eviction policy to be applied.
 
 | Value | Description |
 | --- | --- |
@@ -1793,22 +1793,22 @@ EvictionPolicyType represents the eviction policy to be applied.
 
 ## `ExposeExternallyType`
 
-ExposeExternallyType describes how Hazelcast members are exposed.
+`ExposeExternallyType` describes how Hazelcast members are exposed.
 
 | Value | Description |
 | --- | --- |
-| `Smart` | ExposeExternallyTypeSmart exposes each Hazelcast member with a separate external address. |
-| `Unisocket` | ExposeExternallyTypeUnisocket exposes all Hazelcast members with one external address. |
+| `Smart` | Exposes each Hazelcast member with a separate external address. |
+| `Unisocket` | Exposes all Hazelcast members with one external address. |
 
 ## `ExternalConnectivityServiceType`
 
-ExternalConnectivityServiceType describes how Management Center is exposed.
+`ExternalConnectivityServiceType` describes how Management Center is exposed.
 
 | Value | Description |
 | --- | --- |
-| `ClusterIP` | ExternalConnectivityTypeClusterIP exposes Management Center with ClusterIP service. |
-| `NodePort` | ExternalConnectivityTypeNodePort exposes Management Center with NodePort service. |
-| `LoadBalancer` | ExternalConnectivityTypeLoadBalancer exposes Management Center with LoadBalancer service. |
+| `ClusterIP` | Exposes Management Center with `ClusterIP` service. |
+| `NodePort` | Exposes Management Center with `NodePort` service. |
+| `LoadBalancer` | Exposes Management Center with `LoadBalancer` service. |
 
 ## `FullBehaviorSetting`
 
@@ -1820,7 +1820,7 @@ ExternalConnectivityServiceType describes how Management Center is exposed.
 
 ## `GCType`
 
-GCType is Garbage Collector type
+`GCType` is Garbage Collector type.
 
 | Value | Description |
 | --- | --- |
@@ -1867,9 +1867,9 @@ InMemoryFormatType represents the format options for storing the data in the map
 
 | Value | Description |
 | --- | --- |
-| `BINARY` | InMemoryFormatBinary Data will be stored in serialized binary format. |
-| `OBJECT` | InMemoryFormatObject Data will be stored in deserialized form. |
-| `NATIVE` | InMemoryFormatNative Data will be stored in the map that uses Hazelcast's High-Density Memory Store feature. |
+| `BINARY` | Data will be stored in serialized binary format. |
+| `OBJECT` | Data will be stored in deserialized form. |
+| `NATIVE` | Data will be stored in the map that uses Hazelcast's High-Density Memory Store feature. |
 
 ## `IndexType`
 
@@ -1920,7 +1920,7 @@ InMemoryFormatType represents the format options for storing the data in the map
 
 ## `LoggingLevel`
 
-LoggingLevel controls log verbosity for Hazelcast.
+`LoggingLevel` controls log verbosity for Hazelcast.
 
 | Value | Description |
 | --- | --- |
@@ -1978,17 +1978,17 @@ MCPhase represents the current state of the cluster
 | `USED_NATIVE_MEMORY_PERCENTAGE` | Maximum used native memory size percentage per map for each Hazelcast instance. It is available only in Hazelcast Enterprise HD. |
 | `FREE_NATIVE_MEMORY_SIZE` | Minimum free native memory size in megabytes for each Hazelcast instance. It is available only in Hazelcast Enterprise HD. |
 | `FREE_NATIVE_MEMORY_PERCENTAGE` | Minimum free native memory size percentage for each Hazelcast instance. It is available only in Hazelcast Enterprise HD. |
-| `ENTRY_COUNT` | Maximum size based on the entry count in the Near Cache Warning: This policy is specific to near cache. |
+| `ENTRY_COUNT` | Maximum size based on the entry count in the Near Cache. Warning: This policy is specific to Near Cache. |
 
 ## `MemberAccess`
 
-MemberAccess describes how each Hazelcast member is accessed from the external client.
+`MemberAccess` describes how each Hazelcast member is accessed from the external client.
 
 | Value | Description |
 | --- | --- |
-| `NodePortExternalIP` | MemberAccessNodePortExternalIP lets the client access Hazelcast member with the NodePort service and the node external IP/hostname |
-| `NodePortNodeName` | MemberAccessNodePortNodeName lets the client access Hazelcast member with the NodePort service and the node name |
-| `LoadBalancer` | MemberAccessLoadBalancer lets the client access Hazelcast member with the LoadBalancer service |
+| `NodePortExternalIP` | Lets the client access Hazelcast member with the `NodePort` service and the node external IP/hostname. |
+| `NodePortNodeName` | Lets the client access Hazelcast member with the `NodePort` service and the node name. |
+| `LoadBalancer` | Lets the client access Hazelcast member with the `LoadBalancer` service. |
 
 ## `MutualAuthentication`
 
@@ -2013,7 +2013,7 @@ NearCacheMaxSizePolicyType represents the max-size policy for NearCache. Only su
 
 | Value | Description |
 | --- | --- |
-| `ENTRY_COUNT` | NearCacheMaxSizePolicyEntryCount Maximum size based on the entry count in the Near Cache |
+| `ENTRY_COUNT` | Maximum size based on the entry count in the Near Cache. |
 | `USED_NATIVE_MEMORY_SIZE` | NearCacheMaxSizePolicyUsedNativeMemorySize Maximum used native memory size in megabytes per map for each Hazelcast instance. Available only in Hazelcast Enterprise HD. |
 | `USED_NATIVE_MEMORY_PERCENTAGE` | NearCacheMaxSizePolicyUsedNativeMemoryPercentage Maximum used native memory size percentage per map for each Hazelcast instance. Available only in Hazelcast Enterprise HD. |
 | `FREE_NATIVE_MEMORY_SIZE` | NearCacheMaxSizePolicyFreeNativeMemorySize Minimum free native memory size in megabytes for each Hazelcast instance. Available only in Hazelcast Enterprise HD. |
@@ -2030,7 +2030,7 @@ NearCacheMaxSizePolicyType represents the max-size policy for NearCache. Only su
 
 ## `PVCNamePrefix`
 
-PVCNamePrefix specifies the prefix of existing PVCs
+`PVCNamePrefix` specifies the prefix of existing PVCs.
 
 | Value | Description |
 | --- | --- |
@@ -2039,7 +2039,7 @@ PVCNamePrefix specifies the prefix of existing PVCs
 
 ## `PersistenceStartupAction`
 
-PersistenceStartupAction represents the action triggered on the cluster startup to force the cluster startup.
+`PersistenceStartupAction` represents the action triggered on the cluster startup to force the cluster startup.
 
 | Value | Description |
 | --- | --- |
@@ -2048,7 +2048,7 @@ PersistenceStartupAction represents the action triggered on the cluster startup 
 
 ## `Phase`
 
-Phase represents the current state of the cluster
+`Phase` represents the current state of the cluster.
 
 | Value | Description |
 | --- | --- |
@@ -2066,12 +2066,12 @@ Phase represents the current state of the cluster
 
 ## `RMInMemoryFormatType`
 
-RMInMemoryFormatType represents the format options for storing the data in the ReplicatedMap.
+`RMInMemoryFormatType` represents the format options for storing the data in the `ReplicatedMap`.
 
 | Value | Description |
 | --- | --- |
-| `BINARY` | RMInMemoryFormatBinary Data will be stored in serialized binary format. |
-| `OBJECT` | RMInMemoryFormatObject Data will be stored in deserialized form. |
+| `BINARY` | Data will be stored in serialized binary format. |
+| `OBJECT` | Data will be stored in deserialized form. |
 
 ## `ResourceKind`
 
@@ -2114,17 +2114,17 @@ RMInMemoryFormatType represents the format options for storing the data in the R
 
 | Value | Description |
 | --- | --- |
-| `Euclidean` | Euclidean distance. Score definition: 1 / (1 + squareDistance(v1, v2)) |
-| `Cosine` | Cosine of the angle between the vectors. Score definition: (1 + cos(v1, v2)) / 2 |
-| `Dot` | Dot product of the vectors. Score definition: (1 + dotProduct(v1, v2)) / 2 |
+| `Euclidean` | Euclidean distance. Score definition: `1 / (1 + squareDistance(v1, v2))`. |
+| `Cosine` | Cosine of the angle between the vectors. Score definition: `(1 + cos(v1, v2)) / 2`. |
+| `Dot` | Dot product of the vectors. Score definition: `(1 + dotProduct(v1, v2)) / 2`. |
 
 ## `WANServiceType`
 
-WANServiceType describes the service type where the wan ports are exposed
+`WANServiceType` describes the service type where the WAN ports are exposed.
 
 | Value | Description |
 | --- | --- |
-| `WithExposeExternally` | WANServiceTypeWithExposeExternally exposes WAN ports in the existing service-per-pod services configured in 'exposeExternally' |
+| `WithExposeExternally` | Exposes WAN ports in the existing service-per-pod services configured in `exposeExternally`. |
 
 ## `WanStatus`
 
