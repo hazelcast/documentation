@@ -27,7 +27,7 @@ This reference lists all the Hazelcast Platform Operator custom resources. These
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `repository` | Repository to pull Hazelcast Platform Operator Agent([https://github.com/hazelcast/platform-operator-agent](https://github.com/hazelcast/platform-operator-agent)) | `string` | false | `docker.io/hazelcast/platform-operator-agent` |
+| `repository` | Repository to pull [Hazelcast Platform Operator Agent](https://github.com/hazelcast/platform-operator-agent) | `string` | false | `docker.io/hazelcast/platform-operator-agent` |
 | `version` | Version of Hazelcast Platform Operator Agent. | `string` | false | `5.20.0` |
 | `resources` | Compute Resources required by the Agent container. | [`*corev1.ResourceRequirements`](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.32/#resourcerequirements-v1-core) | false | - |
 
@@ -35,8 +35,8 @@ This reference lists all the Hazelcast Platform Operator custom resources. These
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `name` | Name of the attribute [https://docs.hazelcast.com/hazelcast/latest/query/predicate-overview#creating-custom-query-attributes](/hazelcast/latest/query/predicate-overview#creating-custom-query-attributes) | `string` | true | - |
-| `extractorClassName` | Name of the extractor class [https://docs.hazelcast.com/hazelcast/latest/query/predicate-overview#implementing-a-valueextractor](/hazelcast/latest/query/predicate-overview#implementing-a-valueextractor) | `string` | true | - |
+| `name` | Name of the attribute [Predicates API](/hazelcast/latest/query/predicate-overview#creating-custom-query-attributes) | `string` | true | - |
+| `extractorClassName` | Name of the extractor class [Predicates API](/hazelcast/latest/query/predicate-overview#implementing-a-valueextractor) | `string` | true | - |
 
 ## `Authentication`
 
@@ -514,10 +514,10 @@ HazelcastSpec defines the desired state of Hazelcast
 | `agent` | B&R Agent configurations | [`AgentConfiguration`](#agentconfiguration) | false | - |
 | `initContainer` | InitContainer configurations. | [`*InitContainerConfiguration`](#initcontainerconfiguration) | false | - |
 | `jet` | Jet Engine configuration | [`*JetEngineConfiguration`](#jetengineconfiguration) | false | `{enabled: true, resourceUploadEnabled: false}` |
-| `executorServices` | Java Executor Service configurations, see [https://docs.hazelcast.com/hazelcast/latest/computing/executor-service](/hazelcast/latest/computing/executor-service) | [`[]ExecutorServiceConfiguration`](#executorserviceconfiguration) | false | - |
-| `durableExecutorServices` | Durable Executor Service configurations, see [https://docs.hazelcast.com/hazelcast/latest/computing/durable-executor-service](/hazelcast/latest/computing/durable-executor-service) | [`[]DurableExecutorServiceConfiguration`](#durableexecutorserviceconfiguration) | false | - |
-| `scheduledExecutorServices` | Scheduled Executor Service configurations, see [https://docs.hazelcast.com/hazelcast/latest/computing/scheduled-executor-service](/hazelcast/latest/computing/scheduled-executor-service) | [`[]ScheduledExecutorServiceConfiguration`](#scheduledexecutorserviceconfiguration) | false | - |
-| `properties` | Hazelcast system properties, see [https://docs.hazelcast.com/hazelcast/latest/system-properties](/hazelcast/latest/system-properties) | `map[string]string` | false | - |
+| `executorServices` | Java Executor Service configurations, see [Java Executor Service](/hazelcast/latest/computing/executor-service) | [`[]ExecutorServiceConfiguration`](#executorserviceconfiguration) | false | - |
+| `durableExecutorServices` | Durable Executor Service configurations, see [Durable Executor Service](/hazelcast/latest/computing/durable-executor-service) | [`[]DurableExecutorServiceConfiguration`](#durableexecutorserviceconfiguration) | false | - |
+| `scheduledExecutorServices` | Scheduled Executor Service configurations, see [Scheduled Executor Service](/hazelcast/latest/computing/scheduled-executor-service) | [`[]ScheduledExecutorServiceConfiguration`](#scheduledexecutorserviceconfiguration) | false | - |
+| `properties` | Hazelcast system properties, see [System properties](/hazelcast/latest/system-properties) | `map[string]string` | false | - |
 | `loggingLevel` | Logging level for Hazelcast members | [`LoggingLevel`](#logginglevel) | false | `INFO` |
 | `loggingConfiguration` | LoggingConfiguration specify the logging configuration file to be mounted to the Hazelcast members. | [`*LoggingConfiguration`](#loggingconfiguration) | false | - |
 | `highAvailabilityMode` | Configuration to create clusters resilient to node and zone failures | [`HighAvailabilityMode`](#highavailabilitymode) | false | - |
@@ -532,7 +532,7 @@ HazelcastSpec defines the desired state of Hazelcast
 | `sql` | Hazelcast SQL configuration | [`*SQL`](#sql) | false | - |
 | `annotations` | Hazelcast Kubernetes resource annotations | `map[string]string` | false | - |
 | `labels` | Hazelcast Kubernetes resource labels | `map[string]string` | false | - |
-| `serviceAccountName` | ServiceAccountName is the name of the ServiceAccount to use to run Hazelcast cluster. More info: [https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/](https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/) | `string` | false | - |
+| `serviceAccountName` | ServiceAccountName is the name of the ServiceAccount to use to run Hazelcast cluster. More info: [Configure Service Accounts for Pods](https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/) | `string` | false | - |
 | `cpSubsystem` | CPSubsystem is the configuration of the Hazelcast CP Subsystem. | [`*CPSubsystem`](#cpsubsystem) | false | - |
 | `userCodeNamespaces` | UserCodeNamespaces provide a container for Java classpath resources, such as user code and accompanying artifacts like property files | [`*UserCodeNamespacesConfig`](#usercodenamespacesconfig) | false | - |
 | `env` | Env configuration of environment variables | [`[]corev1.EnvVar`](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.32/#envvar-v1-core) | false | - |
@@ -541,7 +541,7 @@ HazelcastSpec defines the desired state of Hazelcast
 | `security` |  | [`*Security`](#security) | false | - |
 | `diagnostics` |  | [`*Diagnostics`](#diagnostics) | false | - |
 | `persistenceVolumeClaims` | PersistenceVolumeClaims specifies the PVCs that will be created and attached to the created StatefulSet. | [`[]PVCTemplateConfiguration`](#pvctemplateconfiguration) | false | - |
-| `kubernetesMaster` | KubernetesMaster is the URL of the Kubernetes master used by the Hazelcast discovery plugin to discover other members. Defaults to [https://kubernetes.default.svc](https://kubernetes.default.svc). | `string` | false | - |
+| `kubernetesMaster` | KubernetesMaster is the URL of the Kubernetes master used by the Hazelcast discovery plugin to discover other members. Defaults to `https://kubernetes.default.svc`. | `string` | false | - |
 | `ipFamily` | IPFamily selects the network stack for Hazelcast members. | [`IPFamily`](#ipfamily) | false | `IPv4` |
 | `moduleDeployment` | ModuleDeployment defines the modules to Download into CLASSPATH | [`*ModuleDeploymentConfiguration`](#moduledeploymentconfiguration) | false | - |
 
@@ -625,9 +625,9 @@ HotBackupStatus defines the observed state of HotBackup
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
 | `name` | Name of the index config. | `string` | false | - |
-| `type` | Type of the index. See [https://docs.hazelcast.com/hazelcast/latest/query/indexing-maps#index-types](/hazelcast/latest/query/indexing-maps#index-types) | [`IndexType`](#indextype) | true | - |
+| `type` | Type of the index. See [Indexing Maps](/hazelcast/latest/query/indexing-maps#index-types) | [`IndexType`](#indextype) | true | - |
 | `attributes` | Attributes of the index. At least one attribute is required; duplicates are not allowed. | `[]string` | true | - |
-| `bitMapIndexOptions` | Options for "BITMAP" index type only. See [https://docs.hazelcast.com/hazelcast/latest/query/indexing-maps#configuring-bitmap-indexes](/hazelcast/latest/query/indexing-maps#configuring-bitmap-indexes) | [`*BitmapIndexOptionsConfig`](#bitmapindexoptionsconfig) | false | - |
+| `bitMapIndexOptions` | Options for "BITMAP" index type only. See [Indexing Maps](/hazelcast/latest/query/indexing-maps#configuring-bitmap-indexes) | [`*BitmapIndexOptionsConfig`](#bitmapindexoptionsconfig) | false | - |
 
 ## `InitContainerConfiguration`
 
@@ -956,7 +956,7 @@ ManagementCenterSpec defines the desired state of ManagementCenter.
 | `env` | Env configuration of environment variables | [`[]corev1.EnvVar`](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.32/#envvar-v1-core) | false | - |
 | `moduleDeployment` | ModuleDeployment defines the modules to Download into MC\_CLASSPATH | [`*ModuleDeploymentConfiguration`](#moduledeploymentconfiguration) | false | - |
 | `agent` | Agent configurations is the configuration for the InitContainer. | [`AgentConfiguration`](#agentconfiguration) | false | - |
-| `serviceAccountName` | ServiceAccountName is the name of the ServiceAccount to use to run InitContainer for ManagementCenter. More info: [https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/](https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/) | `string` | false | - |
+| `serviceAccountName` | ServiceAccountName is the name of the ServiceAccount to use to run InitContainer for ManagementCenter. More info: [Configure Service Accounts for Pods](https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/) | `string` | false | - |
 | `prometheusMonitoring` | PrometheusMonitoring configures the integration with Prometheus. | [`*PrometheusMonitoring`](#prometheusmonitoring) | false | - |
 
 ## `ManagementCenterStatus`
@@ -1003,12 +1003,12 @@ MapSpec defines the desired state of Hazelcast Map Config
 | `timeToLiveSeconds` | Maximum time in seconds for each entry to stay in the map. If it is not 0, entries that are older than this time and not updated for this time are evicted automatically. It can be updated. | `int32` | false | `0` |
 | `maxIdleSeconds` | Maximum time in seconds for each entry to stay idle in the map. Entries that are idle for more than this time are evicted automatically. It can be updated. | `int32` | false | `0` |
 | `eviction` | Configuration for removing data from the map when it reaches its max size. It can be updated. | [`EvictionConfig`](#evictionconfig) | false | - |
-| `indexes` | Indexes to be created for the map data. You can learn more at [https://docs.hazelcast.com/hazelcast/latest/query/indexing-maps](/hazelcast/latest/query/indexing-maps). It cannot be updated after map config is created successfully. | [`[]IndexConfig`](#indexconfig) | false | - |
-| `attributes` | Attributes to be used with Predicates API. You can learn more at [https://docs.hazelcast.com/hazelcast/latest/query/predicate-overview#creating-custom-query-attributes](/hazelcast/latest/query/predicate-overview#creating-custom-query-attributes) | [`[]AttributeConfig`](#attributeconfig) | false | - |
+| `indexes` | Indexes to be created for the map data. You can learn more at [Indexing Maps](/hazelcast/latest/query/indexing-maps). It cannot be updated after map config is created successfully. | [`[]IndexConfig`](#indexconfig) | false | - |
+| `attributes` | Attributes to be used with Predicates API. You can learn more at [Predicates API](/hazelcast/latest/query/predicate-overview#creating-custom-query-attributes) | [`[]AttributeConfig`](#attributeconfig) | false | - |
 | `persistenceEnabled` | When enabled, map data will be persisted. It cannot be updated after map config is created successfully. | `bool` | false | `false` |
 | `mapStore` | Configuration options when you want to load/store the map entries from/to a persistent data store such as a relational database You can learn more at [Building a `Cache` with `MapStore`](/hazelcast/latest/mapstore/working-with-external-data). | [`*MapStoreConfig`](#mapstoreconfig) | false | - |
 | `inMemoryFormat` | InMemoryFormat specifies in which format data will be stored in your map | [`InMemoryFormatType`](#inmemoryformattype) | false | `BINARY` |
-| `entryListeners` | EntryListeners contains the configuration for the map-level or entry-based events listeners provided by the Hazelcast’s eventing framework. You can learn more at [https://docs.hazelcast.com/hazelcast/latest/events/object-events](/hazelcast/latest/events/object-events). | [`[]EntryListenerConfiguration`](#entrylistenerconfiguration) | false | - |
+| `entryListeners` | EntryListeners contains the configuration for the map-level or entry-based events listeners provided by the Hazelcast’s eventing framework. You can learn more at [Distributed Object Events](/hazelcast/latest/events/object-events). | [`[]EntryListenerConfiguration`](#entrylistenerconfiguration) | false | - |
 | `nearCache` | InMemoryFormat specifies near cache configuration for map | [`*NearCache`](#nearcache) | false | - |
 | `eventJournal` | EventJournal specifies event journal configuration of the Map | [`*EventJournal`](#eventjournal) | false | - |
 | `merkleTree` | MerkleTree defines the configuration for the Merkle tree data structure. | [`*MerkleTreeConfig`](#merkletreeconfig) | false | - |
@@ -1130,7 +1130,7 @@ NativeMemoryConfiguration is a Hazelcast HD memory configuration
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
 | `name` |  | `string` | true | - |
-| `accessModes` | AccessModes contains the actual access modes of the volume backing the PVC has. More info: [https://kubernetes.io/docs/concepts/storage/persistent-volumes#access-modes-1](https://kubernetes.io/docs/concepts/storage/persistent-volumes#access-modes-1) | [`[]corev1.PersistentVolumeAccessMode`](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.32/#persistentvolumeaccessmode-v1-core) | true | - |
+| `accessModes` | AccessModes contains the actual access modes of the volume backing the PVC has. More info: [Persistent Volumes](https://kubernetes.io/docs/concepts/storage/persistent-volumes#access-modes-1) | [`[]corev1.PersistentVolumeAccessMode`](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.32/#persistentvolumeaccessmode-v1-core) | true | - |
 | `requestStorage` | A description of the PVC request capacity. | `*resource.Quantity` | false | `8Gi` |
 | `storageClassName` | Name of StorageClass which this persistent volume belongs to. | `*string` | false | - |
 
@@ -1183,7 +1183,7 @@ PermissionWithName is used for instance permissions like map, queue etc.
 
 | Field | Description | Type | Required | Default |
 | --- | --- | --- | --- | --- |
-| `accessModes` | AccessModes contains the actual access modes of the volume backing the PVC has. More info: [https://kubernetes.io/docs/concepts/storage/persistent-volumes#access-modes-1](https://kubernetes.io/docs/concepts/storage/persistent-volumes#access-modes-1) | [`[]corev1.PersistentVolumeAccessMode`](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.32/#persistentvolumeaccessmode-v1-core) | true | - |
+| `accessModes` | AccessModes contains the actual access modes of the volume backing the PVC has. More info: [Persistent Volumes](https://kubernetes.io/docs/concepts/storage/persistent-volumes#access-modes-1) | [`[]corev1.PersistentVolumeAccessMode`](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.32/#persistentvolumeaccessmode-v1-core) | true | - |
 | `requestStorage` | A description of the PVC request capacity. | `*resource.Quantity` | false | `8Gi` |
 | `storageClassName` | Name of StorageClass which this persistent volume belongs to. | `*string` | false | - |
 
@@ -1228,7 +1228,7 @@ QueueSpec defines the desired state of Queue It cannot be updated after the Queu
 | `userCodeNamespace` | Name of the User Code Namespace applied to this instance | `string` | false | - |
 | `maxSize` | Max size of the queue. | `int32` | false | `0` |
 | `emptyQueueTTLSeconds` | Time in seconds after which the Queue will be destroyed if it stays empty or unused. If the values is not provided the Queue will never be destroyed. | `*int32` | false | `-1` |
-| `priorityComparatorClassName` | The name of the comparator class. If the class name is provided, the Queue becomes Priority Queue. You can learn more at [https://docs.hazelcast.com/hazelcast/latest/data-structures/priority-queue](/hazelcast/latest/data-structures/priority-queue). | `string` | false | - |
+| `priorityComparatorClassName` | The name of the comparator class. If the class name is provided, the Queue becomes Priority Queue. You can learn more at [Priority Queue](/hazelcast/latest/data-structures/priority-queue). | `string` | false | - |
 
 ## `QueueStatus`
 
