@@ -155,10 +155,17 @@ Please note, that there is an `AND` relation between those properties. For examp
 `JetService` is registered with name `jetService`, `SqlService` as `sqlService`. You can use those names to include or exclude those services from being registered as beans.
 
 :::
+#### Spring Boot bean export autoconfiguration
+
+In version 5.6, having `hazelcast-spring` on the classpath automatically caused Hazelcast objects to be exported as Spring beans via autoconfiguration mechanism.
+
+Since version 5.7, the autoconfiguration was moved into separate Maven modules. Users can also use Spring Boot autoconfiguration for object-as-bean exports by including one of the following artifacts on the classpath:
+  - `com.hazelcast:hazelcast-spring-boot3` for Spring Boot 3.x
+  - `com.hazelcast:hazelcast-spring-boot4` for Spring Boot 4.x
 
 #### Disable automatic bean creation
 
-To disable automatic bean creation, use the `exclude` property of the `@SpringBootApplication` annotation:
+If you have autoconfiguration modules on classpath, but want to disable automatic bean creation, use the `exclude` property of the `@SpringBootApplication` annotation:
 
 ```java
 /// (...)
@@ -168,6 +175,9 @@ public class SpringApplication {
     @Autowired
     private HazelcastInstance instance;
 ```
+
+However, in such cases we strongly recommend to just remove dependency on autoconfiguration modules.
+
 
 ## Declare beans using XML configuration
 

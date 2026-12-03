@@ -111,7 +111,7 @@ As `@SpringBootApplication` is also a `@Configuration` class, you could instead 
 
 ### Hazelcast data structures as beans
 
-From Hazelcast Platform version 5.6, all Hazelcast data structures declared in configuration are automatically registered as beans when using Spring Boot. For example, when using `addMapConfig` for an `IMap`.
+From Hazelcast Platform version 5.6, all Hazelcast data structures declared in configuration can be automatically registered as beans when using Spring Boot. For example, when using `addMapConfig` for an `IMap`.
 
 :::important
 
@@ -119,7 +119,7 @@ Since 6.0, every Hazelcast distributed object injected as a bean should be marke
 
 :::
 
-You can configure this behavior using the `@ExposeHazelcastObjects` annotation. For example, to include only `IMaps` as beans:
+You can turn on this feature and configure its behavior using the `@ExposeHazelcastObjects` annotation. For example, to include only `IMaps` as beans:
 
 ```java
 /// (...)
@@ -162,9 +162,17 @@ Please note, that there is an `AND` relation between those properties. For examp
 
 :::
 
+#### Spring Boot bean export autoconfiguration
+
+In version 5.6, having `hazelcast-spring` on the classpath automatically caused Hazelcast objects to be exported as Spring beans via autoconfiguration mechanism.
+
+Since version 5.7, the autoconfiguration was moved into separate Maven modules. Users can also use Spring Boot autoconfiguration for object-as-bean exports by including one of the following artifacts on the classpath:
+  - `com.hazelcast:hazelcast-spring-boot3` for Spring Boot 3.x
+  - `com.hazelcast:hazelcast-spring-boot4` for Spring Boot 4.x
+
 #### Disable automatic bean creation
 
-To disable automatic bean creation, use the `exclude` property of the `@SpringBootApplication` annotation:
+If you have autoconfiguration modules on classpath, but want to disable automatic bean creation, use the `exclude` property of the `@SpringBootApplication` annotation:
 
 ```java
 /// (...)
@@ -175,11 +183,7 @@ public class SpringApplication {
     private HazelcastInstance instance;
 ```
 
-#### Spring Boot bean export autoconfiguration
-
-In version 5.6, having `hazelcast-spring` on the classpath automatically caused Hazelcast objects to be exported as Spring beans via autoconfiguration mechanism.
-
-Since version 5.7, users can also use Spring Boot autoconfiguration for object-as-bean exports by including one of the following artifacts on the classpath: - `com.hazelcast:hazelcast-spring-boot3` for Spring Boot 3.x - `com.hazelcast:hazelcast-spring-boot4` for Spring Boot 4.x
+However, in such cases we strongly recommend to just remove dependency on autoconfiguration modules.
 
 ## Declare beans using XML configuration
 
