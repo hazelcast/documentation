@@ -7,7 +7,7 @@ import {Card} from '@hazelcast/ui/lib/components/Card';
 import PromoBanner from '@site/src/components/PromoBanner';
 import {resolveLatest, type LatestSegs} from '../remark/latestLinks';
 import styles from './index.module.css';
-import heroImage from './green-flow.jpg';
+import heroImage from './hazelcast-banner-back.webp';
 
 // Site landing page (`/`; `/home` redirects here via client-redirects in docusaurus.config.ts). It has no
 // source content page, so the cards live here. The navbar carries search and Ask AI, so they are not repeated.
