@@ -109,13 +109,13 @@ function sections (version, byId) {
   return { loose, groups, unreachable }
 }
 
+// Links the page's Markdown copy, which plugins/markdown-pages writes for every page listed here (it skips drafts and
+// unlisted pages too, and requires trailingSlash: false).
 function entryLine (doc, siteConfig) {
   const url =
     siteConfig.url +
-    applyTrailingSlash(doc.permalink, {
-      trailingSlash: siteConfig.trailingSlash,
-      baseUrl: siteConfig.baseUrl,
-    })
+    applyTrailingSlash(doc.permalink, { trailingSlash: false, baseUrl: siteConfig.baseUrl }) +
+    '.md'
   const description = summarise(doc.description)
   return `- [${oneLine(doc.title)}](${url})${description ? `: ${description}` : ''}`
 }
@@ -143,7 +143,8 @@ function render (products, siteConfig) {
   lines.push(
     'This index covers the current release of each product. Earlier releases stay published ' +
       'under their own version segment, and unreleased snapshot versions are omitted — a page ' +
-      'listed here is the one the docs treat as current.',
+      'listed here is the one the docs treat as current. Each link is the Markdown copy of a page; ' +
+      'the same URL without `.md` is the page itself.',
     '',
   )
   for (const product of products) renderProduct(product, siteConfig, lines)
