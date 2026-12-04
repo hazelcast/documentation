@@ -55,7 +55,9 @@ const config: Config = {
   staticDirectories: ['static', '.api-specs'],
 
   onBrokenLinks: 'throw',
-  onBrokenAnchors: 'warn',
+  // Builds without Hazelcast GitHub credentials skip the API spec pages, causing broken anchors.
+  // Netlify has credentials, and can be strict.
+  onBrokenAnchors: process.env.NETLIFY === 'true' ? 'throw' : 'warn',
 
   markdown: {
     parseFrontMatter,
