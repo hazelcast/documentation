@@ -11,7 +11,6 @@ import type SearchBarType from '@theme/SearchBar';
 import type {WrapperProps} from '@docusaurus/types';
 import type {DocSearchHit, DocSearchTransformClient} from '@docsearch/react';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
-import {useLocation} from '@docusaurus/router';
 import {useSearchResultUrlProcessor} from '@docusaurus/theme-search-algolia/client';
 import {pushDataLayer} from '@site/src/lib/analytics';
 import styles from './styles.module.css';
@@ -228,15 +227,12 @@ export default function SearchBarWrapper(props: Props): ReactNode {
 
   // Each time the modal opens, scope the search to the product of the current page. Set before the first query runs
   // (the modal opens on its empty "Recent" screen), so no requery is needed. The filter can still be changed in the modal.
-  const {pathname} = useLocation();
   const {
     siteConfig: {baseUrl},
   } = useDocusaurusContext();
-  const pathnameRef = useRef(pathname);
-  pathnameRef.current = pathname;
   useEffect(() => {
     if (!modal) return;
-    const id = productForPath(pathnameRef.current, baseUrl);
+    const id = productForPath(window.location.pathname, baseUrl);
     setSelected(id);
     facetFilters[0] = filtersFor(id);
   }, [modal, baseUrl, facetFilters]);
