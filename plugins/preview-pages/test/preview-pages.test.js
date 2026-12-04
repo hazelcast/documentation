@@ -162,7 +162,7 @@ test('deletes the earlier comment when no page changed', async (t) => {
   assert.deepEqual(requests.at(-1), { method: 'DELETE', url: '/repos/hazelcast/documentation/issues/comments/7', body: undefined })
 })
 
-test('orders sections like the navbar, with products it does not list last', () => {
+test('orders sections like the navbar, with products without a docSidebar navbar item last', () => {
   const site = { themeConfig: { navbar: { items: [
     { type: 'dropdown', label: 'Products' },
     { type: 'docSidebar', docsPluginId: 'hazelcast', label: 'Platform' },

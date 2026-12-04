@@ -139,11 +139,12 @@ The crawler indexes only the latest release of each product. After a major or mi
 
 The build writes these files for other systems to read. Do not change their shape without checking with the consumer:
 
-| File              | Written by                    | Read by                                                                                                                            |
-| ----------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `/api/cloud.json` | `plugins/cloud-console-index` | The Hazelcast Cloud console, for its in-product help links. Built from the `cloud_*` frontmatter keys on Cloud and tutorial pages. |
-| `/llms.txt`       | `plugins/llms-txt`            | AI tools. It links the Markdown copies of the pages of the latest release of each product.                                         |
-| `/<page>.md`      | `plugins/markdown-pages`      | AI tools. See [Markdown copies of pages](#markdown-copies-of-pages).                                                               |
+| File                            | Written by                    | Read by                                                                                                                             |
+| ------------------------------- | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `/api/cloud.json`               | `plugins/cloud-console-index` | The Hazelcast Cloud console, for its in-product help links. Built from the `cloud_*` frontmatter keys on Cloud and tutorial pages.  |
+| `/llms.txt`                     | `plugins/llms-txt`            | AI tools. It links the Markdown copies of the pages of the latest release of each product, and the index of each version.           |
+| `/<product>/<version>/llms.txt` | `plugins/llms-txt`            | AI tools. It links the Markdown copies of the pages of one version, e.g. `/hazelcast/5.6/llms.txt`. Unversioned products have none. |
+| `/<page>.md`                    | `plugins/markdown-pages`      | AI tools. See [Markdown copies of pages](#markdown-copies-of-pages).                                                                |
 
 ### Markdown copies of pages
 
@@ -154,7 +155,7 @@ AI tools reach the copies in three ways:
 - The **Markdown** menu above each page title copies or downloads the page's copy.
 - The edge function described in [Deployment](#deployment) serves the copy at the page's own URL to a request that asks for Markdown.
 
-Each copy starts with frontmatter for the page's URL, version, and page badges, then a sentence that links to `/llms.txt`. Components become tags with an opening and a closing tag, such as `<Tabs>`, `<Tab label="Java">`, `<Note>`, and `<CodeCallouts>`. A table that has merged cells, or a code block in a cell, stays HTML. Markdown tables support neither.
+Each copy starts with frontmatter for the page's URL, version, and page badges. The metadata is followed by a sentence that links to the index of the page's version, such as `/hazelcast/5.6/llms.txt`, and to `/llms.txt`. A page of an unversioned product links only to `/llms.txt`. Components become tags with an opening and a closing tag, such as `<Tabs>`, `<Tab label="Java">`, `<Note>`, and `<CodeCallouts>`. A table that has merged cells, or a code block in a cell, stays HTML. Markdown tables support neither.
 
 The converter handles each component by the HTML it renders. If you add a component, or change the HTML an existing one renders, update `plugins/markdown-pages/convert.js` and its tests in `plugins/markdown-pages/test/convert.test.js`. Otherwise the component's markup, such as tooltip text or button labels, ends up in the copies as text. The dev server does not write the copies. Run `npm run build` to check them.
 

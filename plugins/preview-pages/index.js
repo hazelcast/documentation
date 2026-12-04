@@ -6,6 +6,8 @@
 // Netlify sets CONTEXT, REVIEW_ID (the PR number), and DEPLOY_PRIME_URL (the preview URL). The token needs
 // write access to the repo's pull requests.
 
+const { productLabels, productLabel } = require('../lib/version-index')
+
 const DOCS_PLUGIN_NAME = 'docusaurus-plugin-content-docs'
 const REPO = 'hazelcast/documentation'
 const HEADING = '### Deploy Preview links'
@@ -13,26 +15,20 @@ const INTRO = 'Page in the preview build; published page (where possible); URL p
 const SHOWN_LINKS = 8
 const MAX_LINKS = 20
 
-// A product's name and position in the navbar, as plugins/llms-txt reads them ('hazelcast' -> 'Platform').
-// Tutorials has no navbar entry, so it takes its capitalized id and goes last.
-function navbarProduct (siteConfig, id) {
-  const items = siteConfig.themeConfig?.navbar?.items ?? []
-  const position = items.findIndex((i) => i.type === 'docSidebar' && i.docsPluginId === id)
-  if (position === -1) return { label: id.charAt(0).toUpperCase() + id.slice(1), position: items.length }
-  return { label: items[position].label, position }
-}
-
 // Each doc's source file mapped to its section, title, URL, and path within its version, e.g.
 // { "management-center/deploy-manage/phone-homes.mdx": { section: "Management Center 5.13-SNAPSHOT",
 //   title: "Usage analytics", url: "/management-center/5.13-snapshot/deploy-manage/phone-homes",
 //   path: "deploy-manage/phone-homes" } }. Sections follow navbar order, then version order (newest first).
 function pageMap (plugins, siteConfig) {
   const map = {}
+  const labels = productLabels(siteConfig)
+  // Products without a docSidebar navbar item, such as Tutorials (a plain link), go last.
+  const position = (plugin) => labels.get(plugin.options.id)?.position ?? Number.MAX_SAFE_INTEGER
   const docsPlugins = plugins
     .filter((p) => p.name === DOCS_PLUGIN_NAME)
-    .sort((a, b) => navbarProduct(siteConfig, a.options.id).position - navbarProduct(siteConfig, b.options.id).position)
+    .sort((a, b) => position(a) - position(b))
   for (const plugin of docsPlugins) {
-    const product = navbarProduct(siteConfig, plugin.options.id).label
+    const product = productLabel(labels, plugin.options.id)
     const versions = plugin.content?.loadedVersions ?? []
     for (const version of versions) {
       // An unversioned product has one version, served at the product root. Docusaurus labels a current version
