@@ -17,7 +17,7 @@ User-Defined Types (also known as UDTs, nested types, or nested fields) allow yo
 - Type fields are optional and if not specified, they are resolved from the class/schema when the type is used in a `CREATE MAPPING` statement. You can check the resolved fields using a `GET_DDL` query. The field resolution feature has the following limitations:
 
   - Once the fields are resolved, they are not updated when the underlying class/schema changes or when the type is used in another mapping.
-  - For Portable, Compact, or Avro formats, schema fields cannot be complex (`PORTABLE`, `COMPACT`, or `RECORD`). Otherwise, an exception will be thrown once the type is used in a mapping.
+  - For Portable or Compact formats, schema fields cannot be complex (`PORTABLE`, `COMPACT`). Otherwise, an exception will be thrown once the type is used in a mapping.
   - For Portable format, portable IDs (`portableFactoryId`, `portableClassId` and `portableVersion`) must be unique within the cluster. Otherwise, deserialization issues can occur.
   - For Portable format, the field resolution relies on the Portable class being already registered (by internal means, such as adding a configuration for Portable serialization) on the member executing the `CREATE MAPPING` command.
   - For Java format, complex class fields are allowed and mapped to `OBJECT`.
