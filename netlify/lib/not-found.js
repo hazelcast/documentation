@@ -7,7 +7,7 @@ export function notFound (origin) {
     '# Page not found',
     '',
     'There is no page at this URL in the Hazelcast documentation. To find the page you need, use one of these indexes:',
-    `- [llms.txt](${origin}/llms.txt): every page in the current release of each product`,
+    `- [llms.txt](${origin}/llms.txt): every page in the current release of each product, and a link to the index of each version`,
     `- [Sitemap](${origin}/sitemap.xml): the URL of every page in the current release of each product, and of pages that exist only in an older release`,
     '',
   ].join('\n')

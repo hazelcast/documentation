@@ -1,7 +1,7 @@
 'use strict'
 
 // Spec: each published docs page gets a .md file next to its .html, holding YAML frontmatter (url, version, page
-// badges), a one-paragraph pointer to llms.txt, and the page body converted from the built HTML, H1 included. Page chrome outside the content root is left out.
+// badges), a one-paragraph pointer to the page's version index (if versioned) and the root llms.txt, and the page body converted from the built HTML, H1 included. Page chrome outside the content root is left out.
 
 const test = require('node:test')
 const assert = require('node:assert/strict')
@@ -10,7 +10,12 @@ const os = require('node:os')
 const path = require('node:path')
 const markdownPages = require('..')
 
-const SITE = { url: 'https://docs.hazelcast.com', baseUrl: '/', trailingSlash: false }
+const SITE = {
+  url: 'https://docs.hazelcast.com',
+  baseUrl: '/',
+  trailingSlash: false,
+  themeConfig: { navbar: { items: [{ type: 'docSidebar', docsPluginId: 'hazelcast', label: 'Platform' }] } },
+}
 
 // Minified like a real build: unquoted attributes, chrome around the content root.
 const page = (body) =>
@@ -18,7 +23,11 @@ const page = (body) =>
   `<nav class=pagination-nav>Next</nav></article></body></html>`
 
 const doc = (permalink, extra = {}) => ({ id: permalink, title: 'Maps', description: 'About maps.', permalink, ...extra })
-const plugin = (docs) => ({ name: 'docusaurus-plugin-content-docs', content: { loadedVersions: [{ docs }] } })
+const plugin = (docs, version = { path: '/hazelcast/5.7' }, id = 'hazelcast') => ({
+  name: 'docusaurus-plugin-content-docs',
+  options: { id, routeBasePath: id },
+  content: { loadedVersions: [{ ...version, docs }] },
+})
 
 const tmpDirs = []
 test.after(() => tmpDirs.forEach((dir) => fs.rmSync(dir, { recursive: true, force: true })))
@@ -33,11 +42,11 @@ function site (files) {
   return outDir
 }
 
-async function run (outDir, docs, siteConfig = SITE) {
+async function run (outDir, docs, siteConfig = SITE, docsPlugin = plugin(docs)) {
   const log = console.log
   console.log = () => {}
   try {
-    await markdownPages().postBuild({ outDir, siteConfig, plugins: [plugin(docs)] })
+    await markdownPages().postBuild({ outDir, siteConfig, plugins: [docsPlugin] })
   } finally {
     console.log = log
   }
@@ -50,7 +59,8 @@ test('writes frontmatter and the converted body next to the HTML', async () => {
   assert.equal(
     md,
     '---\nurl: "https://docs.hazelcast.com/hazelcast/5.7/maps"\n---\n\n' +
-      'For an index of every page in the current release of each product, see [llms.txt](https://docs.hazelcast.com/llms.txt). ' +
+      'For an index of every page in Platform 5.7, see [the Platform 5.7 index](https://docs.hazelcast.com/hazelcast/5.7/llms.txt). ' +
+      'For the other products and versions, see [llms.txt](https://docs.hazelcast.com/llms.txt). ' +
       'Any page in these docs is available as Markdown by appending `.md` to its URL.\n\n' +
       '# Maps\n\nA `map` stores [keys](https://docs.hazelcast.com/hazelcast/5.7/keys).\n',
   )
@@ -65,7 +75,7 @@ test('states the version and page badges in frontmatter, and links sibling pages
   const log = console.log
   console.log = () => {}
   try {
-    await markdownPages().postBuild({ outDir, siteConfig: SITE, plugins: [{ name: 'docusaurus-plugin-content-docs', content: { loadedVersions: [{ label: '5.7', docs }] } }] })
+    await markdownPages().postBuild({ outDir, siteConfig: SITE, plugins: [plugin(docs, { path: '/hazelcast/5.7', label: '5.7' })] })
   } finally {
     console.log = log
   }
@@ -73,6 +83,14 @@ test('states the version and page badges in frontmatter, and links sibling pages
   assert.match(md, /\nversion: "5.7"\nenterprise: true\n---/)
   assert.doesNotMatch(md, /beta/)
   assert.match(md, /\[keys\]\(https:\/\/docs.hazelcast.com\/hazelcast\/5.7\/keys.md\)/)
+})
+
+test('a page of an unversioned product links only the root llms.txt', async () => {
+  const outDir = site({ 'cloud/overview.html': page('<p>Cloud</p>') })
+  await run(outDir, [doc('/cloud/overview')], SITE, plugin([doc('/cloud/overview')], { path: '/cloud' }, 'cloud'))
+  const md = fs.readFileSync(path.join(outDir, 'cloud/overview.md'), 'utf8')
+  assert.match(md, /\nFor an index of every page in the current release of each product, see \[llms\.txt\]\(https:\/\/docs\.hazelcast\.com\/llms\.txt\)\. Any page/)
+  assert.doesNotMatch(md, /index\]\(/)
 })
 
 test('writes a version root page, whose permalink ends in a slash, next to its HTML', async () => {

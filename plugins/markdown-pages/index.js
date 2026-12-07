@@ -4,6 +4,7 @@ const path = require('node:path')
 const fs = require('node:fs')
 const { applyTrailingSlash } = require('@docusaurus/utils-common')
 const { toMarkdown } = require('./convert')
+const { productLabels, versionIndex } = require('../lib/version-index')
 
 // Writes a Markdown copy of each docs page next to its HTML (foo.html -> foo.md), for LLMs and agents.
 // Converts the built HTML, not the MDX source, so partials, imported examples, and variables are already resolved.
@@ -21,17 +22,27 @@ const frontmatter = (fields) =>
 
 // A Markdown page has no site navigation, so it points to the index. Body text, not frontmatter: fetch tools that
 // summarize a page keep visible text more reliably. Neutral wording, because a page that commands the reader reads
-// as prompt injection. No `>`: the body uses it only for real quotations.
-const preamble = (siteUrl) =>
-  `For an index of every page in the current release of each product, see [llms.txt](${siteUrl}/llms.txt). ` +
+// as prompt injection. No `>`: the body uses it only for real quotations. A versioned page links its version's index
+// first, because the next page an agent needs is usually in the same version.
+const preamble = (siteUrl, index) =>
+  (index
+    ? `For an index of every page in ${index.name}, see [the ${index.name} index](${index.url}). ` +
+      `For the other products and versions, see [llms.txt](${siteUrl}/llms.txt). `
+    : `For an index of every page in the current release of each product, see [llms.txt](${siteUrl}/llms.txt). `) +
   'Any page in these docs is available as Markdown by appending `.md` to its URL.'
 
-// Every published page of every version, with its version label. Unlisted pages are skipped: they render noindex, as in llms.txt.
-function publishedDocs (plugins) {
+// Every published page of every version, with its version label and index. Unlisted pages are skipped: they render
+// noindex, as in llms.txt.
+function publishedDocs (plugins, siteConfig) {
+  const labels = productLabels(siteConfig)
   return plugins
     .filter((plugin) => plugin.name === DOCS_PLUGIN_NAME)
-    .flatMap((plugin) => plugin.content?.loadedVersions ?? [])
-    .flatMap((version) => version.docs.map((doc) => ({ doc, versionLabel: version.label })))
+    .flatMap((plugin) =>
+      (plugin.content?.loadedVersions ?? []).flatMap((version) => {
+        const index = versionIndex(plugin, version, siteConfig, labels)
+        return version.docs.map((doc) => ({ doc, versionLabel: version.label, index }))
+      }),
+    )
     .filter(({ doc }) => !doc.draft && !doc.unlisted)
 }
 
@@ -45,12 +56,12 @@ module.exports = function markdownPagesPlugin () {
         throw new Error('[markdown-pages] expects trailingSlash: false; HTML paths would be <permalink>/index.html')
       }
       // A version's root doc has the permalink /hazelcast/6.0-snapshot/ but is written to 6.0-snapshot.html.
-      const pages = publishedDocs(plugins).map((page) => ({
+      const pages = publishedDocs(plugins, siteConfig).map((page) => ({
         ...page,
         route: applyTrailingSlash(page.doc.permalink, { trailingSlash: false, baseUrl: siteConfig.baseUrl }),
       }))
       const markdownRoutes = new Set(pages.map((page) => page.route))
-      for (const { doc, versionLabel, route } of pages) {
+      for (const { doc, versionLabel, index, route } of pages) {
         const htmlPath = path.join(outDir, `${route}.html`)
         const body = await toMarkdown(fs.readFileSync(htmlPath, 'utf8'), { siteUrl: siteConfig.url, markdownRoutes })
         if (body === null) {
@@ -64,7 +75,7 @@ module.exports = function markdownPagesPlugin () {
           version: versionLabel,
           ...badges,
         })
-        fs.writeFileSync(htmlPath.replace(/\.html$/, '.md'), `${header}\n${preamble(siteConfig.url)}\n\n${body}`, 'utf8')
+        fs.writeFileSync(htmlPath.replace(/\.html$/, '.md'), `${header}\n${preamble(siteConfig.url, index)}\n\n${body}`, 'utf8')
       }
       console.log(`[markdown-pages] Wrote ${pages.length} Markdown pages`)
     },
