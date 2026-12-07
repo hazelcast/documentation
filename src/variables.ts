@@ -26,13 +26,11 @@ export const versionedVariables: Record<string, Record<string, Record<string, st
   "clc": {
     "current": {
       "full-version": "5.7.1",
-      "hazelcast-cloud": "Cloud",
-      "page-latest-supported-mc": "5.8"
+      "hazelcast-cloud": "Cloud"
     },
     "5.7.0": {
       "full-version": "5.7.0",
-      "hazelcast-cloud": "Cloud",
-      "page-latest-supported-mc": "5.8"
+      "hazelcast-cloud": "Cloud"
     }
   },
   "hazelcast": {
