@@ -7,7 +7,7 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  background-color: #10395f;
+  background-color: var(--hive-color-neutral-gray);
 }
 
 .wrapper::before {
@@ -15,16 +15,12 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: url('./green-flow.jpg') no-repeat center bottom / cover;
-  filter: brightness(2.6);
+  /* Top-anchored: the image's cut-off top edge must sit at the top of the hero. */
+  background: url('./hazelcast-banner-back.webp') no-repeat center top / cover;
 }
 
 :global([data-theme='dark']) .wrapper {
-  background-color: var(--hive-color-brand-secondary);
-}
-
-:global([data-theme='dark']) .wrapper::before {
-  filter: brightness(1.8);
+  background-color: var(--ifm-background-color);
 }
 
 .page {
@@ -37,7 +33,7 @@
 .hero {
   padding: 3.5rem 1rem 4rem;
   text-align: center;
-  color: #fff;
+  color: var(--ifm-font-color-base);
 }
 
 .hero h1 {
@@ -48,10 +44,15 @@
   /* Offsets the font's own space above capitals so the visible letters sit where centring puts them. */
   /* Gradient text fill; inline-block so it spans the text, not the full-width line. */
   display: inline-block;
-  background: linear-gradient(270deg, #c6ff3a, #0080a9);
+  /* Light mode: every stop at least 3:1 on neutral-gray (large text). #3a9a00 is not a HIVE token. */
+  background: linear-gradient(270deg, #3a9a00, var(--hive-color-brand-ocean), var(--hive-color-primary));
   background-clip: text;
   -webkit-background-clip: text;
   color: transparent;
+}
+
+:global([data-theme='dark']) .hero h1 {
+  background-image: linear-gradient(270deg, var(--hive-color-brand-primary), var(--hive-color-brand-ocean));
 }
 
 .hero p {
