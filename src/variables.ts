@@ -3,11 +3,13 @@
 // `versionedVariables[component][versionName]` holds per-version values ('current' or the release name).
 // Update the version values on each product release.
 export const variablesBySource: Record<string, Record<string, string>> = {
-  // Global Antora playbook (shared across all docs repos; the rest arrive later)
-  "playbook": {
+  // Values shared by every product and version
+  "shared": {
     "enterprise-product-name": "Enterprise Edition",
     "hazelcast-cloud": "Cloud",
-    "open-source-product-name": "Community Edition"
+    "open-source-product-name": "Community Edition",
+    "ucd": "User Code Deployment",
+    "ucn": "User Code Namespaces"
   },
   // hazelcast/cloud-docs — docs/antora.yml
   "cloud": {
@@ -53,8 +55,6 @@ export const versionedVariables: Record<string, Record<string, Record<string, st
       "page-latest-supported-nodejs-client": "5.7.0",
       "page-latest-supported-po": "latest-snapshot",
       "page-latest-supported-python-client": "5.7.0",
-      "ucd": "User Code Deployment",
-      "ucn": "User Code Namespaces",
       "url-cloud-signup": "https://cloud.hazelcast.com/sign-up?utm_source=docs-website",
       "version": "6.0-SNAPSHOT"
     },
@@ -77,8 +77,6 @@ export const versionedVariables: Record<string, Record<string, Record<string, st
       "page-latest-supported-nodejs-client": "5.6.0",
       "page-latest-supported-po": "latest-snapshot",
       "page-latest-supported-python-client": "5.6.0",
-      "ucd": "User Code Deployment",
-      "ucn": "User Code Namespaces",
       "url-cloud-signup": "https://cloud.hazelcast.com/sign-up?utm_source=docs-website",
       "version": "5.7"
     },
@@ -101,8 +99,6 @@ export const versionedVariables: Record<string, Record<string, Record<string, st
       "page-latest-supported-nodejs-client": "5.3.0",
       "page-latest-supported-po": "5.16",
       "page-latest-supported-python-client": "5.6.0",
-      "ucd": "User Code Deployment",
-      "ucn": "User Code Namespaces",
       "url-cloud-signup": "https://cloud.hazelcast.com/sign-up?utm_source=docs-website",
       "version": "5.6"
     },
@@ -123,8 +119,6 @@ export const versionedVariables: Record<string, Record<string, Record<string, st
       "page-latest-supported-nodejs-client": "5.3.0",
       "page-latest-supported-po": "5.16",
       "page-latest-supported-python-client": "5.6.0",
-      "ucd": "User Code Deployment",
-      "ucn": "User Code Namespaces",
       "url-cloud-signup": "https://cloud.hazelcast.com/sign-up"
     },
     "5.4": {
@@ -139,9 +133,7 @@ export const versionedVariables: Record<string, Record<string, Record<string, st
       "page-latest-supported-java-client": "5.4.0",
       "page-latest-supported-mc": "5.4",
       "page-latest-supported-nodejs-client": "5.3.0",
-      "page-latest-supported-python-client": "5.6.0",
-      "ucd": "User Code Deployment",
-      "ucn": "User Code Namespaces"
+      "page-latest-supported-python-client": "5.6.0"
     },
     "5.3": {
       "ee-version": "5.3.8",
@@ -157,8 +149,6 @@ export const versionedVariables: Record<string, Record<string, Record<string, st
       "page-latest-supported-mc": "5.3",
       "page-latest-supported-nodejs-client": "5.3.0",
       "page-latest-supported-python-client": "5.3.0",
-      "ucd": "User Code Deployment",
-      "ucn": "User Code Namespaces",
       "url-cloud-signup": "https://cloud.hazelcast.com/sign-up?utm_source=docs-website"
     }
   },
