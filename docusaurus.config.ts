@@ -123,6 +123,8 @@ const config: Config = {
     included('tutorials') && './plugins/tutorial-examples',
     './plugins/tutorials-index',
     './plugins/llms-txt',
+    // Writes foo.md next to each docs page's foo.html, converted from the built HTML.
+    './plugins/markdown-pages',
     // Comments on deploy-preview PRs with links to the pages they change.
     './plugins/preview-pages',
     ['./plugins/archived-versions', archivedVersions],

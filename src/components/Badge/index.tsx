@@ -137,14 +137,17 @@ export default function Badge({
 
 // Page-level badge row above the title, using the real HIVE <Badge> in a <div>. Leads with the version pill,
 // so it renders only from DocItem/Content, where the docs-version context exists. Null when there is nothing to show.
+// `action` sits at the row's right end; the row renders for it even on a page with no badges.
 export function TitleBadgeRow({
   names,
+  action,
 }: {
   names: string[];
+  action?: React.ReactNode;
 }): React.ReactElement | null {
   const {badge: hasVersionBadge} = useDocsVersion();
   const known = names.filter((name) => BADGES[name]);
-  if (!hasVersionBadge && known.length === 0) {
+  if (!hasVersionBadge && known.length === 0 && !action) {
     return null;
   }
   return (
@@ -167,6 +170,7 @@ export function TitleBadgeRow({
           </div>
         );
       })}
+      {action && <div className={styles.rowAction}>{action}</div>}
     </div>
   );
 }
