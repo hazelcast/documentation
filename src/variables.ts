@@ -5,7 +5,9 @@
 export const variablesBySource: Record<string, Record<string, string>> = {
   // Global Antora playbook (shared across all docs repos; the rest arrive later)
   "playbook": {
-    "hazelcast-cloud": "Cloud"
+    "enterprise-product-name": "Enterprise Edition",
+    "hazelcast-cloud": "Cloud",
+    "open-source-product-name": "Community Edition"
   },
   // hazelcast/cloud-docs — docs/antora.yml
   "cloud": {
@@ -34,7 +36,6 @@ export const versionedVariables: Record<string, Record<string, Record<string, st
   "hazelcast": {
     "current": {
       "ee-version": "6.0.0-SNAPSHOT",
-      "enterprise-product-name": "Enterprise Edition",
       "full-version": "6.0.0-SNAPSHOT",
       "hz-repo-swagger-branch": "master",
       "java-client": "Java Client and Embedded Server",
@@ -42,7 +43,6 @@ export const versionedVariables: Record<string, Record<string, Record<string, st
       "minimum-java-version": "17",
       "minimum-maven-version": "3.9",
       "minor-version": "6.0-SNAPSHOT",
-      "open-source-product-name": "Community Edition",
       "os-version": "6.0.0-SNAPSHOT",
       "page-latest-supported-clc": "5.5.1",
       "page-latest-supported-cplusplus-client": "5.7.1",
@@ -60,7 +60,6 @@ export const versionedVariables: Record<string, Record<string, Record<string, st
     },
     "5.7": {
       "ee-version": "5.7.2",
-      "enterprise-product-name": "Enterprise Edition",
       "full-version": "5.7.2",
       "hz-repo-swagger-branch": "master",
       "java-client": "Java Client and Embedded Server",
@@ -68,7 +67,6 @@ export const versionedVariables: Record<string, Record<string, Record<string, st
       "minimum-java-version": "17",
       "minimum-maven-version": "3.9",
       "minor-version": "5.7",
-      "open-source-product-name": "Community Edition",
       "os-version": "5.7.0",
       "page-latest-supported-clc": "5.5.1",
       "page-latest-supported-cplusplus-client": "5.7.0",
@@ -86,7 +84,6 @@ export const versionedVariables: Record<string, Record<string, Record<string, st
     },
     "5.6": {
       "ee-version": "5.6.3",
-      "enterprise-product-name": "Enterprise Edition",
       "full-version": "5.6.3",
       "hz-repo-swagger-branch": "5.6.z",
       "java-client": "Java Client and Embedded Server",
@@ -94,7 +91,6 @@ export const versionedVariables: Record<string, Record<string, Record<string, st
       "minimum-java-version": "17",
       "minimum-maven-version": "3.9",
       "minor-version": "5.6",
-      "open-source-product-name": "Community Edition",
       "os-version": "5.6.0",
       "page-latest-supported-clc": "5.5.0",
       "page-latest-supported-cplusplus-client": "5.4.0",
@@ -112,14 +108,12 @@ export const versionedVariables: Record<string, Record<string, Record<string, st
     },
     "5.5": {
       "ee-version": "5.5.10",
-      "enterprise-product-name": "Enterprise Edition",
       "full-version": "5.5.10",
       "hz-repo-swagger-branch": "5.5.z",
       "java-client": "Java Client and Embedded Server",
       "jet-version": "4.5.4",
       "minimum-java-version": "17",
       "minor-version": "5.5",
-      "open-source-product-name": "Community Edition",
       "os-version": "5.5.0",
       "page-latest-supported-clc": "5.5.0",
       "page-latest-supported-cplusplus-client": "5.3.1",
@@ -135,10 +129,8 @@ export const versionedVariables: Record<string, Record<string, Record<string, st
     },
     "5.4": {
       "ee-version": "5.4.5",
-      "enterprise-product-name": "Enterprise Edition",
       "full-version": "5.4.5",
       "minor-version": "5.4",
-      "open-source-product-name": "Community Edition",
       "os-version": "5.4.0",
       "page-latest-supported-clc": "5.4.1",
       "page-latest-supported-cplusplus-client": "5.4.0",
@@ -153,11 +145,9 @@ export const versionedVariables: Record<string, Record<string, Record<string, st
     },
     "5.3": {
       "ee-version": "5.3.8",
-      "enterprise-product-name": "Enterprise Edition",
       "full-version": "5.3.8",
       "java-client": "Java Client and Embedded Server",
       "minor-version": "5.3",
-      "open-source-product-name": "Community Edition",
       "os-version": "5.3.0",
       "page-latest-supported-clc": "5.4.1",
       "page-latest-supported-cplusplus-client": "5.3.0",
@@ -174,42 +164,32 @@ export const versionedVariables: Record<string, Record<string, Record<string, st
   },
   "management-center": {
     "current": {
-      "enterprise-product-name": "Enterprise Edition",
       "full-version": "5.13.0-SNAPSHOT",
       "mc-repo-swagger-branch": "master",
-      "open-source-product-name": "Community Edition",
       "page-latest-supported-clc": "5.5.1",
       "page-latest-supported-hazelcast": "6.0-snapshot"
     },
     "5.12": {
-      "enterprise-product-name": "Enterprise Edition",
       "full-version": "5.12.1",
       "mc-repo-swagger-branch": "5.12.1",
-      "open-source-product-name": "Community Edition",
       "page-latest-supported-clc": "5.5.1",
       "page-latest-supported-hazelcast": "5.7"
     },
     "5.11": {
-      "enterprise-product-name": "Enterprise Edition",
       "full-version": "5.11.1",
       "mc-repo-swagger-branch": "5.11.1",
-      "open-source-product-name": "Community Edition",
       "page-latest-supported-clc": "5.5.1",
       "page-latest-supported-hazelcast": "5.7"
     },
     "5.10": {
-      "enterprise-product-name": "Enterprise Edition",
       "full-version": "5.10.0",
       "mc-repo-swagger-branch": "5.10.0",
-      "open-source-product-name": "Community Edition",
       "page-latest-supported-clc": "5.5.1",
       "page-latest-supported-hazelcast": "5.6"
     },
     "5.9": {
-      "enterprise-product-name": "Enterprise Edition",
       "full-version": "5.9.0",
       "mc-repo-swagger-branch": "5.9.0",
-      "open-source-product-name": "Community Edition",
       "page-latest-supported-clc": "5.5.1",
       "page-latest-supported-hazelcast": "5.6"
     }
