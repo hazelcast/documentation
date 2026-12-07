@@ -9,14 +9,15 @@ export const variablesBySource: Record<string, Record<string, string>> = {
     "hazelcast-cloud": "Cloud",
     "open-source-product-name": "Community Edition",
     "ucd": "User Code Deployment",
-    "ucn": "User Code Namespaces"
+    "ucn": "User Code Namespaces",
+    "url-cloud-signup": "https://cloud.hazelcast.com/sign-up?utm_source=docs-website"
   },
-  // hazelcast/cloud-docs — docs/antora.yml
+  // Cloud is unversioned, so its values live here
+  // These values apply globally wherever a version block does not override them
   "cloud": {
     "full-version": "5.7.2",
     "page-cloud-console": "https://cloud.hazelcast.com/",
-    "page-cloud-platform-version": "5.7",
-    "page-cloud-signup": "https://cloud.hazelcast.com/sign-up"
+    "page-cloud-platform-version": "5.7"
   },
 };
 
@@ -55,7 +56,6 @@ export const versionedVariables: Record<string, Record<string, Record<string, st
       "page-latest-supported-nodejs-client": "5.7.0",
       "page-latest-supported-po": "latest-snapshot",
       "page-latest-supported-python-client": "5.7.0",
-      "url-cloud-signup": "https://cloud.hazelcast.com/sign-up?utm_source=docs-website",
       "version": "6.0-SNAPSHOT"
     },
     "5.7": {
@@ -77,7 +77,6 @@ export const versionedVariables: Record<string, Record<string, Record<string, st
       "page-latest-supported-nodejs-client": "5.6.0",
       "page-latest-supported-po": "latest-snapshot",
       "page-latest-supported-python-client": "5.6.0",
-      "url-cloud-signup": "https://cloud.hazelcast.com/sign-up?utm_source=docs-website",
       "version": "5.7"
     },
     "5.6": {
@@ -99,7 +98,6 @@ export const versionedVariables: Record<string, Record<string, Record<string, st
       "page-latest-supported-nodejs-client": "5.3.0",
       "page-latest-supported-po": "5.16",
       "page-latest-supported-python-client": "5.6.0",
-      "url-cloud-signup": "https://cloud.hazelcast.com/sign-up?utm_source=docs-website",
       "version": "5.6"
     },
     "5.5": {
@@ -118,8 +116,7 @@ export const versionedVariables: Record<string, Record<string, Record<string, st
       "page-latest-supported-mc": "5.9",
       "page-latest-supported-nodejs-client": "5.3.0",
       "page-latest-supported-po": "5.16",
-      "page-latest-supported-python-client": "5.6.0",
-      "url-cloud-signup": "https://cloud.hazelcast.com/sign-up"
+      "page-latest-supported-python-client": "5.6.0"
     },
     "5.4": {
       "ee-version": "5.4.5",
@@ -148,8 +145,7 @@ export const versionedVariables: Record<string, Record<string, Record<string, st
       "page-latest-supported-java-client": "5.3.5",
       "page-latest-supported-mc": "5.3",
       "page-latest-supported-nodejs-client": "5.3.0",
-      "page-latest-supported-python-client": "5.3.0",
-      "url-cloud-signup": "https://cloud.hazelcast.com/sign-up?utm_source=docs-website"
+      "page-latest-supported-python-client": "5.3.0"
     }
   },
   "management-center": {
