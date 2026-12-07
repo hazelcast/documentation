@@ -25,12 +25,10 @@ export const variables: Record<string, string> = Object.assign(
 export const versionedVariables: Record<string, Record<string, Record<string, string>>> = {
   "clc": {
     "current": {
-      "full-version": "5.7.1",
-      "hazelcast-cloud": "Cloud"
+      "full-version": "5.7.1"
     },
     "5.7.0": {
-      "full-version": "5.7.0",
-      "hazelcast-cloud": "Cloud"
+      "full-version": "5.7.0"
     }
   },
   "hazelcast": {
@@ -38,7 +36,6 @@ export const versionedVariables: Record<string, Record<string, Record<string, st
       "ee-version": "6.0.0-SNAPSHOT",
       "enterprise-product-name": "Enterprise Edition",
       "full-version": "6.0.0-SNAPSHOT",
-      "hazelcast-cloud": "Cloud",
       "hz-repo-swagger-branch": "master",
       "java-client": "Java Client and Embedded Server",
       "jet-version": "4.5.4",
@@ -65,7 +62,6 @@ export const versionedVariables: Record<string, Record<string, Record<string, st
       "ee-version": "5.7.2",
       "enterprise-product-name": "Enterprise Edition",
       "full-version": "5.7.2",
-      "hazelcast-cloud": "Cloud",
       "hz-repo-swagger-branch": "master",
       "java-client": "Java Client and Embedded Server",
       "jet-version": "4.5.4",
@@ -92,7 +88,6 @@ export const versionedVariables: Record<string, Record<string, Record<string, st
       "ee-version": "5.6.3",
       "enterprise-product-name": "Enterprise Edition",
       "full-version": "5.6.3",
-      "hazelcast-cloud": "Cloud",
       "hz-repo-swagger-branch": "5.6.z",
       "java-client": "Java Client and Embedded Server",
       "jet-version": "4.5.4",
@@ -119,7 +114,6 @@ export const versionedVariables: Record<string, Record<string, Record<string, st
       "ee-version": "5.5.10",
       "enterprise-product-name": "Enterprise Edition",
       "full-version": "5.5.10",
-      "hazelcast-cloud": "Cloud",
       "hz-repo-swagger-branch": "5.5.z",
       "java-client": "Java Client and Embedded Server",
       "jet-version": "4.5.4",
@@ -143,7 +137,6 @@ export const versionedVariables: Record<string, Record<string, Record<string, st
       "ee-version": "5.4.5",
       "enterprise-product-name": "Enterprise Edition",
       "full-version": "5.4.5",
-      "hazelcast-cloud": "Cloud",
       "minor-version": "5.4",
       "open-source-product-name": "Community Edition",
       "os-version": "5.4.0",
@@ -162,7 +155,6 @@ export const versionedVariables: Record<string, Record<string, Record<string, st
       "ee-version": "5.3.8",
       "enterprise-product-name": "Enterprise Edition",
       "full-version": "5.3.8",
-      "hazelcast-cloud": "Cloud",
       "java-client": "Java Client and Embedded Server",
       "minor-version": "5.3",
       "open-source-product-name": "Community Edition",
