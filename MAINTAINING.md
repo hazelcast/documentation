@@ -133,7 +133,7 @@ The build writes these files for other systems to read. Do not change their shap
 | File              | Written by                    | Read by                                                                                                                            |
 | ----------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | `/api/cloud.json` | `plugins/cloud-console-index` | The Hazelcast Cloud console, for its in-product help links. Built from the `cloud_*` frontmatter keys on Cloud and tutorial pages. |
-| `/llms.txt`       | `plugins/llms-txt`            | AI tools. It lists the pages of the latest release of each product.                                                                |
+| `/llms.txt`       | `plugins/llms-txt`            | AI tools. It lists the title and `description` of each page in the latest release of each product.                                 |
 
 ## External content
 
