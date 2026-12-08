@@ -55,8 +55,7 @@ export const versionedVariables: Record<string, Record<string, Record<string, st
       "page-latest-supported-mc-installer": "latest-snapshot",
       "page-latest-supported-nodejs-client": "5.7.0",
       "page-latest-supported-po": "latest-snapshot",
-      "page-latest-supported-python-client": "5.7.0",
-      "version": "6.0-SNAPSHOT"
+      "page-latest-supported-python-client": "5.7.0"
     },
     "5.7": {
       "ee-version": "5.7.2",
@@ -75,8 +74,7 @@ export const versionedVariables: Record<string, Record<string, Record<string, st
       "page-latest-supported-mc-installer": "5.12",
       "page-latest-supported-nodejs-client": "5.7.0",
       "page-latest-supported-po": "5.20",
-      "page-latest-supported-python-client": "5.7.0",
-      "version": "5.7"
+      "page-latest-supported-python-client": "5.7.0"
     },
     "5.6": {
       "ee-version": "5.6.3",
@@ -95,8 +93,7 @@ export const versionedVariables: Record<string, Record<string, Record<string, st
       "page-latest-supported-mc-installer": "5.12",
       "page-latest-supported-nodejs-client": "5.3.0",
       "page-latest-supported-po": "5.16",
-      "page-latest-supported-python-client": "5.6.0",
-      "version": "5.6"
+      "page-latest-supported-python-client": "5.6.0"
     },
     "5.5": {
       "ee-version": "5.5.10",

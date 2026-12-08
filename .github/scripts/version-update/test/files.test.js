@@ -13,8 +13,8 @@ const siteRoot = path.resolve(__dirname, '..', '..', '..', '..')
 
 const VARIABLES = {
   hazelcast: {
-    current: {'ee-version': '6.0.0-SNAPSHOT', 'full-version': '6.0.0-SNAPSHOT', 'minor-version': '6.0-SNAPSHOT', 'os-version': '6.0.0-SNAPSHOT', 'version': '6.0-SNAPSHOT'},
-    '5.7': {'ee-version': '5.7.1', 'full-version': '5.7.1', 'minor-version': '5.7', 'os-version': '5.7.0', 'version': '5.7'},
+    current: {'ee-version': '6.0.0-SNAPSHOT', 'full-version': '6.0.0-SNAPSHOT', 'minor-version': '6.0-SNAPSHOT', 'os-version': '6.0.0-SNAPSHOT'},
+    '5.7': {'ee-version': '5.7.1', 'full-version': '5.7.1', 'minor-version': '5.7', 'os-version': '5.7.0'},
   },
   'management-center': {
     current: {'page-latest-supported-hazelcast': '6.0-snapshot'},
