@@ -47,7 +47,7 @@ export const versionedVariables: Record<string, Record<string, Record<string, st
       "minimum-maven-version": "3.9",
       "minor-version": "6.0-SNAPSHOT",
       "os-version": "6.0.0-SNAPSHOT",
-      "page-latest-supported-clc": "5.5.1",
+      "page-latest-supported-clc": "5.7.1",
       "page-latest-supported-cplusplus-client": "5.7.1",
       "page-latest-supported-csharp-client": "5.7.0",
       "page-latest-supported-go-client": "1.6.0",
