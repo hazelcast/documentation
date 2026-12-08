@@ -85,14 +85,12 @@ function planBump (flags, state) {
   const platformVars = state.variables[PLATFORM]
 
   if (flags.isPatch) {
-    // As hz-docs: `os-version` stays at the line's .0; `minor-version`/`version` only where already present.
+    // As hz-docs: `os-version` stays at the line's .0; `minor-version` only where already present.
     if (!platformReleases.includes(rel)) {
       notes.push(`${PLATFORM} ${rel} is not a live version; skipping the Platform update`)
     } else {
       const values = {'full-version': version, 'ee-version': version}
-      for (const key of ['minor-version', 'version']) {
-        if (key in platformVars[rel]) values[key] = rel
-      }
+      if ('minor-version' in platformVars[rel]) values['minor-version'] = rel
       setVars(PLATFORM, rel, values)
     }
     if (flags.isLatestStable) setVars(MC, flags.mcMajorMinor, {[MC_HZ_VERSION]: rel})
@@ -116,9 +114,7 @@ function planBump (flags, state) {
   if (!flags.isLatestStable) throw new Error(`${version} is not the latest stable release`)
 
   const releaseVars = {...platformVars.current, 'full-version': version, 'ee-version': version, 'os-version': version}
-  for (const key of ['minor-version', 'version']) {
-    if (key in platformVars.current) releaseVars[key] = rel
-  }
+  if ('minor-version' in platformVars.current) releaseVars['minor-version'] = rel
   steps.push({step: 'addRelease', component: PLATFORM, version: rel, fromSeg: platform.currentSeg, variables: releaseVars})
 
   const nextSeg = `${master}-snapshot`
@@ -128,7 +124,6 @@ function planBump (flags, state) {
     'ee-version': flags.masterVersion,
     'os-version': flags.masterVersion,
     'minor-version': `${master}-SNAPSHOT`,
-    'version': `${master}-SNAPSHOT`,
   })
   steps.push({step: 'setLatestRedirects', component: PLATFORM, latest: rel, latestDev: nextSeg})
   steps.push({step: 'dropPlaceholders', component: PLATFORM, segs: [rel, nextSeg]})
