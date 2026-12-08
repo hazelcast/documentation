@@ -243,7 +243,7 @@ Every statement on a page must be true of the shipped product:
 - State a limitation plainly. Readers use these pages to decide what to run in production.
 - Release notes are generated at release time. Do not hand-edit them. Record a removal or a breaking change in the migration or upgrade guide instead.
 
-To verify a statement against the product code, use the product's source repo. These repos are private:
+To verify a statement against the product code, use the product's source repo:
 
 | Product folder      | Source repo                             |
 | ------------------- | --------------------------------------- |
@@ -252,7 +252,9 @@ To verify a statement against the product code, use the product's source repo. T
 | `operator`          | `hazelcast/hazelcast-platform-operator` |
 | `clc`               | `hazelcast/clc`                         |
 
-Each release has a tag in the form `vX.Y.Z`. To check a version, use the tag for that version's `full-version` in `src/variables.ts`, e.g. `v5.7.2`. Do not use `hazelcast/hazelcast` to check Platform: it has only the open source code.
+These repos are private. Each release has a tag in the form `vX.Y.Z`. The tags match the docs version: the tags for docs version 5.12 are `v5.12.0`, `v5.12.1`, and so on. To check a release, use the newest tag that starts with the first two numbers of its docs version. To check the unreleased version in the `<product>/` folder, use the source repo's default branch.
+
+Do not use `hazelcast/hazelcast` to check Platform: it has only the open source code, and has no patch releases after 5.3.
 
 ### Voice
 
