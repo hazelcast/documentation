@@ -21,6 +21,7 @@ clc cloud [command] [options]
 - [`clc cloud create-cluster`](#clc-cloud-create-cluster)
 - [`clc cloud get-cluster`](#clc-cloud-get-cluster)
 - [`clc cloud list-clusters`](#clc-cloud-list-clusters)
+- [`clc cloud list-hazelcast-versions`](#clc-cloud-list-hazelcast-versions)
 - [`clc cloud stop-cluster`](#clc-cloud-stop-cluster)
 - [`clc cloud resume-cluster`](#clc-cloud-resume-cluster)
 - [`clc cloud delete-cluster`](#clc-cloud-delete-cluster)
@@ -104,6 +105,24 @@ Usage:
 
 ```bash
 clc cloud list-clusters [flags]
+```
+
+Parameters:
+
+| Parameter | Required | Description | Default |
+| --- | --- | --- | --- |
+| `--api-key` | Optional | Sets the API key. Overrides the `CLC_CLOUD_API_KEY` environment variable. If not given, one of the existing API keys will be used. |  |
+
+## `clc cloud list-hazelcast-versions`
+
+Lists the Hazelcast versions available on <Variable name="hazelcast-cloud" />.
+
+Make sure you authenticate to the <Variable name="hazelcast-cloud" /> API using `cloud login` before running this command.
+
+Usage:
+
+```bash
+clc cloud list-hazelcast-versions [flags]
 ```
 
 Parameters:
@@ -222,7 +241,7 @@ Make sure you authenticate to the <Variable name="hazelcast-cloud" /> API using 
 Usage:
 
 ```bash
-clc import-config [cluster-name/cluster-ID] [flags]
+clc cloud import-config [cluster-name/cluster-ID] [flags]
 ```
 
 Parameters:
@@ -247,7 +266,7 @@ Parameters:
 
 | Parameter | Required | Description | Default |
 | --- | --- | --- | --- |
-| `--verbose` | Optional | Prints additional column `Temporary Custom Classes ID` |  |
+| `--api-key` | Optional | Sets the API key. Overrides the `CLC_CLOUD_API_KEY` environment variable. If not given, one of the existing API keys will be used. |  |
 
 ## `clc cloud upload-custom-class`
 
@@ -260,6 +279,12 @@ Usage:
 ```bash
 clc cloud upload-custom-class [cluster-name/cluster-ID] [file-name] [flags]
 ```
+
+Parameters:
+
+| Parameter | Required | Description | Default |
+| --- | --- | --- | --- |
+| `--api-key` | Optional | Sets the API key. Overrides the `CLC_CLOUD_API_KEY` environment variable. If not given, one of the existing API keys will be used. |  |
 
 ## `clc cloud download-custom-class`
 
@@ -277,7 +302,9 @@ Parameters:
 
 | Parameter | Required | Description | Default |
 | --- | --- | --- | --- |
-| `--output-path` | Optional | Output path for the downloaded artifact. The base directory of the path is created recursively if it doesn't exist. |  |
+| `--api-key` | Optional | Sets the API key. Overrides the `CLC_CLOUD_API_KEY` environment variable. If not given, one of the existing API keys will be used. |  |
+| `--output-path, -o` | Optional | Output path for the downloaded artifact. The base directory of the path is created recursively if it doesn't exist. |  |
+| `--yes` | Optional | Skip confirming overwrite. |  |
 
 ## `clc cloud delete-custom-class`
 
@@ -290,3 +317,10 @@ Usage:
 ```bash
 clc cloud delete-custom-class [cluster-name/cluster-ID] [file-name/artifact-ID] [flags]
 ```
+
+Parameters:
+
+| Parameter | Required | Description | Default |
+| --- | --- | --- | --- |
+| `--api-key` | Optional | Sets the API key. Overrides the `CLC_CLOUD_API_KEY` environment variable. If not given, one of the existing API keys will be used. |  |
+| `--yes` | Optional | Skip confirming the delete operation. |  |
