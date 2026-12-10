@@ -1,0 +1,26 @@
+name: Mirror main to documentation-private
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency: private-mirror
+
+jobs:
+  mirror:
+    # Skips forks
+    if: github.repository == 'hazelcast/documentation'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      # No force push: if the mirror's main has diverged, the push fails instead of overwriting it.
+      - env:
+          KEY: ${{ secrets.MIRROR_DEPLOY_KEY }}
+        run: |
+          install -m 600 /dev/null "$RUNNER_TEMP/key"
+          echo "$KEY" > "$RUNNER_TEMP/key"
+          GIT_SSH_COMMAND="ssh -i $RUNNER_TEMP/key -o StrictHostKeyChecking=accept-new" \
+            git push git@github.com:hazelcast/documentation-private.git HEAD:refs/heads/main
