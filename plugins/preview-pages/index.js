@@ -3,11 +3,9 @@
 // In Netlify deploy previews, comments on the PR with direct links to the pages it changes. The URLs come from
 // the docs plugins' loaded content, so slugs and versions resolve exactly as the site serves them. Files with no
 // page of their own, such as partials and images, are left out. A failure only logs a warning.
-// Netlify sets CONTEXT, REVIEW_ID (the PR number), and DEPLOY_PRIME_URL (the preview URL). The token needs
-// write access to the repo's pull requests.
+// Netlify sets CONTEXT, REVIEW_ID (the PR number), DEPLOY_PRIME_URL (the preview URL), and REPOSITORY_URL. The token needs write access to the repo's pull requests.
 
 const DOCS_PLUGIN_NAME = 'docusaurus-plugin-content-docs'
-const REPO = 'hazelcast/documentation'
 const HEADING = '### Deploy Preview links'
 const INTRO = 'Page in the preview build; published page (where possible); URL path.'
 const SHOWN_LINKS = 8
@@ -81,6 +79,14 @@ function renderComment (changedFiles, pages, previewUrl, liveUrl) {
   return lines.join('\n') + '\n'
 }
 
+// 'owner/repo' from Netlify's REPOSITORY_URL, e.g. https://github.com/hazelcast/documentation or git@github.com:hazelcast/documentation.
+// The repo is never assumed: a build of the private mirror must not comment on the public repo's PR with the same number.
+function repoFromUrl (url) {
+  const match = /github\.com[/:]([^/]+\/[^/]+?)(?:\.git)?\/?$/.exec(url ?? '')
+  if (!match) throw new Error(`cannot read the GitHub repo from REPOSITORY_URL "${url}"`)
+  return match[1]
+}
+
 async function github (token, method, path, body) {
   const res = await fetch(`https://api.github.com${path}`, {
     method,
@@ -102,17 +108,17 @@ async function githubList (token, path) {
 }
 
 // Posts the comment, or edits the one an earlier build posted. If no page changed, it deletes the earlier comment.
-async function commentOnPr ({ token, pr, previewUrl, liveUrl, pages }) {
-  const files = await githubList(token, `/repos/${REPO}/pulls/${pr}/files`)
+async function commentOnPr ({ token, repo, pr, previewUrl, liveUrl, pages }) {
+  const files = await githubList(token, `/repos/${repo}/pulls/${pr}/files`)
   const body = renderComment(files, pages, previewUrl, liveUrl)
-  const comments = await githubList(token, `/repos/${REPO}/issues/${pr}/comments`)
+  const comments = await githubList(token, `/repos/${repo}/issues/${pr}/comments`)
   const earlier = comments.find((comment) => comment.body.startsWith(HEADING))
   if (!body) {
-    if (earlier) await github(token, 'DELETE', `/repos/${REPO}/issues/comments/${earlier.id}`)
+    if (earlier) await github(token, 'DELETE', `/repos/${repo}/issues/comments/${earlier.id}`)
     return
   }
-  if (earlier) await github(token, 'PATCH', `/repos/${REPO}/issues/comments/${earlier.id}`, { body })
-  else await github(token, 'POST', `/repos/${REPO}/issues/${pr}/comments`, { body })
+  if (earlier) await github(token, 'PATCH', `/repos/${repo}/issues/comments/${earlier.id}`, { body })
+  else await github(token, 'POST', `/repos/${repo}/issues/${pr}/comments`, { body })
 }
 
 module.exports = function previewPagesPlugin () {
@@ -125,6 +131,7 @@ module.exports = function previewPagesPlugin () {
       try {
         await commentOnPr({
           token: process.env.GITHUB_TOKEN || process.env.GH_TOKEN || new URL(process.env.GIT_CREDENTIALS).username,
+          repo: repoFromUrl(process.env.REPOSITORY_URL),
           pr: REVIEW_ID,
           previewUrl: DEPLOY_PRIME_URL,
           liveUrl: siteConfig.url,
@@ -137,4 +144,4 @@ module.exports = function previewPagesPlugin () {
   }
 }
 
-Object.assign(module.exports, { pageMap, renderComment, commentOnPr })
+Object.assign(module.exports, { pageMap, renderComment, commentOnPr, repoFromUrl })
