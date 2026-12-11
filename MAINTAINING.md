@@ -89,6 +89,14 @@ The rewrites exist only in the built site, and only Netlify applies them. The de
 
 The list in `src/archivedVersions.json` must match `archive/archived-versions.json` in `hazelcast-docs`. To archive more versions, change both lists, run the workflow, and then remove the versions from this repo.
 
+### Private preview site
+
+To preview documentation without making it public, use `hazelcast/documentation-private`, an internal mirror of this repo. A separate Netlify site builds a password-protected deploy preview for every PR in the mirror. These private previews have a banner saying so, configured via the `DOCS_PRIVATE_PREVIEW` Netlify environment variable.
+
+Do not merge PRs in the mirror. To publish the work, push the branch to this repo and open a PR here. GitHub Actions are turned off in the mirror. Its PRs get no CI checks until the branch reaches a PR in this repo.
+
+The `private-mirror.yml` workflow keeps the mirror up to date. It pushes `main` to the mirror after every push to `main` in this repo, using a deploy key secret.
+
 ## Reviews and merging
 
 A ruleset on `main` controls how changes reach it:
@@ -110,6 +118,7 @@ These GitHub Actions workflows run in this repo:
 | -------------------------------------------------- | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | `build-site.yml`                                   | When another repo's workflow calls it                                                        | Starts a production build on Netlify through a build hook. See [Deployment](#deployment).                                          |
 | `maven-pr-builder.yaml`                            | On PRs that change `hazelcast/examples/`, `pom.xml`, or `src/variables.ts`, and every Sunday | Compiles the Java examples against the Platform version and minimum Java version of `main`, from `src/variables.ts`                |
+| `private-mirror.yml`                               | On every push to `main`, or by hand                                                          | Pushes `main` to the private mirror. See [Private preview site](#private-preview-site).                                            |
 | `tests.yml`                                        | On every PR                                                                                  | Runs `npm test`: the unit tests for the plugins, remark plugins, and scripts                                                       |
 | `validate-docs-on-schedule.yml`                    | Every Monday, or by hand                                                                     | Builds the site and checks every external link. A link that returns 404 fails the run, and the run summary lists where it appears. |
 | `version-update.yml`, `package.yml`, `promote.yml` | By hand, or from a release pipeline                                                          | See [Releasing a version](#releasing-a-version)                                                                                    |
