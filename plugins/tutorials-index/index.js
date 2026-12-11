@@ -30,7 +30,7 @@ function readCard(file, siteDir) {
     title: fm.title || path.basename(file, '.mdx'),
     description: fm.description || '',
     href: `/${TUTORIALS_DIR}${fm.slug || '/' + path.basename(file, '.mdx')}`,
-    time: fm.tutorial_time || '',
+    time: fm.tutorial_time ? String(fm.tutorial_time) : '', // minutes: a number, or a range like "5-10"
     product: fm.tutorial_product || '',
     languages: list(fm.tutorial_lang),
     categories: list(fm.tutorial_categories),
