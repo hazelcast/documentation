@@ -41,6 +41,7 @@ A major or minor release makes a new version of the docs:
 - Links in the copy that pointed at `main`'s version now point at the new version.
 - For Platform and Management Center, `main` moves to the next snapshot. The script renames `main`'s URL segment in `src/currentVersions.json`, updates `main`'s variables, and points links in `main` at the new segment.
 - The `latest` rule in `static/_redirects` points at the new version. For Platform and Management Center, the `latest-dev` rule points at the new snapshot.
+- For Platform and Management Center, the script adds a rule from the old snapshot's URL to the new version. It adds the rule to the end of the "Snapshot versions that have since been released" section of `static/_redirects`, and adds the section if it is missing.
 
 Each product has its own differences:
 - **Platform and Management Center**: a release of one also updates the other's "latest supported" value, `page-latest-supported-mc` or `page-latest-supported-hazelcast`.

@@ -231,6 +231,21 @@ function setLatestRedirects (text, component, latest, latestDev) {
   return lines.join('\n')
 }
 
+const SNAPSHOT_SECTION = '# Snapshot versions that have since been released'
+
+// The release renames main's segment, so old links to the snapshot would 404. Appends to the end of the section,
+// and adds the section at the end of the file if it is missing.
+function redirectSnapshot (text, component, from, to) {
+  const rule = `/${component}/${from}/*  /${component}/${to}/:splat  301!`
+  const lines = text.split('\n')
+  const start = lines.indexOf(SNAPSHOT_SECTION)
+  if (start === -1) return `${text.replace(/\n*$/, '')}\n\n${SNAPSHOT_SECTION}\n${rule}\n`
+  let end = start + 1
+  while (lines[end]?.startsWith('/')) end++
+  lines.splice(end, 0, rule)
+  return lines.join('\n')
+}
+
 // Rules standing in for a version before it existed, e.g. `/clc/5.5.2/*  /clc/5.5.0/:splat  307!`, would hide it.
 function dropPlaceholders (text, component, segs) {
   const lines = text.split('\n')
@@ -323,6 +338,10 @@ function applyAll (siteDir, steps) {
       netlify = setLatestRedirects(netlify, step.component, step.latest, step.latestDev)
       touched.add(NETLIFY_REDIRECTS)
       log.push(`${NETLIFY_REDIRECTS}: /${step.component}/latest -> ${step.latest}${step.latestDev ? `, latest-dev -> ${step.latestDev}` : ''}`)
+    } else if (step.step === 'redirectSnapshot') {
+      netlify = redirectSnapshot(netlify, step.component, step.from, step.to)
+      touched.add(NETLIFY_REDIRECTS)
+      log.push(`${NETLIFY_REDIRECTS}: /${step.component}/${step.from} -> ${step.to}`)
     } else if (step.step === 'dropPlaceholders') {
       const result = dropPlaceholders(netlify, step.component, step.segs)
       netlify = result.text
