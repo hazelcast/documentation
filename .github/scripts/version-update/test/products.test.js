@@ -58,6 +58,8 @@ const FILES = {
     '/clc/5.5.2/*  /clc/5.5.0/:splat  307!',
     '/clc/6.0.0/*  /clc/5.5.0/:splat  307!',
     '',
+    '# Snapshot versions that have since been released',
+    '',
   ].join('\n'),
   'clc/overview.mdx': 'See [the commands](/clc/5.5.1/commands).\n',
   'management-center/install-and-upgrade/release-notes.mdx': RELEASE_NOTES.replace('## 5.11.1', '## 5.12.0'),
@@ -121,6 +123,7 @@ test('an MC major/minor cuts the release, moves main and adds the .0 alias', () 
   assert.ok(parseRedirects(read(dir, 'src/redirects.ts')).entries.some(({from}) => from === '/management-center/5.12/release-notes/5-12-0'))
   assert.match(read(dir, 'static/_redirects'), /^\/management-center\/latest\/\* +\/management-center\/5\.12\/:splat/m)
   assert.match(read(dir, 'static/_redirects'), /^\/management-center\/latest-dev\/\* +\/management-center\/5\.13-snapshot\/:splat/m)
+  assert.match(read(dir, 'static/_redirects'), /^\/management-center\/5\.12-snapshot\/\* +\/management-center\/5\.12\/:splat +301!$/m)
   assert.equal(parseVariables(read(dir, 'src/variables.ts')).variables.hazelcast.current['page-latest-supported-mc'], '5.13-snapshot')
 })
 
