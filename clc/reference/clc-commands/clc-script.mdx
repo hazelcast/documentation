@@ -95,7 +95,7 @@ The following file I/O functions are available:
 
 | Function | Description |
 | --- | --- |
-| `VALUE = read(LOCATION, format='default')` | Reads a file and returns its content as a Starlark value. Set `format` to `"json"`, `"yaml"`, `"text"`, or `"binary"`, or to an empty string to infer it from the file extension (`.json` and `.yaml` return dicts or lists, `.clc`, `.star`, `.sql`, and `.txt` return a string, and other extensions return bytes). |
+| `VALUE = read(LOCATION, format='default')` | Reads a file and returns its content as a Starlark value. Set `format` to `"json"`, `"yaml"`, `"text"`, or `"binary"`, or to an empty string to infer it from the file extension (`.json` and `.yaml` return dicts, `.clc`, `.star`, `.sql`, and `.txt` return a string, and other extensions return bytes). The format argument is required. |
 | `write(VALUE, LOCATION, format='')` | Writes a value to a file. Set `format` to `"json"`, `"yaml"`, `"text"`, or `"binary"`, or to an empty string to infer it from the extension. Data values and bytes require `format="binary"`. |
 | `DATA = read_data(LOCATION)` | Reads a file and returns its content as a `data` value (serialized form). |
 | `write_data(DATA, LOCATION)` | Writes a `data` value (serialized bytes) to a file. |
@@ -132,7 +132,7 @@ The following map functions are available. Each takes a `name` keyword argument 
 
 | Function | Description |
 | --- | --- |
-| `map_set(KEY, VALUE, name=MAP_NAME, ttl=-1, max_idle=-1)` | Sets the given value for the given key. `ttl` and `max_idle` are in milliseconds; `-1` means no limit. |
+| `map_set(KEY, VALUE, name=MAP_NAME)` | Sets the given value for the given key. |
 | `VALUE = map_get(KEY, name=MAP_NAME)` | Returns the `data_value` for the given key. |
 | `VALUE = map_remove(KEY, name=MAP_NAME)` | Removes the entry with the given key and returns the old value. |
 | `SIZE = map_size(name=MAP_NAME)` | Returns the number of entries in the map. |
@@ -141,8 +141,8 @@ The following map functions are available. Each takes a `name` keyword argument 
 | `KEYS_LIST = map_key_set(name=MAP_NAME)` | Returns a list of keys as `data_value`. |
 | `VALUES_LIST = map_values(name=MAP_NAME)` | Returns the values in the map as a list of `data_value`. |
 | `LIST_OF_KEY_VALUE_TUPLES = map_entry_set(name=MAP_NAME)` | Returns a list of tuples that has the key in index 0 and the value in index 1. Keys and values are `data_value`s. |
-| `map_lock(KEY, name=MAP_NAME, ttl=-1)` | Acquires a lock on the given key. `ttl` is in nanoseconds; `-1` means no timeout. |
-| `BOOL = map_try_lock(KEY, name=MAP_NAME, ttl=-1)` | Attempts to acquire a lock on the given key. Returns `True` if successful. `ttl` is in nanoseconds. |
+| `map_lock(KEY, name=MAP_NAME, ttl=-1)` | Acquires a lock on the given key. `ttl` is the lease time in nanoseconds. By default there is no timeout waiting for the lock to be available. |
+| `BOOL = map_try_lock(KEY, name=MAP_NAME, ttl=-1)` | Attempts to acquire a lock on the given key. Returns `True` if successful. `ttl` is the lease time in nanoseconds. By default there is no timeout waiting for the lock to be available. |
 | `map_unlock(KEY, name=MAP_NAME)` | Releases the lock on the given key. |
 | `map_load_all(name=MAP_NAME, replace=False)` or `map_load_all(KEY1, ..., name=MAP_NAME, replace=False)` | Loads entries from the backing map store. If keys are given, only those are loaded; otherwise all keys are loaded. `replace` controls whether existing values are replaced. |
 | `ENTRY_VIEW = map_entry_view(KEY, name=MAP_NAME)` | Returns a dictionary with the entry's metadata and statistics for the given key. See the fields below. |
@@ -177,8 +177,8 @@ The following multimap functions are available. Each takes a `name` keyword argu
 | `KEYS_LIST = multimap_key_set(name=MAP_NAME)` | Returns a list of keys as `data_value`. |
 | `VALUES_LIST = multimap_values(name=MAP_NAME)` | Returns all values as a list of `data_value`. |
 | `LIST_OF_KEY_VALUE_TUPLES = multimap_entry_set(name=MAP_NAME)` | Returns a list of tuples that has the key in index 0 and the value in index 1. Keys and values are `data_value`s. |
-| `multimap_lock(KEY, name=MAP_NAME, ttl=-1)` | Acquires a lock on the given key. `ttl` is in nanoseconds; `-1` means no timeout. |
-| `BOOL = multimap_try_lock(KEY, name=MAP_NAME, ttl=-1)` | Attempts to acquire a lock on the given key. Returns `True` if successful. `ttl` is in nanoseconds. |
+| `multimap_lock(KEY, name=MAP_NAME, ttl=-1)` | Acquires a lock on the given key. `ttl` is the lease time in nanoseconds. By default there is no timeout waiting for the lock to be available. |
+| `BOOL = multimap_try_lock(KEY, name=MAP_NAME, ttl=-1)` | Attempts to acquire a lock on the given key. Returns `True` if successful. `ttl` is the lease time in nanoseconds. By default there is no timeout waiting for the lock to be available. |
 | `multimap_unlock(KEY, name=MAP_NAME)` | Releases the lock on the given key. |
 
 ### List functions
