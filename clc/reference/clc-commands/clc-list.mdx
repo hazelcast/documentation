@@ -39,9 +39,9 @@ Parameters:
 | Parameter | Required | Description | Default |
 | --- | --- | --- | --- |
 | `--name, -n` | Optional | Name of the list. | `default` |
-| `value,` | Required | Value to set for the key. | N/A |
+| `value` | Required | Value to add to the list. | N/A |
 | `--value-type, -v` | Optional | Data type of the value. One of: `string`, `bool`, `json`, `i8`, `i16`, `i32`, `i64`, `f32`, `f64` | String |
-| `--index` | Optional | Index for the value | N/A |
+| `--index` | Optional | Index at which to add the value. If not given, the value is added at the end of the list. | N/A |
 
 Example:
 
@@ -64,7 +64,7 @@ Parameters:
 | Parameter | Required | Description | Default |
 | --- | --- | --- | --- |
 | `--name, -n` | Optional | Name of the list. | `default` |
-| `value,` | Required | Value to set for the key. | N/A |
+| `value` | Required | Value to check in the list. | N/A |
 | `--value-type, -v` | Optional | Data type of the value. One of: `string`, `bool`, `json`, `i8`, `i16`, `i32`, `i64`, `f32`, `f64` | String |
 
 Example:
@@ -88,7 +88,7 @@ Parameters:
 | Parameter | Required | Description | Default |
 | --- | --- | --- | --- |
 | `--name, -n` | Optional | Name of the list. | `default` |
-| `value,` | Required | Value to set for the key. | N/A |
+| `value` | Required | Value to remove from the list. | N/A |
 | `--value-type, -v` | Optional | Data type of the value. One of: `string`, `bool`, `json`, `i8`, `i16`, `i32`, `i64`, `f32`, `f64` | String |
 
 Example:
@@ -112,12 +112,12 @@ Parameters:
 | Parameter | Required | Description | Default |
 | --- | --- | --- | --- |
 | `--name, -n` | Optional | Name of the list. | `default` |
-| `--index` | Required | Index for the value | N/A |
+| `index` | Required | Index of the value to remove. | N/A |
 
 Example:
 
 ```bash
-clc list remove-value --name example-list --value-type i16 10
+clc list remove-index --name example-list 10
 ```
 
 ## `clc list set`
@@ -127,7 +127,7 @@ Set a value at the given index in the list.
 Usage:
 
 ```bash
-clc list set [index] [flags]
+clc list set [index] [value] [flags]
 ```
 
 Parameters:
@@ -135,8 +135,8 @@ Parameters:
 | Parameter | Required | Description | Default |
 | --- | --- | --- | --- |
 | `--name, -n` | Optional | Name of the list. | `default` |
-| `--index` | Required | Index for the value | N/A |
-| `value,` | Required | Value to set for the key. | N/A |
+| `index` | Required | Index at which to set the value. | N/A |
+| `value` | Required | Value to set for the index. | N/A |
 | `--value-type, -v` | Optional | Data type of the value. One of: `string`, `bool`, `json`, `i8`, `i16`, `i32`, `i64`, `f32`, `f64` | String |
 
 Example:
@@ -159,7 +159,7 @@ Parameters:
 
 | Parameter | Required | Description | Default |
 | --- | --- | --- | --- |
-| `--name, -n` | Optional | Name of the map. | `default` |
+| `--name, -n` | Optional | Name of the list. | `default` |
 
 ## `clc list clear`
 
@@ -175,8 +175,8 @@ Parameters:
 
 | Parameter | Required | Description | Default |
 | --- | --- | --- | --- |
-| `--name, -n` | Optional | Name of the map. | `default` |
-| `--yes` | Optional | Skip confirming the destroy operation. | false |
+| `--name, -n` | Optional | Name of the list. | `default` |
+| `--yes` | Optional | Skip confirming the clear operation. | `false` |
 
 ## `clc list destroy`
 
@@ -194,5 +194,5 @@ Parameters:
 
 | Parameter | Required | Description | Default |
 | --- | --- | --- | --- |
-| `--name, -n` | Optional | Name of the map. | `default` |
+| `--name, -n` | Optional | Name of the list. | `default` |
 | `--yes` | Optional | Skip confirming the destroy operation. | false |
