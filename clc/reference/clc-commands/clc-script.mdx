@@ -9,8 +9,6 @@ import PartialGlobalParameters from "@site/clc/_partials/global-parameters.mdx";
 
 Runs the script in the given location.
 
-Runs the given script.
-
 Two kinds of scripts are supported:
 
 - Shell scripts: CLC commands or SQL
@@ -46,175 +44,329 @@ Examples:
 
 The script should have the `.star` extension. Only the filesystem is supported as a source for advanced scripts.
 
-The following values are available for advanced scripts:
+### Time constants
 
-| Value | Description |
+The following time constants are available, expressed in nanoseconds:
+
+| Constant | Value (nanoseconds) |
 | --- | --- |
-| `NANOSECOND` | 1 nanoscond. |
-| `MICROSECOND` | 1 microsecond in nanoseconds. |
-| `MILLISECOND` | 1 millisecond in nanoseconds. |
-| `SECOND` | 1 second in nanoseconds. |
-| `MINUTE` | 1 minute in nanoseconds. |
-| `HOUR` | 1 hour in nanoseconds. |
-| `DAY` | 1 day in nanoseconds. |
+| `NANOSECOND` | 1 |
+| `MICROSECOND` | 1,000 |
+| `MILLISECOND` | 1,000,000 |
+| `SECOND` | 1,000,000,000 |
+| `MINUTE` | 60,000,000,000 |
+| `HOUR` | 3,600,000,000,000 |
+| `DAY` | 86,400,000,000,000 |
 
-The following functions are available for advanced scripts:
+### Utility functions
 
-<table>
-<colgroup>
-<col style={{width:'50%'}} />
-<col style={{width:'50%'}} />
-</colgroup>
-<thead>
-<tr>
-<th>Function</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>`ARGS_LIST = argv()`</td>
-<td>Returns the arguments passed to the script as a list. 0th item in the list is the script name.</td>
-</tr>
-<tr>
-<td>``DATA_TYPE_NAME = `data_type(DATA_VALUE)``</td>
-<td>Returns the type name of the given data value.</td>
-</tr>
-<tr>
-<td>``VALUE = `decode_data(DATA_VALUE)``</td>
-<td>Attempts to convert the data value to the corresponding script value.</td>
-</tr>
-<tr>
-<td>`ERROR = last_error()`</td>
-<td>Returns the last error or `None`. This function should be used together with the `--ignore-errors` flag.</td>
-</tr>
-<tr>
-<td>`log_debug(STRING)`</td>
-<td>Adds a DEBUG message to the CLC log.</td>
-</tr>
-<tr>
-<td>`log_error(STRING_OR_ERROR)`</td>
-<td>Adds an ERROR message to the CLC log. You can pass a `string` message or an `error`.</td>
-</tr>
-<tr>
-<td>`log_warn(STRING)`</td>
-<td>Adds a WARN message to the CLC log.</td>
-</tr>
-<tr>
-<td>`map_clear(name=MAP_NAME)`</td>
-<td>Clears the given Map.</td>
-</tr>
-<tr>
-<td>`map_destroy(name=MAP_NAME)`</td>
-<td>Deletes the given Map.</td>
-</tr>
-<tr>
-<td>`LIST_OF_KEY_VALUE_TUPLES = map_entry_set(name=MAP_NAME)`</td>
-<td>Returns a list of tuples that has the key in index 0 and the value in index 1. Keys and values are `data_value`s.</td>
-</tr>
-<tr>
-<td>`ENTRY_VIEW = map_entry_view(KEY, name=MAP_NAME)`</td>
-<td>
+The following utility functions are available:
 
-`ENTRY_VIEW` is a dictionary with the following fields:
+| Function | Description |
+| --- | --- |
+| `LIST = argv()` or `STRING = argv(INDEX)` | Returns the arguments passed to the script. Without an index, returns them as a list; the 0th item is the script name. With an index, returns that argument as a string, or an empty string if the index is out of range. |
+| `LIST_OF_NAME_VALUE_TUPLES = env()` or `STRING = env(KEY)` | Accesses environment variables. Without a key, returns a list of `(name, value)` tuples for all variables. With a key, returns that variable's value as a string. |
+| `TIME = now()` | Returns the current time in nanoseconds. |
+| `sleep(TIME)` | Sleeps for the given number of nanoseconds. For example, to sleep for 10 seconds: `sleep(10 * SECOND)`. |
+
+### Logging functions
+
+The following logging functions write to the CLC log. A message is written only if its level is at or below the configured log level:
+
+| Function | Level | Description |
+| --- | --- | --- |
+| `log_error(STRING_OR_ERROR)` | ERROR | Logs a message at ERROR level. Accepts a `string` or an `error`. |
+| `log_warn(STRING)` | WARN | Logs a message at WARN level. |
+| `log_info(STRING)` | INFO | Logs a message at INFO level. |
+| `log_debug(STRING)` | DEBUG | Logs a message at DEBUG level. |
+
+### Output functions
+
+The following output functions are available:
+
+| Function | Description |
+| --- | --- |
+| `output(KEY=VALUE, ...)` or `output(DICT)` | Produces structured output, as opposed to the human-readable output of `print`. Pass keyword arguments (each becomes a column) or a single dictionary. By default the result is written as a table; change it with `--format` / `-f`. Missing values show as `-` in table format and are omitted in JSON. |
+| `print(MESSAGE)` | Produces human-readable output that is not part of the structured result. Suppress it with `--quiet` / `-q`. |
+
+### File I/O functions
+
+The following file I/O functions are available:
+
+| Function | Description |
+| --- | --- |
+| `VALUE = read(LOCATION, format='default')` | Reads a file and returns its content as a Starlark value. Set `format` to `"json"`, `"yaml"`, `"text"`, or `"binary"`, or to an empty string to infer it from the file extension (`.json` and `.yaml` return dicts or lists, `.clc`, `.star`, `.sql`, and `.txt` return a string, and other extensions return bytes). |
+| `write(VALUE, LOCATION, format='')` | Writes a value to a file. Set `format` to `"json"`, `"yaml"`, `"text"`, or `"binary"`, or to an empty string to infer it from the extension. Data values and bytes require `format="binary"`. |
+| `DATA = read_data(LOCATION)` | Reads a file and returns its content as a `data` value (serialized form). |
+| `write_data(DATA, LOCATION)` | Writes a `data` value (serialized bytes) to a file. |
+
+### Data value functions
+
+The following data value functions are available:
+
+| Function | Description |
+| --- | --- |
+| `TYPE_NAME = data_type(DATA_VALUE)` | Returns the name of the serializer for the given data value, such as `"STRING"` or `"INTEGER"`. |
+| `VALUE = decode_data(DATA_VALUE)` | Attempts to convert the data value to the corresponding script value. CLC cannot deserialize all values; an error is raised if it cannot. `data_value` is an alias for this function. |
+
+### Error handling
+
+By default, any error stops the script. Use the `--ignore-errors` flag to continue after errors, and check them with:
+
+| Function | Description |
+| --- | --- |
+| `ERROR = last_error()` | Returns the last error or `None`. This function is meaningful only together with the `--ignore-errors` flag. |
+
+### Debugging functions
+
+The following debugging functions work only when you pass the `--debug` flag to `script run`. They are ignored otherwise:
+
+| Function | Description |
+| --- | --- |
+| `__trace(MESSAGE)` | Prints the script name, line, and column of the current location to stderr. Optionally pass a custom message; by default it prints `TRACE`. |
+| `__assert(CONDITION, MESSAGE)` | Raises an error if the condition is false. The error carries the given message, or `"assertion failed"` if none is given. |
+
+### Map functions
+
+The following map functions are available. Each takes a `name` keyword argument (default: `default`).
+
+| Function | Description |
+| --- | --- |
+| `map_set(KEY, VALUE, name=MAP_NAME, ttl=-1, max_idle=-1)` | Sets the given value for the given key. `ttl` and `max_idle` are in milliseconds; `-1` means no limit. |
+| `VALUE = map_get(KEY, name=MAP_NAME)` | Returns the `data_value` for the given key. |
+| `VALUE = map_remove(KEY, name=MAP_NAME)` | Removes the entry with the given key and returns the old value. |
+| `SIZE = map_size(name=MAP_NAME)` | Returns the number of entries in the map. |
+| `map_clear(name=MAP_NAME)` | Removes all entries from the map. |
+| `map_destroy(name=MAP_NAME)` | Deletes the map. |
+| `KEYS_LIST = map_key_set(name=MAP_NAME)` | Returns a list of keys as `data_value`. |
+| `VALUES_LIST = map_values(name=MAP_NAME)` | Returns the values in the map as a list of `data_value`. |
+| `LIST_OF_KEY_VALUE_TUPLES = map_entry_set(name=MAP_NAME)` | Returns a list of tuples that has the key in index 0 and the value in index 1. Keys and values are `data_value`s. |
+| `map_lock(KEY, name=MAP_NAME, ttl=-1)` | Acquires a lock on the given key. `ttl` is in nanoseconds; `-1` means no timeout. |
+| `BOOL = map_try_lock(KEY, name=MAP_NAME, ttl=-1)` | Attempts to acquire a lock on the given key. Returns `True` if successful. `ttl` is in nanoseconds. |
+| `map_unlock(KEY, name=MAP_NAME)` | Releases the lock on the given key. |
+| `map_load_all(name=MAP_NAME, replace=False)` or `map_load_all(KEY1, ..., name=MAP_NAME, replace=False)` | Loads entries from the backing map store. If keys are given, only those are loaded; otherwise all keys are loaded. `replace` controls whether existing values are replaced. |
+| `ENTRY_VIEW = map_entry_view(KEY, name=MAP_NAME)` | Returns a dictionary with the entry's metadata and statistics for the given key. See the fields below. |
+
+The `ENTRY_VIEW` dictionary returned by `map_entry_view` has the following fields:
 
 - `Key`: `data_value`
-- `Value` `data_value`
-- `Cost`: `integer`
-- `Hits`: `integer`
-- `Creation Time`: `integer` (UNIX time in milliseconds)
-- `Expiration Time`: `integer` (UNIX time in milliseconds)
-- `Last Access Time`: `integer` (UNIX time in milliseconds)
-- `Last Stored Time`: `integer` (UNIX time in milliseconds)
-- `Last Update Time`: `integer` (UNIX time in milliseconds)
-- `Version`: `integer`
-- `TTL`: `integer` (milliseconds)
-- `Max Idle`: `integer` (milliseconds)
+- `Value`: `data_value`
+- `Cost`: integer
+- `Hits`: integer
+- `Creation Time`: integer (UNIX time in milliseconds)
+- `Expiration Time`: integer (UNIX time in milliseconds)
+- `Last Access Time`: integer (UNIX time in milliseconds)
+- `Last Stored Time`: integer (UNIX time in milliseconds)
+- `Last Update Time`: integer (UNIX time in milliseconds)
+- `Version`: integer
+- `TTL`: integer (milliseconds)
+- `Max Idle`: integer (milliseconds)
 
-</td>
-</tr>
-<tr>
-<td>`VALUE = map_get(KEY, name=MAP_NAME)`</td>
-<td>Returns the `data_value` for the given key.</td>
-</tr>
-<tr>
-<td>`KEYS_LIST = map_key_set(name=MAP_NAME)`</td>
-<td>Returns a list of keys as `data_value`.</td>
-</tr>
-<tr>
-<td>`map_lock(KEY, name=MAP_NAME, ttl=NANOSECONDS)`</td>
-<td>Locks a key in the Map.</td>
-</tr>
-<tr>
-<td>`` map_load_all(name=MAP_NAME, replace=BOOL) or map_load_all(KEY1, …​, name=MAP_NAME, replace=BOOL)` ``</td>
-<td>Loads the given keys or all keys in the MapStore if no key was specifed.</td>
-</tr>
-<tr>
-<td>`VALUE = map_remove(KEY, name=MAP_NAME)`</td>
-<td>Deletes the given key from the Map and returns the corresponding value.</td>
-</tr>
-<tr>
-<td>`map_set(KEY, VALUE, name=MAP_NAME)`</td>
-<td>Sets the given value for the given key.</td>
-</tr>
-<tr>
-<td>`SIZE = map_size(name=MAP_NAME)`</td>
-<td>Returns the size of the Map.</td>
-</tr>
-<tr>
-<td>`BOOL = map_try_lock(KEY, name=MAP_NAME, ttl=NANOSECONDS)`</td>
-<td>Attempts to lock the entry for the given key. Returns `True` if successful.</td>
-</tr>
-<tr>
-<td>`map_unlock(KEY, name=MAP_NAME)`</td>
-<td>Unlocks the entry for the given key.</td>
-</tr>
-<tr>
-<td>`VALUES_LIST = map_values(name=MAP_NAME)`</td>
-<td>Returns the values in the Map as a list.</td>
-</tr>
-<tr>
-<td>`BOOL = cpmap_compare_and_set(KEY, EXPECTED_VALUE, NEW_VALUE, name=CPMAP_NAME)`</td>
-<td>Sets the value for the given key if it has the expected value.</td>
-</tr>
-<tr>
-<td>`cpmap_delete(KEY, name=CPMAP_NAME)`</td>
-<td>Deletes the value of a given key in a CPMap.</td>
-</tr>
-<tr>
-<td>`cpmap_destroy(name=CPMAP_NAME)`</td>
-<td>Deletes the CPMap and all the data in it.</td>
-</tr>
-<tr>
-<td>`cpmap_get(KEY, name=CPMAP_NAME)`</td>
-<td>Gets a value from the given CPMap.</td>
-</tr>
-<tr>
-<td>`OLD_VALUE = cpmap_put(KEY, VALUE, name=CPMAP_NAME)`</td>
-<td>Puts the given value in the given CPMap and returns the old value.</td>
-</tr>
-<tr>
-<td>`VALUE = cpmap_remove(KEY, name=CPMAP_NAME)`</td>
-<td>Removes the value of a given key in a CPMap and returns the old value.</td>
-</tr>
-<tr>
-<td>`cpmap_set(KEY, VALUE, name=CPMAP_NAME)`</td>
-<td>Sets a value in the given CPMap.</td>
-</tr>
-<tr>
-<td>`TIME = now()`</td>
-<td>Returns the current time in nanoseconds.</td>
-</tr>
-<tr>
-<td>`LIST_OF_SERVICE_OBJECT_PAIRS = object_list() or OBJECT = object_list(SERVICE)`</td>
-<td>Returns the data structure objects in the</td>
-</tr>
-<tr>
-<td>`sleep(TIME)`</td>
-<td>Sleeps for the given nanoseconds. For example, to sleep for 10 seconds: `sleep(10*SECOND)`.</td>
-</tr>
-</tbody>
-</table>
+### MultiMap functions
+
+The following multimap functions are available. Each takes a `name` keyword argument (default: `default`).
+
+| Function | Description |
+| --- | --- |
+| `multimap_put(KEY, VALUE, name=MAP_NAME)` | Adds a key-value pair to the multimap. |
+| `VALUES_LIST = multimap_get(KEY, name=MAP_NAME)` | Returns the values for the given key as a list of `data_value`. |
+| `multimap_remove(KEY, name=MAP_NAME)` | Removes all values for the given key. |
+| `SIZE = multimap_size(name=MAP_NAME)` | Returns the total number of entries (the sum of all values). |
+| `multimap_clear(name=MAP_NAME)` | Removes all entries from the multimap. |
+| `multimap_destroy(name=MAP_NAME)` | Deletes the multimap. |
+| `KEYS_LIST = multimap_key_set(name=MAP_NAME)` | Returns a list of keys as `data_value`. |
+| `VALUES_LIST = multimap_values(name=MAP_NAME)` | Returns all values as a list of `data_value`. |
+| `LIST_OF_KEY_VALUE_TUPLES = multimap_entry_set(name=MAP_NAME)` | Returns a list of tuples that has the key in index 0 and the value in index 1. Keys and values are `data_value`s. |
+| `multimap_lock(KEY, name=MAP_NAME, ttl=-1)` | Acquires a lock on the given key. `ttl` is in nanoseconds; `-1` means no timeout. |
+| `BOOL = multimap_try_lock(KEY, name=MAP_NAME, ttl=-1)` | Attempts to acquire a lock on the given key. Returns `True` if successful. `ttl` is in nanoseconds. |
+| `multimap_unlock(KEY, name=MAP_NAME)` | Releases the lock on the given key. |
+
+### List functions
+
+The following list functions are available. Each takes a `name` keyword argument (default: `default`).
+
+| Function | Description |
+| --- | --- |
+| `list_add(VALUE, name=LIST_NAME, index=0)` | Adds a value to the list at the given index. |
+| `list_set(INDEX, VALUE, name=LIST_NAME)` | Sets the value at the given index. |
+| `BOOL = list_contains(VALUE, name=LIST_NAME)` | Returns `True` if the list contains the given value. |
+| `VALUE = list_remove_index(INDEX, name=LIST_NAME)` | Removes and returns the element at the given index. |
+| `BOOL = list_remove_value(VALUE, name=LIST_NAME)` | Removes the first occurrence of the given value. Returns `True` if removed. |
+| `SIZE = list_size(name=LIST_NAME)` | Returns the number of elements in the list. |
+| `list_clear(name=LIST_NAME)` | Removes all elements from the list. |
+| `list_destroy(name=LIST_NAME)` | Deletes the list. |
+
+### Queue functions
+
+The following queue functions are available. Each takes a `name` keyword argument (default: `default`).
+
+| Function | Description |
+| --- | --- |
+| `queue_offer(VALUE1, ..., name=QUEUE_NAME)` | Adds one or more values to the queue. Accepts multiple positional arguments. |
+| `VALUE = queue_poll(name=QUEUE_NAME)` | Removes and returns the head of the queue as a `data_value`, or `None` if it is empty. |
+| `SIZE = queue_size(name=QUEUE_NAME)` | Returns the number of elements in the queue. |
+| `queue_clear(name=QUEUE_NAME)` | Removes all elements from the queue. |
+| `queue_destroy(name=QUEUE_NAME)` | Deletes the queue. |
+
+### Topic functions
+
+The following topic functions are available. Each takes a `name` keyword argument (default: `default`).
+
+| Function | Description |
+| --- | --- |
+| `topic_publish(VALUE1, ..., name=TOPIC_NAME)` | Publishes one or more messages to the topic. Accepts multiple positional arguments. |
+| `topic_destroy(name=TOPIC_NAME)` | Deletes the topic. |
+
+### AtomicReference functions
+
+The following atomic reference functions are available. Each takes a `name` keyword argument (default: `default`).
+
+| Function | Description |
+| --- | --- |
+| `atomicreference_set(VALUE, name=NAME)` | Sets the value of the atomic reference. |
+| `VALUE = atomicreference_get(name=NAME)` | Returns the current value as a `data_value`. |
+| `atomicreference_clear(name=NAME)` | Clears the value (sets it to null). |
+| `BOOL = atomicreference_is_null(name=NAME)` | Returns `True` if the value is null. |
+| `BOOL = atomicreference_compare_and_set(EXPECTED, VALUE, name=NAME)` | Atomically sets the value to `VALUE` if it equals `EXPECTED`. Returns `True` if successful. |
+| `OLD_VALUE = atomicreference_get_and_set(VALUE, name=NAME)` | Atomically sets the value and returns the previous value as a `data_value`. |
+| `BOOL = atomicreference_contains(VALUE, name=NAME)` | Returns `True` if the current value equals the given value. |
+| `atomicreference_destroy(name=NAME)` | Deletes the atomic reference. |
+
+### CP Map functions
+
+The following CP map functions are available. Each takes a `name` keyword argument (default: `default`).
+
+| Function | Description |
+| --- | --- |
+| `OLD_VALUE = cpmap_put(KEY, VALUE, name=CPMAP_NAME)` | Puts the given value in the given CP map and returns the old value. |
+| `cpmap_set(KEY, VALUE, name=CPMAP_NAME)` | Sets a value in the given CP map (alias for `cpmap_put`). |
+| `VALUE = cpmap_get(KEY, name=CPMAP_NAME)` | Gets the value for the given key from the CP map. |
+| `OLD_VALUE = cpmap_put_if_absent(KEY, VALUE, name=CPMAP_NAME)` | Puts the value only if the key is absent. Returns the old value as a `data_value`, or `None` if the key was absent. |
+| `VALUE = cpmap_remove(KEY, name=CPMAP_NAME)` | Removes the entry with the given key and returns the old value. |
+| `cpmap_delete(KEY, name=CPMAP_NAME)` | Deletes the entry with the given key (alias for `cpmap_remove`). |
+| `BOOL = cpmap_compare_and_set(KEY, EXPECTED_VALUE, NEW_VALUE, name=CPMAP_NAME)` | Sets the value for the given key to `NEW_VALUE` if it currently has `EXPECTED_VALUE`. Returns `True` if successful. |
+| `cpmap_destroy(name=CPMAP_NAME)` | Deletes the CP map and all the data in it. |
+
+### Job functions
+
+The following job functions are available:
+
+| Function | Description |
+| --- | --- |
+| `job_submit(PATH, PARAMS..., name='', snapshot='', class_name='')` | Submits a Jet job. `PATH` is the path to the job JAR file. `PARAMS` are optional string parameters. `name` sets the job name, `snapshot` restores from a snapshot, and `class_name` specifies the entry point class. |
+| `LIST_OF_JOBS = job_list(include_sql=False, include_user_cancelled=False)` | Lists all running jobs as a list of job info dictionaries. `include_sql` includes SQL jobs, and `include_user_cancelled` includes jobs cancelled by the user. |
+| `job_resume(JOB_NAME_OR_ID)` | Resumes a suspended job. |
+| `job_cancel(JOB_NAME_OR_ID, force=False)` | Cancels the job. If `force` is `True`, cancels it forcefully. |
+| `job_suspend(JOB_NAME_OR_ID, force=False)` | Suspends the job. If `force` is `True`, suspends it forcefully. |
+| `job_restart(JOB_NAME_OR_ID, force=False)` | Restarts the job. If `force` is `True`, restarts it forcefully. |
+| `job_export_snapshot(JOB_NAME_OR_ID, NAME, cancel=False)` | Exports a snapshot of the given job under the given name. `cancel` controls whether to cancel the job after export. |
+
+### Snapshot functions
+
+The following snapshot functions are available:
+
+| Function | Description |
+| --- | --- |
+| `LIST_OF_SNAPSHOTS = snapshot_list()` | Lists all snapshots in the cluster as a list of dictionaries, each with `Snapshot Name`, `Job Name`, and `Time` keys. |
+| `snapshot_delete(NAME)` | Deletes the snapshot with the given name. |
+
+### Config functions
+
+The following config functions are available:
+
+| Function | Description |
+| --- | --- |
+| `config_add(TARGET, CONFIG)` | Adds a configuration. `TARGET` is the config name or path, and `CONFIG` is a dictionary with the configuration content. |
+| `LIST_OF_CONFIGS = config_list()` | Lists all available configurations as a list of names. |
+
+### Object functions
+
+The following object function is available:
+
+| Function | Description |
+| --- | --- |
+| `OBJECTS = object_list(DDS, show_hidden=False)` or `PAIRS = object_list(show_hidden=False)` | Lists distributed data structures. `DDS` is a case-insensitive type filter, one of `"map"`, `"replicatedMap"`, `"multiMap"`, `"queue"`, `"topic"`, `"list"`, `"set"`, `"pnCounter"`, `"flakeIdGenerator"`, `"cache"`, `"eventJournal"`, `"ringBuffer"`, or `"cardinalityEstimator"`. If `DDS` is given, returns a list of names for that type only; if omitted, returns a list of `(service_type, name)` tuples for all types. `show_hidden` includes hidden and system objects. CP objects (such as atomic reference) cannot be listed. |
+
+### SQL functions
+
+The following SQL functions are available:
+
+| Function | Description |
+| --- | --- |
+| `RESULT_SET = sql(QUERY, PARAMS...)` | Executes a SQL query against the cluster and returns the result set. Additional positional arguments are passed as query parameters. |
+| `TYPE_NAME = sql_type(TYPE)` | Returns the SQL type name for the given numeric type code. |
+
+### General command functions
+
+The following top-level CLC commands are also available as functions:
+
+| Function | Description |
+| --- | --- |
+| `STRING = home(PATHS...)` | Returns the CLC home directory as a string. Any positional arguments are joined as sub-paths, for example `home("configs", "dev")`. |
+| `STRING = version()` | Returns the CLC version as a string. |
+| `exit(CODE)` | Exits the script with the given exit code. |
+
+### Cloud functions
+
+The following function creates a client for interacting with Hazelcast Cloud:
+
+| Function | Description |
+| --- | --- |
+| `cloud = Cloud(API_KEY)` | Creates a cloud API client that returns a `cloud_api` object. The methods below are available on that object. |
+
+The `cloud_api` object exposes the following cluster methods:
+
+| Method | Description |
+| --- | --- |
+| `LIST_OF_VERSIONS = cloud.list_hazelcast_versions()` | Returns a list of available Hazelcast versions as strings. |
+| `LIST_OF_CLUSTERS = cloud.list_clusters()` | Returns a list of all clusters as `cloud_cluster` objects. |
+| `cluster = cloud.create_cluster(NAME, development=False, prerelease=False, wait=False, hazelcast_version='')` | Creates a new serverless cluster. If `hazelcast_version` is empty, the latest non-SNAPSHOT version is used. If `wait` is `True`, waits until the cluster is running. Returns a `cloud_cluster` object. |
+| `cluster = cloud.get_cluster(CLUSTER)` | Gets a cluster by name or ID. Accepts a string, an integer, or a `cloud_cluster` object. Returns a `cloud_cluster` object, or `None` if not found. |
+| `cloud.delete_cluster(CLUSTER)` | Deletes the specified cluster. Accepts a string (name or ID) or a `cloud_cluster` object. |
+| `cloud.stop_cluster(CLUSTER, wait=False)` | Stops the specified cluster. If `wait` is `True`, waits until it is stopped. |
+| `cloud.resume_cluster(CLUSTER, wait=False)` | Resumes (starts) the specified cluster. If `wait` is `True`, waits until it is running. |
+| `CONFIG_PATH = cloud.import_config(CLUSTER, name='')` | Downloads the configuration from the specified cluster to a local file. If `name` is empty, the cluster ID is used as the config name. Returns the path to the downloaded config file. |
+
+The `cloud_api` object exposes the following custom class methods:
+
+| Method | Description |
+| --- | --- |
+| `LIST_OF_CLASSES = cloud.list_custom_classes(CLUSTER)` | Lists all custom classes uploaded to the specified cluster as `cloud_custom_class` objects. |
+| `custom_class = cloud.upload_custom_class(CLUSTER, PATH, wait=False)` | Uploads a JAR file as a custom class to the specified cluster. If `wait` is `True`, waits until the upload completes and the cluster is running. Returns a `cloud_custom_class` object. |
+| `FILE_PATH = cloud.download_custom_class(CLUSTER, ARTIFACT, OUTPUT_PATH)` | Downloads a custom class JAR from the specified cluster. `ARTIFACT` can be a string (name or ID), an integer, or a `cloud_custom_class` object. `OUTPUT_PATH` is the local directory to save to. Returns the path to the downloaded file. |
+| `cloud.delete_custom_class(CLUSTER, ARTIFACT_ID, wait=False)` | Deletes a custom class from the specified cluster. `ARTIFACT_ID` can be a string (name or ID), an integer, or a `cloud_custom_class` object. If `wait` is `True`, waits until deletion completes and the cluster is running. |
+
+The `cloud_api` object exposes the following log method:
+
+| Method | Description |
+| --- | --- |
+| `LIST_OF_PATHS = cloud.download_logs(CLUSTER, DIR)` | Downloads cluster logs to the specified local directory. Returns a list of paths to the downloaded log files. |
+
+Objects returned by `list_clusters()`, `create_cluster()`, and `get_cluster()` expose the following attributes:
+
+| Attribute | Type | Description |
+| --- | --- | --- |
+| `id` | string | The cluster ID. |
+| `name` | string | The cluster name. |
+| `cluster_type` | string | The type of cluster, for example `"serverless"`. |
+| `state` | string | The current state, for example `"running"` or `"stopped"`. |
+| `desired_state` | string | The desired state. |
+| `creation_time` | string | The time the cluster was created. |
+| `start_time` | string | The time the cluster was last started. |
+| `client_count` | int | The number of connected clients. |
+| `hot_backup_enabled` | bool | Whether hot backup is enabled. |
+| `hot_restart_enabled` | bool | Whether hot restart is enabled. |
+| `ip_white_list_enabled` | bool | Whether IP whitelisting is enabled. |
+
+Objects returned by `list_custom_classes()` and `upload_custom_class()` expose the following attributes:
+
+| Attribute | Type | Description |
+| --- | --- | --- |
+| `id` | int | The custom class artifact ID. |
+| `name` | string | The name of the custom class. |
+| `status` | string | The status of the upload or deployment. |
+| `temporary_id` | int | The temporary ID assigned during upload. |
+| `generated_filename` | string | The generated filename for the artifact. |
 
 Usage:
 
@@ -227,8 +379,8 @@ Parameters:
 | Parameter | Required | Description | Default |
 | --- | --- | --- | --- |
 | `parameter` | Optional | Arguments to be passed to an advanced script. The arguments can be retrieved using the `argv()` function. |  |
-| `--echo` | Optional | Print the executed command. Not used in advanced script. | `false` |
-| `--ignore-errors` | Optional | Ignore errors during script execution | `false` |
+| `--echo` | Optional | Print the executed command. Not used in advanced scripts. | `false` |
+| `--ignore-errors` | Optional | Ignore errors during script execution. | `false` |
 | `--debug` | Optional | Enable the debug mode for advanced scripts. | `false` |
 
 <details>
