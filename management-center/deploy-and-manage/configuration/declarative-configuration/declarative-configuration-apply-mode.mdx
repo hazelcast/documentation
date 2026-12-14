@@ -52,7 +52,9 @@ Under `upsert`, anything created with the UI or `hz-mc conf` that the file does 
 
 ## What `upsert` does and doesn't merge
 
-For most sections, `upsert` is a whole-entity replace: re-declaring a cluster replaces its member addresses outright, it doesn't merge them with what's already there. The same applies to a declared security provider: Management Center replaces its configuration as a whole, so an optional field that you drop from the file resets to its default instead of keeping its previous value. The one exception is `sensitiveProperties`: omitting one of `hidden` or `maskedConfigXPaths` from an `upsert` file leaves that setting untouched rather than wiping it, because omitting a YAML key and writing it as an empty list (`hidden: []`) are different, distinguishable things. Only a key you actually write replaces its existing value.
+For most sections, `upsert` is a whole-entity replace: re-declaring a cluster replaces its member addresses outright, it doesn't merge them with what's already there. The one exception is `sensitiveProperties`: omitting one of `hidden` or `maskedConfigXPaths` from an `upsert` file leaves that setting untouched rather than wiping it, because omitting a YAML key and writing it as an empty list (`hidden: []`) are different, distinguishable things. Only a key you actually write replaces its existing value.
+
+A declared security provider is also replaced as a whole. If you drop an optional field from the provider block, the field resets to its default. It does not keep its previous value.
 
 ## Things `applyMode` never relaxes
 
