@@ -6,7 +6,7 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
 const path = require('node:path')
-const {checkPage, loadSite} = require('../check')
+const {checkPage, loadSite, suggestLines} = require('../check')
 
 const site = {
   products: {
@@ -28,6 +28,7 @@ const site = {
     versions: {'hazelcast': ['5.2'], 'management-center': ['5.3'], 'clc': ['5.5.0'], 'imdg': ['4.2']},
     redirects: {'management-center': {'4.0': 'https://example.com'}},
   },
+  pageFile: (folder, url) => url === '/found' ? `${folder}/b/found.mdx` : undefined,
 }
 const PLATFORM = 'hazelcast/a/page.mdx'
 const PLATFORM_55 = 'hazelcast_versioned_docs/version-5.5/a/page.mdx'
@@ -101,6 +102,31 @@ test('a raw <a> to a page on the site fails', () => {
   fails('cloud/a.mdx', "<a class=\"b\" href='/cloud/overview'>a</a>", /relative path/)
 })
 
+const fix = (file, text) => suggestLines(file, text, site).map(({line, after}) => [line, after])
+
+test('a link with one right answer gets a fix', () => {
+  const cases = [
+    [PLATFORM, '[a](https://docs.hazelcast.com/cloud/overview#b)', '[a](/cloud/overview#b)'],
+    [PLATFORM, '[a](/management-center/5.12/a)', '<Variable href="/management-center/{page-latest-supported-mc}/a" text="a"/>'],
+    [PLATFORM, '<a href="/cloud/a">The <Variable name="version"/> `b`</a>', '[The <Variable name="version"/> `b`](/cloud/a)'],
+    [PLATFORM, '<Variable text="a {os-version}" href="/clc/latest/a"/>', '[a <Variable name="os-version"/>](/clc/latest/a)'],
+    [PLATFORM, '[a](/hazelcast/5.2/a)', '[a](https://docs.hazelcast.com/hazelcast/5.2/a)'],
+    [PLATFORM, '[a](../b#c)', '[a](../b.mdx#c)'],
+    [PLATFORM, '[a](/hazelcast/latest/found#c)', '[a](../b/found.mdx#c)'],
+    [PLATFORM_55, '[a](/hazelcast/5.5/found)', '[a](../b/found.mdx)'],
+    ['cloud/a.mdx', '[a](/cloud/found)', '[a](./b/found.mdx)'],
+    [OPERATOR, '![a](/hazelcast/latest/a) [a](/hazelcast/5.7/a "T") and [b](/hazelcast/5.7/b)', '![a](/hazelcast/latest/a) [a](/hazelcast/latest/a "T") and [b](/hazelcast/latest/b)'],
+  ]
+  for (const [file, before, after] of cases) assert.deepEqual(fix(file, `x\n${before}`), [[2, after]], before)
+})
+
+test('a link that needs a person gets no fix', () => {
+  for (const link of [
+    '[a](/hazelcast/latest/not-found)', '[a](/hazelcast/5.5/found)', '[`a`](/management-center/latest/a)', '[a](/management-center/latest/a "Title")',
+    '<a class="b" href="/cloud/a">a</a>', '<a href="/cloud/a">a\nb</a>', '<Variable href="/clc/{nope}/a" text="a"/>',
+  ]) assert.deepEqual([messages(PLATFORM, link).length, fix(PLATFORM, link)], [1, []], link)
+})
+
 test('links in code and comments are ignored, and the line number is the link\'s', () => {
   const bad = '[a](/hazelcast/latest/a)'
   const text = ['```md', bad, '```', `\`${bad}\``, `{/* ${bad} */}`, '- `x` text', '', `See [\`x\`](/hazelcast/latest/a).`].join('\n')
@@ -113,7 +139,8 @@ test('files outside the product folders are ignored', () => {
 })
 
 test('the real site data loads', () => {
-  const {products, variables, versionedVariables, archived} = loadSite(path.resolve(__dirname, '..', '..', '..'))
+  const {products, variables, versionedVariables, archived, pageFile} = loadSite(path.resolve(__dirname, '..', '..', '..'))
   assert.ok(products.hazelcast.length > 1)
   assert.ok(variables && versionedVariables.hazelcast.current && archived.versions.hazelcast)
+  assert.match(pageFile('cloud', '/overview'), /^cloud\/.*overview\.mdx$/)
 })

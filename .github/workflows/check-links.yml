@@ -11,6 +11,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: write # To suggest fixes in review comments
 
 jobs:
   check-links:
@@ -29,3 +30,7 @@ jobs:
           node-version: 24
 
       - run: node scripts/check-links --since HEAD^1
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          # Turns on the suggestions. Empty for a PR from a fork, where the token cannot write comments.
+          PR_NUMBER: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.event.number || '' }}

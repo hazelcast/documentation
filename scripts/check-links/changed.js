@@ -20,4 +20,4 @@ function changedLines (siteDir, ref) {
 
 const allFiles = (siteDir) => git(siteDir, ['ls-files', '-z', '--', '*.md', '*.mdx']).split('\0').filter(Boolean)
 
-module.exports = {allFiles, changedLines}
+module.exports = {allFiles, changedLines, git}

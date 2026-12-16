@@ -10,32 +10,45 @@ const fs = require('node:fs')
 const path = require('node:path')
 const {parseArgs} = require('node:util')
 const {allFiles, changedLines} = require('./changed')
-const {checkPage, loadSite} = require('./check')
+const {checkPage, loadSite, suggestLines} = require('./check')
+const {postSuggestions} = require('./suggest')
 
-function main () {
+async function main () {
   const {values: {since}} = parseArgs({options: {since: {type: 'string'}}})
   const siteDir = path.resolve(__dirname, '..', '..')
   const site = loadSite(siteDir)
   const changed = since === undefined ? null : changedLines(siteDir, since)
-  let count = 0
+  const problems = []
+  const suggestions = []
   for (const file of changed ? changed.keys() : allFiles(siteDir)) {
     const abs = path.join(siteDir, file)
     if (!fs.existsSync(abs)) continue
-    for (const {line, url, message} of checkPage(file, fs.readFileSync(abs, 'utf8'), site)) {
-      if (changed && !changed.get(file).has(line)) continue
-      count++
-      console.log(`${file}:${line} ${url}\n  ${message}`)
-      // Shows the message on the line in the PR. GitHub shows at most 10 per step; the log has them all.
-      if (process.env.GITHUB_ACTIONS) console.log(`::error file=${file},line=${line},title=Link format::${`${url}: ${message}`.replace(/%/g, '%25')}`)
+    const text = fs.readFileSync(abs, 'utf8')
+    const lines = changed?.get(file)
+    for (const problem of checkPage(file, text, site)) if (!lines || lines.has(problem.line)) problems.push({file, ...problem})
+    if (process.env.PR_NUMBER) suggestions.push(...suggestLines(file, text, site, lines).map((suggestion) => ({file, ...suggestion})))
+  }
+  for (const {file, line, url, message} of problems) console.log(`${file}:${line} ${url}\n  ${message}`)
+  if (process.env.GITHUB_ACTIONS) {
+    // Shows each message on its line in the PR. GitHub shows at most 10 per step, so the ones with no suggestion go first.
+    for (const {file, line, url, message} of problems.toSorted((a, b) => Boolean(a.edit) - Boolean(b.edit))) {
+      console.log(`::error file=${file},line=${line},title=Link format::${`${url}: ${message}`.replace(/%/g, '%25')}`)
     }
   }
-  console.log(count ? `\n${count} link(s) to fix. See "Links and redirects" in CONTRIBUTING.md.` : 'No link problems found.')
-  if (count) process.exitCode = 1
+  console.log(problems.length ? `\n${problems.length} link(s) to fix. See "Links and redirects" in CONTRIBUTING.md.` : 'No link problems found.')
+  if (problems.length) process.exitCode = 1
+  if (suggestions.length) {
+    const {GITHUB_TOKEN: token, GITHUB_REPOSITORY: repo, PR_NUMBER: pr} = process.env
+    try {
+      console.log(`Added ${await postSuggestions(siteDir, suggestions, {token, repo, pr})} new suggestion(s) to the PR.`)
+    } catch (error) {
+      // The problems are already reported, so this does not change the result.
+      console.log(`::warning title=Link format::Could not add suggestions to the PR. ${error.message.replace(/%/g, '%25').replace(/\r?\n/g, ' ')}`)
+    }
+  }
 }
 
-try {
-  main()
-} catch (error) {
+main().catch((error) => {
   console.error(`check-links: ${error.message}`)
   process.exitCode = 2
-}
+})
