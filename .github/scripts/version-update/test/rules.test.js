@@ -19,11 +19,11 @@ const base = () => ({
   variables: {
     [PLATFORM]: {
       current: {'full-version': '6.0.0-SNAPSHOT', 'os-version': '6.0.0-SNAPSHOT', 'ee-version': '6.0.0-SNAPSHOT',
-        'minor-version': '6.0-SNAPSHOT', 'version': '6.0-SNAPSHOT', 'page-latest-supported-mc': '5.12-snapshot'},
+        'minor-version': '6.0-SNAPSHOT', 'page-latest-supported-mc': '5.12-snapshot'},
       '5.7': {'full-version': '5.7.1', 'os-version': '5.7.0', 'ee-version': '5.7.1',
-        'minor-version': '5.7', 'version': '5.7', 'page-latest-supported-mc': '5.11'},
+        'minor-version': '5.7', 'page-latest-supported-mc': '5.11'},
       '5.6': {'full-version': '5.6.2', 'os-version': '5.6.0', 'ee-version': '5.6.2',
-        'minor-version': '5.6', 'version': '5.6', 'page-latest-supported-mc': '5.10'},
+        'minor-version': '5.6', 'page-latest-supported-mc': '5.10'},
     },
     [MC]: {
       current: {'full-version': '5.12.0-SNAPSHOT', 'mc-repo-swagger-branch': 'master', 'page-latest-supported-hazelcast': '6.0-snapshot'},
@@ -81,9 +81,9 @@ test('a major/minor release adds the release and moves main to the next snapshot
   const {current, ...releases} = expected.variables[PLATFORM]
   expected.variables[PLATFORM] = {
     current: {...current, 'full-version': '6.1.0-SNAPSHOT', 'os-version': '6.1.0-SNAPSHOT', 'ee-version': '6.1.0-SNAPSHOT',
-      'minor-version': '6.1-SNAPSHOT', 'version': '6.1-SNAPSHOT'},
+      'minor-version': '6.1-SNAPSHOT'},
     '6.0': {...current, 'full-version': '6.0.0', 'os-version': '6.0.0', 'ee-version': '6.0.0',
-      'minor-version': '6.0', 'version': '6.0'},
+      'minor-version': '6.0'},
     ...releases,
   }
   expected.releases[PLATFORM] = ['6.0', '5.7', '5.6']
