@@ -29,21 +29,24 @@ async function main () {
     if (process.env.PR_NUMBER) suggestions.push(...suggestLines(file, text, site, lines).map((suggestion) => ({file, ...suggestion})))
   }
   for (const {file, line, url, message} of problems) console.log(`${file}:${line} ${url}\n  ${message}`)
-  if (process.env.GITHUB_ACTIONS) {
-    // Shows each message on its line in the PR. GitHub shows at most 10 per step, so the ones with no suggestion go first.
-    for (const {file, line, url, message} of problems.toSorted((a, b) => Boolean(a.edit) - Boolean(b.edit))) {
-      console.log(`::error file=${file},line=${line},title=Link format::${`${url}: ${message}`.replace(/%/g, '%25')}`)
-    }
-  }
   console.log(problems.length ? `\n${problems.length} link(s) to fix. See "Links and redirects" in CONTRIBUTING.md.` : 'No link problems found.')
   if (problems.length) process.exitCode = 1
+
+  let shown = []
   if (suggestions.length) {
     const {GITHUB_TOKEN: token, GITHUB_REPOSITORY: repo, PR_NUMBER: pr} = process.env
     try {
-      console.log(`Added ${await postSuggestions(siteDir, suggestions, {token, repo, pr})} new suggestion(s) to the PR.`)
+      shown = await postSuggestions(siteDir, suggestions, {token, repo, pr})
     } catch (error) {
-      // The problems are already reported, so this does not change the result.
+      // Every problem then gets an error below, so this does not change the result.
       console.log(`::warning title=Link format::Could not add suggestions to the PR. ${error.message.replace(/%/g, '%25').replace(/\r?\n/g, ' ')}`)
+    }
+  }
+  if (process.env.GITHUB_ACTIONS) {
+    // Shows each message on its line in the PR, unless a suggestion there already does. GitHub shows at most 10 per step.
+    for (const {file, line, url, message} of problems) {
+      if (shown.some((s) => s.file === file && s.line === line && s.messages.includes(message))) continue
+      console.log(`::error file=${file},line=${line},title=Link format::${`${url}: ${message}`.replace(/%/g, '%25')}`)
     }
   }
 }
