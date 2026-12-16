@@ -8,7 +8,9 @@ slug: /data-structures/map-config
 import Tabs from "@theme/Tabs";
 import TabItem from "@theme/TabItem";
 
-Map configuration is part of the overall Hazelcast server configuration. When you create your map, it inherits the configuration that is set up on the server. It is important to plan your map configuration ahead of time, as you cannot change the configuration of a map once it is created without restarting your entire cluster.
+Map configuration is part of the overall Hazelcast server configuration. When you create your map, it inherits the configuration that is set up on the server. It is important to plan your map configuration ahead of time.
+
+You can change some settings of an existing map on a running cluster with <Variable href="/management-center/{page-latest-supported-mc}/data-structures/map" text="Management Center"/>, such as the time to live, the maximum idle time, and eviction. To change any other setting, [restart the whole cluster](../../../../operate-and-manage/maintaining-a-cluster/restart-cluster.mdx#whole) at the same time. During a rolling restart, members run with different configurations for the same map, and Hazelcast does not check that they match. Some changes can cause data loss, such as removing a write-behind MapStore.
 
 ## Hazelcast Map Configuration Defaults {/* #map-configuration-defaults */}
 
