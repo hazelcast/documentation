@@ -141,8 +141,8 @@ The following map functions are available. Each takes a `name` keyword argument 
 | `KEYS_LIST = map_key_set(name=MAP_NAME)` | Returns a list of keys as `data_value`. |
 | `VALUES_LIST = map_values(name=MAP_NAME)` | Returns the values in the map as a list of `data_value`. |
 | `LIST_OF_KEY_VALUE_TUPLES = map_entry_set(name=MAP_NAME)` | Returns a list of tuples that has the key in index 0 and the value in index 1. Keys and values are `data_value`s. |
-| `map_lock(KEY, name=MAP_NAME, ttl=-1)` | Acquires a lock on the given key. `ttl` is the lease time in nanoseconds. By default there is no timeout waiting for the lock to be available. |
-| `BOOL = map_try_lock(KEY, name=MAP_NAME, ttl=-1)` | Attempts to acquire a lock on the given key. Returns `True` if successful. `ttl` is the lease time in nanoseconds. By default there is no timeout waiting for the lock to be available. |
+| `map_lock(KEY, name=MAP_NAME, ttl=-1)` | Acquires a lock on the given key. `ttl` is the lease time in nanoseconds. By default there is no timeout holding the lock. |
+| `BOOL = map_try_lock(KEY, name=MAP_NAME, ttl=-1)` | Attempts to acquire a lock on the given key. Immediately returns `True` if successful, or `False` if the lock cannot be acquired. `ttl` is the lease time in nanoseconds. By default there is no timeout holding the lock. |
 | `map_unlock(KEY, name=MAP_NAME)` | Releases the lock on the given key. |
 | `map_load_all(name=MAP_NAME, replace=False)` or `map_load_all(KEY1, ..., name=MAP_NAME, replace=False)` | Loads entries from the backing map store. If keys are given, only those are loaded; otherwise all keys are loaded. `replace` controls whether existing values are replaced. |
 | `ENTRY_VIEW = map_entry_view(KEY, name=MAP_NAME)` | Returns a dictionary with the entry's metadata and statistics for the given key. See the fields below. |
@@ -177,8 +177,8 @@ The following multimap functions are available. Each takes a `name` keyword argu
 | `KEYS_LIST = multimap_key_set(name=MAP_NAME)` | Returns a list of keys as `data_value`. |
 | `VALUES_LIST = multimap_values(name=MAP_NAME)` | Returns all values as a list of `data_value`. |
 | `LIST_OF_KEY_VALUE_TUPLES = multimap_entry_set(name=MAP_NAME)` | Returns a list of tuples that has the key in index 0 and the value in index 1. Keys and values are `data_value`s. |
-| `multimap_lock(KEY, name=MAP_NAME, ttl=-1)` | Acquires a lock on the given key. `ttl` is the lease time in nanoseconds. By default there is no timeout waiting for the lock to be available. |
-| `BOOL = multimap_try_lock(KEY, name=MAP_NAME, ttl=-1)` | Attempts to acquire a lock on the given key. Returns `True` if successful. `ttl` is the lease time in nanoseconds. By default there is no timeout waiting for the lock to be available. |
+| `multimap_lock(KEY, name=MAP_NAME, ttl=-1)` | Acquires a lock on the given key. `ttl` is the lease time in nanoseconds. By default there is no timeout holding the lock. |
+| `BOOL = multimap_try_lock(KEY, name=MAP_NAME, ttl=-1)` | Attempts to acquire a lock on the given key. Returns `True` if successful. `ttl` is the lease time in nanoseconds. By default there is no timeout holding the lock. |
 | `multimap_unlock(KEY, name=MAP_NAME)` | Releases the lock on the given key. |
 
 ### List functions
