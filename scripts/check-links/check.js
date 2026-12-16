@@ -63,7 +63,7 @@ function checkLink ({type, url: source, variableText}, {product, lookup}, site) 
   }
 
   const url = substitute(source, lookup)
-  if (OLD_MANUAL.test(url)) return 'This old manual URL redirects to the docs site. Link to the page that now covers the topic.'
+  if (OLD_MANUAL.test(url)) return 'Do not link to the old manual on docs.hazelcast.org. Link to the page on this site that covers the same topic.'
 
   const full = SITE_URL.test(url)
   const [, target, version, rest = ''] = /^\/([^/#?]+)(?:\/([^/#?]+))?(.*)$/.exec(url.replace(SITE_URL, '')) ?? []
