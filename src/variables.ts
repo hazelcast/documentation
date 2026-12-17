@@ -25,6 +25,11 @@ export const variables: Record<string, string> = Object.assign(
 export const versionedVariables: Record<string, Record<string, Record<string, string>>> = {
   "clc": {
     "current": {
+      "full-version": "5.7.2",
+      "hazelcast-cloud": "Cloud",
+      "page-latest-supported-mc": "5.8"
+    },
+    "5.7.1": {
       "full-version": "5.7.1",
       "hazelcast-cloud": "Cloud",
       "page-latest-supported-mc": "5.8"
