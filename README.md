@@ -66,6 +66,7 @@ These commands are also available:
 | `npm run typecheck`                      | Type-check the TypeScript in `src/`, `plugins/`, and `docusaurus.config.ts`.                                                          |
 | `npm run clear`                          | Delete Docusaurus caches and generated files. Use it when the site behaves inconsistently.                                            |
 | `npm run backport -- <version>...`       | Apply your changes to other versions. See [Change content for several versions](CONTRIBUTING.md#change-content-for-several-versions). |
+| `npm run check-links`                    | Check the format of links. See [Link format check](MAINTAINING.md#link-format-check).                                                 |
 | `npm test`                               | Run every unit test: the site's plugins, remark plugins, and scripts.                                                                 |
 | `npm run test:version-update`            | Run the tests for the release script.                                                                                                 |
 | `npm run test:backport`                  | Run the tests for the backport script.                                                                                                |

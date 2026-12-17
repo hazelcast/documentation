@@ -110,12 +110,29 @@ These GitHub Actions workflows run in this repo:
 | Workflow                                           | Runs                                                                                         | What it does                                                                                                                       |
 | -------------------------------------------------- | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | `build-site.yml`                                   | When another repo's workflow calls it                                                        | Starts a production build on Netlify through a build hook. See [Deployment](#deployment).                                          |
+| `check-links.yml`                                  | On PRs that change an `.md` or `.mdx` file                                                   | Checks the format of the links on the lines the PR changes. See [Link format check](#link-format-check).                           |
 | `maven-pr-builder.yaml`                            | On PRs that change `hazelcast/examples/`, `pom.xml`, or `src/variables.ts`, and every Sunday | Compiles the Java examples against the Platform version and minimum Java version of `main`, from `src/variables.ts`                |
 | `tests.yml`                                        | On every PR                                                                                  | Runs `npm test`: the unit tests for the plugins, remark plugins, and scripts                                                       |
 | `validate-docs-on-schedule.yml`                    | Every Monday, or by hand                                                                     | Builds the site and checks every external link. A link that returns 404 fails the run, and the run summary lists where it appears. |
 | `version-update.yml`, `package.yml`, `promote.yml` | By hand, or from a release pipeline                                                          | See [Releasing a version](#releasing-a-version)                                                                                    |
 
 The release workflows push branches and open PRs with the built-in Actions `GITHUB_TOKEN`. GitHub holds the `pull_request` workflows on a PR opened that way until someone with write access approves them. The workflows approve them with `.github/scripts/approve-pr-checks`. If that fails, the run warns, and you click **Approve workflows to run** on the PR before Promote Release or the merge. The organization secret `GH_TOKEN` is only used where a workflow reads other repos. The scheduled runs post failures to the `#docs-notifications` Slack channel through the `SLACK_WEBHOOK_DOCS` secret.
+
+### Link format check
+
+The `check-links.yml` workflow runs `scripts/check-links`, which checks that links follow [Links and redirects](CONTRIBUTING.md#links-and-redirects). It does not check that a link's target exists, because the site build does that.
+
+The workflow checks only the lines that the PR adds or edits. It reports each bad link in the **Files changed** tab, and the check fails until every link is fixed:
+- If the link has one clear fix, the workflow posts a suggestion that the author can commit.
+- Otherwise, it shows an error that says what to change. GitHub shows up to 10 errors, and the workflow log lists every bad link.
+
+A PR from a fork gets errors but no suggestions, because its token is read-only. The workflow skips branches that start with `update_`, which the release workflows create, because a release copies existing pages.
+
+To check links locally, run one of these commands:
+- `npm run check-links -- --since origin/main` checks the lines you changed since your branch left `main`. Run `git add` on new files first, because the script ignores untracked files.
+- `npm run check-links` checks every page.
+
+The rules are in `scripts/check-links/check.js`. If you change a link rule in CONTRIBUTING.md, update the rule and its tests in `scripts/check-links/test/` to match.
 
 ## Search
 
