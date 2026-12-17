@@ -1,0 +1,27 @@
+---
+title: "5.7.2 Release Notes"
+description: "Release notes for Hazelcast CLC 5.7.2."
+sidebar_label: "5.7.2"
+sidebar_position: 2
+slug: /release-notes-5.7.2
+---
+
+## New Features
+
+- Added `cloud list-hazelcast-versions` command.
+- Added `cpmap put-if-absent` command.
+- Added `cpmap_put_if_absent` advanced scripting command.
+- Added `Cloud.list_hazelcast_versions` advanced scripting command that lists available Hazelcast versions in Hazelcast Cloud.
+
+## Changes
+
+- `cloud create-cluster` command doesn't show the Hazelcast version selector if `--quiet` flag is used, or CLC is running in a pipe. In that case, the first non-snapshot Hazelcast version is selected.
+
+## Fixes
+
+- Advanced script write(format="json") returns an error if a dictionary is saved
+- Advanced script read(format="json") command cannot read from all JSON files.
+- Canceling Jet job by name is broken.
+- `map set` command uses `--ttl` instead of `--max-idle` to set the max idle for the entry.
+- Default format for advanced script `read` command is `default` instead of the empty string. That causes an invalid format error.
+- Passing key or values with unexpected types in the command-line caused a panic instead of failing with an error.

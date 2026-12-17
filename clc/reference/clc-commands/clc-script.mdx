@@ -238,11 +238,10 @@ The following CP map functions are available. Each takes a `name` keyword argume
 
 | Function | Description |
 | --- | --- |
-| `OLD_VALUE = cpmap_put(KEY, VALUE, name=CPMAP_NAME)` | Put a value in the given CPMap only if the key does not already exist, and return the old value (or `None` if the key was absent). |
 | `OLD_VALUE = cpmap_put(KEY, VALUE, name=CPMAP_NAME)` | Puts the given value in the given CP map and returns the old value. |
+| `OLD_VALUE = cpmap_put_if_absent(KEY, VALUE, name=CPMAP_NAME)` | Puts the value only if the key is absent. Returns the old value as a `data_value`, or `None` if the key was absent. |
 | `cpmap_set(KEY, VALUE, name=CPMAP_NAME)` | Sets a value in the given CP map (alias for `cpmap_put`). |
 | `VALUE = cpmap_get(KEY, name=CPMAP_NAME)` | Gets the value for the given key from the CP map. |
-| `OLD_VALUE = cpmap_put_if_absent(KEY, VALUE, name=CPMAP_NAME)` | Puts the value only if the key is absent. Returns the old value as a `data_value`, or `None` if the key was absent. |
 | `VALUE = cpmap_remove(KEY, name=CPMAP_NAME)` | Removes the entry with the given key and returns the old value. |
 | `cpmap_delete(KEY, name=CPMAP_NAME)` | Deletes the entry with the given key (alias for `cpmap_remove`). |
 | `BOOL = cpmap_compare_and_set(KEY, EXPECTED_VALUE, NEW_VALUE, name=CPMAP_NAME)` | Sets the value for the given key to `NEW_VALUE` if it currently has `EXPECTED_VALUE`. Returns `True` if successful. |
