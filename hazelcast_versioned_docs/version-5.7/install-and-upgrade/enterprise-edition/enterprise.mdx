@@ -11,6 +11,40 @@ These release notes list any new features, enhancements, fixes, security issues 
 
 For help downloading Hazelcast <Variable name="enterprise-product-name" />, see [Install Hazelcast Enterprise Edition](./install-enterprise.mdx) or [request a trial license key](https://hazelcast.com/trial-request/?utm_source=docs-website).
 
+## 5.7.3 {/* #5-7-3 */}
+
+**Release date**: 2026-12-17
+
+This is a maintenance release for Enterprise Edition.
+
+### Security {/* #5-7-3-security */}
+
+- **Resolved high and critical CVEs**: CVE-2026-65898, CVE-2026-75973, CVE-2026-76183, CVE-2026-77762, CVE-2026-77791, CVE-2026-78383, CVE-2026-78437, CVE-2026-79677, CVE-2026-86248, CVE-2026-86350, CVE-2026-87022, CVE-2026-88041, CVE-2026-93446, CVE-2026-93451, CVE-2026-101296, CVE-2026-101356, CVE-2026-102554, CVE-2026-106012, CVE-2026-108106, CVE-2026-110729, CVE-2026-110879, CVE-2026-116561, CVE-2026-116600, CVE-2026-116803, CVE-2026-116830, CVE-2026-117517, CVE-2026-118028, CVE-2026-118233, CVE-2026-118436, and CVE-2026-119078.
+- **Upgraded the MongoDB Java driver**: Upgraded the driver used by the MongoDB connector to 5.11.1 to resolve CVE-2026-18710, CVE-2026-88032, and CVE-2026-88033. If you add `hazelcast-jet-mongodb` with Maven or Gradle and your project also depends on the MongoDB driver, make sure `mongodb-driver-sync`, `mongodb-driver-core`, and `bson` all resolve to 5.11.1.
+- **Masked sensitive values in configuration output**: Prevented passwords, secrets, license keys, and connection strings from being written in plain text to startup logs, Management Center, and diagnostics output.
+
+### Fixes {/* #5-7-3-fixes */}
+
+- **Fixed operations on all partitions hanging**: Prevented issues where operations that run on all partitions, such as `IMap.size()` and `IMap.clear()`, could hang without an error when a member failed to process a partition's response.
+- **Fixed client operations hanging after an interrupt**: Resolved an issue where a client operation could hang indefinitely if the waiting thread was interrupted at the same time as the response arrived.
+- **Fixed member crashes after eviction policy changes on HD maps**: Rejected dynamic configuration updates, such as those from Management Center, that change the eviction policy of an HD `IMap` in a way that could corrupt memory and crash members. Changes are still allowed on maps with per-entry statistics enabled, and between `NONE` and `RANDOM` on maps without a custom eviction comparator.
+- **Fixed lost heartbeats between non-master members**: Resolved an issue where two non-master members that suspected each other stopped sending each other heartbeats, which could split the cluster if the master left.
+- **Fixed members splitting off after joining**: Resolved an issue where a member that had just joined a cluster could lose track of the master and split off into a cluster of its own.
+- **Fixed TLS 1.3 I/O thread stalls**: Resolved an issue where post-handshake TLS 1.3 messages could make an I/O input thread spin, stalling every connection it serves. The affected connection is now closed, and the client reconnects.
+- **Fixed map entry cost statistics with Compact Object Headers**: Corrected map entry cost statistics, which were inaccurate when Compact Object Headers were enabled or compressed class pointers were disabled.
+- **Fixed stale old values from entry processors on `OBJECT` maps**: Resolved an issue on maps that have no indexes and use the `OBJECT` in-memory format. An entry processor that modified a value in place could leave the Merkle tree out of date, and give the event journal the new value as the old value.
+- **Fixed CP snapshot failures after an interrupted transfer**: Resolved an issue where a CP member could not take local snapshots after the leader failed during a snapshot transfer.
+- **Fixed delayed client query cache events**: Events for client query caches with `populate` set to `false` are now published immediately. Previously, they waited for the background scanner, even when `delaySeconds` was `0`.
+- **Fixed Hazelcast trial license key support**: Added support for trial licenses from our website.
+- **Removed Beta annotation from `AdvancedNetworkConfig`**: Removed the outdated Beta annotation from `AdvancedNetworkConfig`, which is supported for production use, and updated its Javadoc.
+- **Fixed cluster hangs after a master change**: Resolved an issue where map operations could hang on every member when the master left while partition migrations were failing. If a rolling upgrade to this version hits the issue, restart the member that logs `Partition updates are diverged!`.
+
+### Contributors {/* #5-7-3-contributors */}
+
+We would like to thank the contributor from our open source community who worked on this release:
+
+- [wind57](https://github.com/wind57)
+
 ## 5.7.2 {/* #5-7-2 */}
 
 **Release date**: 2026-10-09
