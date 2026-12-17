@@ -149,6 +149,40 @@ Example:
 ```bash
 clc cpmap -n my-cpmap put -k string hello -v f32 19.94
 ```
+
+### `cpmap:put-if-absent KEY VALUE`
+
+Put a value in the given CPMap only if the key does not already exist, and return the old value (or `null` if the key was absent).
+
+Usage:
+
+```bash
+clc cpmap put-if-absent [key] [value] [flags]
+```
+
+Parameters:
+
+| Parameter | Required | Description | Default |
+| --- | --- | --- | --- |
+| `--name, -n` | Optional | Name of the CPMap. | `default` |
+| `key` | Required | Key of the CPMap entry. | N/A |
+| `value,` | Required | Value to set for the key. | N/A |
+| `--key-type, -k` | Optional | Data type of the key. One of: `string`, `bool`, `json`, `i8`, `i16`, `i32`, `i64`, `f32`, `f64` | string |
+| `--value-type, -v` | Optional | Data type of the value. One of: `string`, `bool`, `json`, `i8`, `i16`, `i32`, `i64`, `f32`, `f64` | string |
+
+<details>
+<summary>Global parameters</summary>
+
+<PartialGlobalParameters />
+
+</details>
+
+Example:
+
+```bash
+clc cpmap -n my-cpmap put-if-absent -k string hello -v f32 19.94
+```
+
 ## `clc cpmap remove`
 
 Removes the value of a given key in a `CPMap` and returns the old value.
