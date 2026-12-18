@@ -221,7 +221,7 @@ export default function Tutorials(): ReactNode {
             {shown.map((c) => (
               <Card key={c.href} variant="bordered" className={styles.card}>
                 <div className={styles.meta}>
-                  {[label(PRODUCT_LABELS, productsOf(c)[0] ?? ''), c.time]
+                  {[label(PRODUCT_LABELS, productsOf(c)[0] ?? ''), c.time && `${c.time} minutes`]
                     .filter(Boolean)
                     .join(' · ')}
                 </div>
