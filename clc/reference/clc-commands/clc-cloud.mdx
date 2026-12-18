@@ -18,6 +18,7 @@ clc cloud [command] [options]
 ## Commands
 
 - [`clc cloud login`](#clc-cloud-login)
+- [`clc cloud list-hazelcast-versions`](#clc-cloud-list-hazelcast-versions)
 - [`clc cloud create-cluster`](#clc-cloud-create-cluster)
 - [`clc cloud get-cluster`](#clc-cloud-get-cluster)
 - [`clc cloud list-clusters`](#clc-cloud-list-clusters)
@@ -54,6 +55,24 @@ Parameters:
 | `--api-key` | Optional | Sets the API key. Overrides the `CLC_CLOUD_API_KEY` environment variable. If not given, an input prompt is shown. |  |
 | `--api-secret` | Optional | Sets the API secret. Overrides the `CLC_CLOUD_API_SECRET` environment variable. If not given, an input prompt is shown. |  |
 
+## `clc cloud list-hazelcast-versions`
+
+Lists the Hazelcast versions available on Hazelcast <Variable name="hazelcast-cloud" />.
+
+Make sure you authenticate to the <Variable name="hazelcast-cloud" /> API using `cloud login` before running this command.
+
+Usage:
+
+```bash
+clc cloud list-hazelcast-versions [flags]
+```
+
+Parameters:
+
+| Parameter | Required | Description | Default |
+| --- | --- | --- | --- |
+| `--api-key` | Optional | Sets the API key. Overrides the `CLC_CLOUD_API_KEY` environment variable. If not given, one of the existing API keys will be used. |  |
+
 ## `clc cloud create-cluster`
 
 Creates a <Variable name="hazelcast-cloud" /> cluster.
@@ -72,7 +91,7 @@ Parameters:
 | --- | --- | --- | --- |
 | `--api-key` | Optional | Sets the API key. Overrides the `CLC_CLOUD_API_KEY` environment variable. If not given, one of the existing API keys will be used. |  |
 | `--name` | Optional | Sets the name of the created cluster. If not given, an auto-generated name will be used. |  |
-| `--hazelcast-version` | Optional | Sets the Hazelcast version to be used in the cluster. |  |
+| `--hazelcast-version` | Optional | Sets the Hazelcast version to be used in the cluster. If not given, a prompt to select a version is shown. If `--quiet` is used or CLC is running in a pipe, the first non-snapshot version is used.|  |
 | `--development` | Optional | This parameter is deprecated and will be removed at v6.0.0. |  |
 | `--prerelease` | Optional | This parameter is deprecated and will be removed at v6.0.0. |  |
 
