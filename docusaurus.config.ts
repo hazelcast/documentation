@@ -21,6 +21,10 @@ const escrow = process.env.DOCS_ESCROW === 'true';
 const escrowProducts = ['hazelcast', 'management-center', 'clc'];
 const included = (id: string) => !escrow || escrowProducts.includes(id);
 
+// DOCS_PRIVATE_PREVIEW=true builds the password-protected preview site from the internal mirror of this repo,
+// with a banner so readers know it is not the published docs.
+const privatePreview = process.env.DOCS_PRIVATE_PREVIEW === 'true';
+
 // Product tabs, also listed in a "Products" dropdown that replaces them at narrow desktop widths (see custom.css).
 const products = [
   {docsPluginId: 'hazelcast', label: 'Platform'},
@@ -143,6 +147,14 @@ const config: Config = {
   ],
 
   themeConfig: {
+    announcementBar: privatePreview
+      ? {
+          id: 'private-preview',
+          content: 'This site contains private, unreleased documentation for Enterprise features or products. Do not share without permission.',
+          isCloseable: false,
+        }
+      : undefined,
+
     colorMode: {
       respectPrefersColorScheme: true,
     },

@@ -2,7 +2,7 @@
 
 const test = require('node:test')
 const assert = require('node:assert/strict')
-const { pageMap, renderComment, commentOnPr } = require('..')
+const { pageMap, renderComment, commentOnPr, repoFromUrl } = require('..')
 
 const PREVIEW = 'https://deploy-preview-45--hazelcast-documentation.netlify.app'
 
@@ -126,7 +126,7 @@ test('posts a comment when the PR has none', async (t) => {
     'GET /repos/hazelcast/documentation/pulls/53/files': [{ filename: 'cloud/overview.mdx' }],
     'GET /repos/hazelcast/documentation/issues/53/comments': [{ id: 1, body: 'Deploy Preview ready!' }],
   })
-  await commentOnPr({ token: 't', pr: '53', previewUrl: PREVIEW, pages: { 'cloud/overview.mdx': page('Cloud', 'overview', 'Overview') } })
+  await commentOnPr({ token: 't', repo: 'hazelcast/documentation', pr: '53', previewUrl: PREVIEW, pages: { 'cloud/overview.mdx': page('Cloud', 'overview', 'Overview') } })
   assert.deepEqual(requests.at(-1), {
     method: 'POST',
     url: '/repos/hazelcast/documentation/issues/53/comments',
@@ -139,7 +139,7 @@ test('edits the earlier comment', async (t) => {
     'GET /repos/hazelcast/documentation/pulls/53/files': [{ filename: 'cloud/a.mdx' }, { filename: 'cloud/b.mdx' }],
     'GET /repos/hazelcast/documentation/issues/53/comments': [{ id: 7, body: '### Deploy Preview links\n' }],
   })
-  await commentOnPr({ token: 't', pr: '53', previewUrl: PREVIEW, pages: { 'cloud/a.mdx': page('Cloud', 'a'), 'cloud/b.mdx': page('Cloud', 'b') } })
+  await commentOnPr({ token: 't', repo: 'hazelcast/documentation', pr: '53', previewUrl: PREVIEW, pages: { 'cloud/a.mdx': page('Cloud', 'a'), 'cloud/b.mdx': page('Cloud', 'b') } })
   assert.equal(requests.at(-1).method, 'PATCH')
   assert.equal(requests.at(-1).url, '/repos/hazelcast/documentation/issues/comments/7')
 })
@@ -149,7 +149,7 @@ test('posts nothing when no page changed', async (t) => {
     'GET /repos/hazelcast/documentation/pulls/53/files': [{ filename: 'README.md' }],
     'GET /repos/hazelcast/documentation/issues/53/comments': [],
   })
-  await commentOnPr({ token: 't', pr: '53', previewUrl: PREVIEW, pages: {} })
+  await commentOnPr({ token: 't', repo: 'hazelcast/documentation', pr: '53', previewUrl: PREVIEW, pages: {} })
   assert.deepEqual(requests.map((r) => r.method), ['GET', 'GET'])
 })
 
@@ -158,8 +158,14 @@ test('deletes the earlier comment when no page changed', async (t) => {
     'GET /repos/hazelcast/documentation/pulls/53/files': [{ filename: 'README.md' }],
     'GET /repos/hazelcast/documentation/issues/53/comments': [{ id: 7, body: '### Deploy Preview links\n' }],
   })
-  await commentOnPr({ token: 't', pr: '53', previewUrl: PREVIEW, pages: {} })
+  await commentOnPr({ token: 't', repo: 'hazelcast/documentation', pr: '53', previewUrl: PREVIEW, pages: {} })
   assert.deepEqual(requests.at(-1), { method: 'DELETE', url: '/repos/hazelcast/documentation/issues/comments/7', body: undefined })
+})
+
+test('reads the repo from REPOSITORY_URL and refuses to guess', () => {
+  assert.equal(repoFromUrl('https://github.com/hazelcast/documentation-private'), 'hazelcast/documentation-private')
+  assert.equal(repoFromUrl('git@github.com:hazelcast/documentation.git'), 'hazelcast/documentation')
+  assert.throws(() => repoFromUrl(undefined))
 })
 
 test('orders sections like the navbar, with products it does not list last', () => {
