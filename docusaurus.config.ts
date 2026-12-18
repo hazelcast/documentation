@@ -1,4 +1,6 @@
+import path from 'path';
 import {themes as prismThemes} from 'prism-react-renderer';
+import {getVcsPreset} from '@docusaurus/utils';
 import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 import {redirects} from './src/redirects';
@@ -32,6 +34,8 @@ const products = [
   .filter((product) => included(product.docsPluginId))
   .map((product) => ({type: 'docSidebar', sidebarId: 'defaultSidebar', ...product}));
 
+const eagerGit = getVcsPreset('default-v2');
+
 const config: Config = {
   title: 'Hazelcast Documentation',
   tagline: 'Hazelcast product documentation',
@@ -39,6 +43,13 @@ const config: Config = {
 
   future: {
     v4: true,
+    // shortcut: the sitemap's lastmod passes a site-relative path, and the eager Git reader that v4 selects matches only
+    // absolute paths, so every lastmod is null (Docusaurus 3.10.2). Drop this when Docusaurus fixes it.
+    experimental_vcs: {
+      initialize: (params) => eagerGit.initialize(params),
+      getFileCreationInfo: (filePath) => eagerGit.getFileCreationInfo(path.resolve(__dirname, filePath)),
+      getFileLastUpdateInfo: (filePath) => eagerGit.getFileLastUpdateInfo(path.resolve(__dirname, filePath)),
+    },
     ...(escrow && {experimental_router: 'hash' as const}),
   },
 
@@ -85,6 +96,7 @@ const config: Config = {
         },
         // The sitemap lists canonical URLs only, to agree with the cross-version canonicals.
         sitemap: {
+          lastmod: 'date',
           createSitemapItems: async ({defaultCreateSitemapItems, ...params}) =>
             canonicalSitemapItems(await defaultCreateSitemapItems(params)),
         },
