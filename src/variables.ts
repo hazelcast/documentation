@@ -275,6 +275,14 @@ export const versionedVariables: Record<string, Record<string, Record<string, st
       "page-latest-supported-clc": "5.5.1",
       "page-latest-supported-hazelcast": "6.0-snapshot"
     },
+    "5.13": {
+      "enterprise-product-name": "Enterprise Edition",
+      "full-version": "5.13.0",
+      "mc-repo-swagger-branch": "5.13.0",
+      "open-source-product-name": "Community Edition",
+      "page-latest-supported-clc": "5.5.1",
+      "page-latest-supported-hazelcast": "5.7"
+    },
     "5.12": {
       "enterprise-product-name": "Enterprise Edition",
       "full-version": "5.12.1",
