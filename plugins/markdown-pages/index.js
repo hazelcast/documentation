@@ -57,8 +57,8 @@ module.exports = function markdownPagesPlugin () {
           throw new Error(`[markdown-pages] no content root in ${htmlPath}`)
         }
         const badges = Object.fromEntries(BADGE_KEYS.map((key) => [key, doc.frontMatter?.[key] === true]))
-        // No title: the body's H1 carries it. No description: Docusaurus falls back to the first paragraph, which
-        // the body already has; add it once pages set `description` themselves.
+        // No title: the body's H1 carries it. No description: it helps a reader decide whether to open a page, and an
+        // agent reading this copy has already opened it. llms.txt lists the descriptions.
         const header = frontmatter({
           url: siteConfig.url + route,
           version: versionLabel,
