@@ -27,6 +27,7 @@ Follow these rules in addition to CONTRIBUTING.md:
 - An imported code example can contain `{attribute}` placeholders. The build replaces them with the version's values. Do not replace them with literal values.
 - Do not change `.vale.ini` or the files in `.vale/` to silence an alert, unless the user asks. If you think a rule is wrong, tell the user.
 - When you are unsure how to write something, follow the pattern of the neighboring pages.
+- When you write a PR description, follow `.github/pull_request_template.md`.
 
 ## Versions
 
@@ -62,15 +63,15 @@ See [GitHub token](MAINTAINING.md#github-token) for the other ways to provide on
 
 Run the checks that match what you changed:
 
-| Command                                  | Run it after changing                                                                                                                                                      |
-| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm run build`                          | Anything. It fails on a broken internal link, a broken Markdown link, or a missing image. It reports a broken anchor (`#fragment`) as a warning, but the Netlify build fails on one. Fix the warnings for the links you changed.  |
-| `npm run typecheck`                      | TypeScript in `src/`, `plugins/`, or `docusaurus.config.ts`.                                                                                                               |
-| `npm test`                               | Code in `src/`, `plugins/`, `scripts/`, or `.github/scripts/`, `docusaurus.config.ts`, or any file the release script rewrites. It runs every unit test in the repo. |
-| `npm run test:version-update`            | `.github/scripts/version-update/`, or any file it rewrites: `src/variables.ts`, `src/redirects.ts`, `src/currentVersions.json`, `*_versions.json`, or `static/_redirects`. |
-| `npm run test:backport`                  | `scripts/backport/`, or `versionLink` in `.github/scripts/version-update/files.js`, which the backport script uses to rewrite links.                              |
-| `mvn test -Dversion.hazelcast=<version>` | Java in `hazelcast/examples/`.                                                                                                                                             |
-| `vale <file>`                            | Prose in any `.md` or `.mdx` file. See [Check your writing with Vale](CONTRIBUTING.md#check-your-writing-with-vale).                                                     |
+| Command                                  | Run it after changing                                                                                                                                                                                                            |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run build`                          | Anything. It fails on a broken internal link, a broken Markdown link, or a missing image. It reports a broken anchor (`#fragment`) as a warning, but the Netlify build fails on one. Fix the warnings for the links you changed. |
+| `npm run typecheck`                      | TypeScript in `src/`, `plugins/`, or `docusaurus.config.ts`.                                                                                                                                                                     |
+| `npm test`                               | Code in `src/`, `plugins/`, `scripts/`, or `.github/scripts/`, `docusaurus.config.ts`, or any file the release script rewrites. It runs every unit test in the repo.                                                             |
+| `npm run test:version-update`            | `.github/scripts/version-update/`, or any file it rewrites: `src/variables.ts`, `src/redirects.ts`, `src/currentVersions.json`, `*_versions.json`, or `static/_redirects`.                                                       |
+| `npm run test:backport`                  | `scripts/backport/`, or `versionLink` in `.github/scripts/version-update/files.js`, which the backport script uses to rewrite links.                                                                                             |
+| `mvn test -Dversion.hazelcast=<version>` | Java in `hazelcast/examples/`.                                                                                                                                                                                                   |
+| `vale <file>`                            | Prose in any `.md` or `.mdx` file. See [Check your writing with Vale](CONTRIBUTING.md#check-your-writing-with-vale).                                                                                                             |
 
 ## Before you finish
 
