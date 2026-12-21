@@ -146,3 +146,8 @@ test('links: absolute, and to the .md copy when the target has one', async () =>
     '[Maps](https://docs.hazelcast.com/hazelcast/5.7/maps.md#ttl), [old](https://docs.hazelcast.com/hazelcast/5.2/old), [here](#local), ![Diagram](https://docs.hazelcast.com/assets/a.png)\n',
   )
 })
+
+test('an inlined data: image becomes its alt text', async () => {
+  const md = await convert('<ol><li><p>Open the cluster.</p><p><img src="data:image/png;base64,iVBORw0KGgo=" alt="An active cluster in Management Center"></p></li></ol>')
+  assert.equal(md, '1. Open the cluster.\n\n   An active cluster in Management Center\n')
+})

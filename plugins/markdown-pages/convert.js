@@ -157,6 +157,9 @@ function links ($, root, { siteUrl, markdownRoutes }) {
     $(a).attr('href', siteUrl + target + (hash ? `#${hash}` : ''))
   })
   root.find('img[src^="/"]').each((_, img) => { $(img).attr('src', siteUrl + $(img).attr('src')) })
+  // Webpack inlines small images as data URIs, which have no URL to link. The alt text
+  // is all a reader of the Markdown can use.
+  root.find('img[src^="data:"]').each((_, img) => { $(img).replaceWith($('<span></span>').text($(img).attr('alt') || '')) })
 }
 
 // Inline replacements run first, so tab labels, admonition titles, and summaries read clean text.
