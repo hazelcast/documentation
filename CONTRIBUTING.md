@@ -63,6 +63,10 @@ A Platform page that links to Management Center, CLC, or Operator links to the v
 <Variable href="/management-center/{page-latest-supported-mc}/getting-started/overview" text="Management Center"/>
 ```
 
+There are two exceptions:
+- If the Platform version does not have the variable, use a Markdown link with `latest`, e.g. `[Operator](/operator/latest/get-started)`.
+- If the variable's value is an archived version, you can use either the variable or `latest`. Archived versions are listed in `src/archivedVersions.json`.
+
 If a change alters a page's URL, add a redirect from the old URL to the new one in `src/redirects.ts`, e.g. `{ from: "/hazelcast/6.0-snapshot/old-name", to: "/hazelcast/6.0-snapshot/new-name" },`. A page's URL changes when you edit its `slug`, or when you rename or move a page that has no `slug`. The build fails if a redirect points at a page that does not exist. Do not edit `static/_redirects`. The release script maintains it.
 
 ## Variables and versions
