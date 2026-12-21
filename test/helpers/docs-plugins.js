@@ -10,17 +10,27 @@ const {site, loadTs} = require('./load-ts')
 
 const readJson = (rel) => JSON.parse(fs.readFileSync(path.join(site, rel), 'utf8'))
 
+// Runs fn and returns its result, or undefined if fn throws an error with one of the given codes.
+const ignoring = (codes, fn) => {
+  try {
+    return fn()
+  } catch (e) {
+    if (!codes.includes(e.code)) throw e
+  }
+}
+
 function withoutNewStubs (load) {
   const dirs = () => fs.readdirSync(site).filter((d) => d.endsWith('_versioned_sidebars'))
-  const listStubs = () => new Set(dirs().flatMap((d) => fs.readdirSync(path.join(site, d)).map((f) => path.join(site, d, f))))
+  const listStubs = () => new Set(dirs().flatMap((d) => (ignoring(['ENOENT'], () => fs.readdirSync(path.join(site, d))) ?? []).map((f) => path.join(site, d, f))))
   const dirsBefore = new Set(dirs())
   const before = listStubs()
   globalThis.__hzSidebarStubCleanupHooked = true
   try {
     return load()
   } finally {
-    for (const file of listStubs()) if (!before.has(file)) fs.rmSync(file)
-    for (const dir of dirs()) if (!dirsBefore.has(dir)) fs.rmdirSync(path.join(site, dir))
+    // Another test process shares these folders. It may already have deleted a stub or folder, or still have stubs in one.
+    for (const file of listStubs()) if (!before.has(file)) fs.rmSync(file, {force: true})
+    for (const dir of dirs()) if (!dirsBefore.has(dir)) ignoring(['ENOENT', 'ENOTEMPTY'], () => fs.rmdirSync(path.join(site, dir)))
   }
 }
 
