@@ -7,12 +7,12 @@ const cheerio = require('cheerio')
 // 2. unified converts that to Markdown; the `md-*` handlers emit the explicit start and end tags.
 // Format rule: no block may run into the next one, so every container (tabs, admonitions, details, code callouts)
 // gets an opening and a closing tag, with a blank line inside each so the Markdown between them still parses.
+// Selectors use functional markup: ARIA roles, Docusaurus's published ThemeClassNames
+// (theme-*), and data-md-* attributes on our own components. Where Docusaurus offers none of these, the element's
+// position in Docusaurus's own component is used.
 
 // The rendered MDX body with its H1. Breadcrumbs, the version badge, the TOC, and pagination sit outside it.
 const CONTENT_SELECTOR = '.theme-doc-markdown'
-
-// Docusaurus appends a hash to CSS-module class names (codeBlockTitle_d3dP), so those are matched by prefix.
-const byPrefix = (name) => `[class^="${name}_"], [class*=" ${name}_"]`
 
 // Escapes a string for a double-quoted tag attribute.
 const attr = (value) => String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;')
@@ -27,7 +27,8 @@ function inlineText ($, el) {
 // Nodes with no content for a reader: heading permalinks, empty <Anchor> targets, buttons, decorative icons, and the
 // <!-- --> separators React puts between adjacent text nodes.
 function stripChrome ($, root) {
-  root.find('.hash-link, button, svg[aria-hidden], span[id]:empty').remove()
+  root.find('h1, h2, h3, h4, h5, h6').each((_, h) => { $(h).children(`a[href="#${$(h).attr('id')}"]`).remove() })
+  root.find('button, svg[aria-hidden], span[id]:empty').remove()
   root.find('*').addBack().contents().filter((_, node) => node.type === 'comment').remove()
 }
 
@@ -38,7 +39,7 @@ function stripChrome ($, root) {
 function codeBlocks ($, root) {
   root.find('.theme-code-block').each((_, block) => {
     const lang = (/\blanguage-(\S+)/.exec($(block).attr('class')) || [])[1]
-    const titleEl = $(block).prev(byPrefix('codeBlockTitle'))
+    const titleEl = $(block).prev('[data-md-code-title]')
     const title = titleEl.text().trim()
     titleEl.remove()
     const lines = $(block).find('.token-line')
@@ -50,48 +51,55 @@ function codeBlocks ($, root) {
   })
 }
 
-// Tabs keep every panel, labelled. Labels and panels pair by position. Children are moved, not re-parsed, so nested
-// tabs still convert.
+// Tabs keep every panel, labelled. A group is the parent of a [role=tablist]; labels and panels pair by position.
+// Children are moved, not re-parsed, so nested tabs still convert.
 function tabs ($, root) {
-  root.find('.tabs-container').each((_, container) => {
-    const labels = $(container).children('[role=tablist]').children('[role=tab]').map((_, tab) => $(tab).text().trim()).get()
-    const panels = $(container).children().children('[role=tabpanel]')
+  root.find('[role=tablist]').each((_, tablist) => {
+    const container = $(tablist).parent()
+    const labels = $(tablist).children('[role=tab]').map((_, tab) => $(tab).text().trim()).get()
+    const panels = container.children().children('[role=tabpanel]')
+    if (panels.length !== labels.length) {
+      throw new Error(`[markdown-pages] tab group with ${labels.length} tabs but ${panels.length} panels: ${labels.join(', ')}`)
+    }
     const group = $('<md-tabs></md-tabs>')
     panels.each((i, panel) => {
-      group.append($('<md-tab></md-tab>').attr('label', labels[i] ?? `Tab ${i + 1}`).append($(panel).contents()))
+      group.append($('<md-tab></md-tab>').attr('label', labels[i]).append($(panel).contents()))
     })
     $(container).replaceWith(group)
   })
 }
 
-// An admonition's heading is its type ("note") unless the page gave it a title.
+// An admonition's heading is its type ("note") unless the page gave it a title. Docusaurus's AdmonitionLayout renders
+// an optional heading div, then the content div.
 function admonitions ($, root) {
   root.find('.theme-admonition').each((_, admonition) => {
     const type = (/\btheme-admonition-(\w+)/.exec($(admonition).attr('class')) || [])[1] || 'note'
-    const heading = $(admonition).children(byPrefix('admonitionHeading')).text().trim()
+    const parts = $(admonition).children('div')
+    const heading = parts.length > 1 ? parts.first().text().trim() : ''
     const el = $('<md-admonition></md-admonition>').attr('type', type)
     if (heading && heading.toLowerCase() !== type) el.attr('title', heading)
-    el.append($(admonition).children(byPrefix('admonitionContent')).contents())
+    el.append(parts.last().contents())
     $(admonition).replaceWith(el)
   })
 }
 
-// <details> stays HTML. Its content is unwrapped from Docusaurus's collapsible divs.
+// <details> stays HTML. Docusaurus's Details renders the content in two divs after the summary: Collapsible's wrapper,
+// then the content div. Last first, so nested details convert inside out.
 function details ($, root) {
-  root.find('details').each((_, d) => {
+  root.find('details').get().reverse().forEach((d) => {
     const summary = inlineText($, $(d).children('summary'))
     const el = $('<md-details></md-details>').attr('summary', summary)
-    el.append($(d).find(byPrefix('collapsibleContent')).first().contents())
+    el.append($(d).children('div').children('div').first().contents())
     $(d).replaceWith(el)
   })
 }
 
 // <CodeCallouts> renders divs with a number badge; back to a numbered list inside <md-callouts>.
 function codeCallouts ($, root) {
-  root.find('.conum-list').each((_, list) => {
+  root.find('[data-md-callouts]').each((_, list) => {
     const ol = $('<ol></ol>')
-    $(list).children('.conum-item').each((_, item) => {
-      $(item).children('i.conum').remove()
+    $(list).children().each((_, item) => {
+      $(item).children('i').remove()
       $(item).children('b').first().remove()
       ol.append($('<li></li>').append($(item).contents()))
     })
@@ -101,8 +109,8 @@ function codeCallouts ($, root) {
 
 // Inline <Badge>: the visible label in brackets. Its tooltip text is in the DOM and would otherwise run into the sentence.
 function badges ($, root) {
-  root.find('span:has(> [role=note])').each((_, badge) => {
-    $(badge).replaceWith(` (${$(badge).find(byPrefix('content')).text().trim()})`)
+  root.find('[data-md-badge]').each((_, badge) => {
+    $(badge).replaceWith(` (${$(badge).attr('data-md-badge')})`)
   })
 }
 

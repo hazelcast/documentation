@@ -31,7 +31,7 @@ test('drops heading permalinks, empty anchors, and React text separators', async
 })
 
 test('code block: one line per line, with language and title, and without the language label', async () => {
-  const md = await convert(`<div class=codeBlockTitle_d3dP>Member API</div>${codeBlock('java', ['a();', '  b();'])}`)
+  const md = await convert(`<div class=codeBlockTitle_d3dP data-md-code-title>Member API</div>${codeBlock('java', ['a();', '  b();'])}`)
   assert.equal(md, '```java title="Member API"\na();\n  b();\n```\n')
 })
 
@@ -82,15 +82,22 @@ test('details: summary with inline code, content unwrapped, closing tag', async 
 
 test('code callouts: a numbered list between <CodeCallouts> tags', async () => {
   const md = await convert(
-    '<div class=conum-list><div class=conum-item><i class=conum data-value=1></i><b>1</b> <!-- -->Repository.</div>' +
+    '<div class=conum-list data-md-callouts><div class=conum-item><i class=conum data-value=1></i><b>1</b> <!-- -->Repository.</div>' +
       '<div class=conum-item><i class=conum data-value=2></i><b>2</b> Version.</div></div>',
   )
   assert.equal(md, '<CodeCallouts>\n\n1. Repository.\n2. Version.\n\n</CodeCallouts>\n')
 })
 
+test('tabs: a group whose panels cannot be found fails rather than losing them', async () => {
+  await assert.rejects(
+    convert('<div><ul role=tablist><li role=tab>XML</li><li role=tab>Java</li></ul><section><div><div role=tabpanel>x</div></div></section></div>'),
+    /2 tabs but 0 panels: XML, Java/,
+  )
+})
+
 test('inline badge: its label in brackets, without the tooltip', async () => {
   const md = await convert(
-    '<p>Persistence<span class=badge_WFAO><span class="badge_wkXN trigger_fxE_" aria-label="Enterprise Edition: more information">' +
+    '<p>Persistence<span class=badge_WFAO data-md-badge="Enterprise Edition"><span class="badge_wkXN trigger_fxE_" aria-label="Enterprise Edition: more information">' +
       '<svg aria-hidden></svg><span class=content_LbIf>Enterprise Edition</span></span>' +
       '<span role=note class=popover_Tx9d>This feature requires Hazelcast Enterprise.</span></span> stores data.</p>',
   )

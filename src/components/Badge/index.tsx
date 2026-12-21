@@ -122,7 +122,7 @@ export default function Badge({
   }
   const {icon: IconCmp} = def.icon ?? BadgeIcon[def.hiveType];
   return (
-    <span className={styles.badge}>
+    <span className={styles.badge} data-md-badge={def.label}>
       <span
         className={clsx(hive.badge, hive[def.hiveType], styles.trigger)}
         tabIndex={0}
