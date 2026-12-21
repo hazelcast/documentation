@@ -114,6 +114,15 @@ function badges ($, root) {
   })
 }
 
+// Markdown has no superscript, and as plain text an exponent runs into its base: x10<sup>2</sup> would read "x102".
+// Other superscripts, such as footnote references, keep their text.
+function superscripts ($, root) {
+  root.find('sup').each((_, sup) => {
+    const text = $(sup).text().trim()
+    if (/^\d+$/.test(text)) $(sup).replaceWith(`^${text}`)
+  })
+}
+
 // <Icon> (feature matrix ticks and crosses) is an SVG whose aria-label carries the meaning.
 function icons ($, root) {
   root.find('svg[role=img][aria-label]').each((_, svg) => $(svg).replaceWith($(svg).attr('aria-label')))
@@ -163,7 +172,7 @@ function links ($, root, { siteUrl, markdownRoutes }) {
 }
 
 // Inline replacements run first, so tab labels, admonition titles, and summaries read clean text.
-const TRANSFORMS = [stripChrome, badges, icons, apiReferences, codeBlocks, tabs, admonitions, details, codeCallouts, htmlTables, links]
+const TRANSFORMS = [stripChrome, badges, superscripts, icons, apiReferences, codeBlocks, tabs, admonitions, details, codeCallouts, htmlTables, links]
 
 // mdast HTML node; at block level remark-stringify puts a blank line on each side.
 const html = (value) => ({ type: 'html', value })

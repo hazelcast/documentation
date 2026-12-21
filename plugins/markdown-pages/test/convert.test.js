@@ -104,6 +104,11 @@ test('inline badge: its label in brackets, without the tooltip', async () => {
   assert.equal(md, 'Persistence (Enterprise Edition) stores data.\n')
 })
 
+test('a numeric superscript becomes ^N; other superscripts keep their text', async () => {
+  const md = await convert('<p>V99 = x10<sup>2</sup>, backup count<sup>[<a href="#_footnotedef_1">1</a>]</sup></p>')
+  assert.equal(md, 'V99 = x10^2, backup count\\[[1](#_footnotedef_1)]\n')
+})
+
 test('icon: its aria-label', async () => {
   const md = await convert(
     '<table><thead><tr><th>Feature</th><th>Enterprise</th></tr></thead><tbody><tr><td>CP</td>' +
