@@ -146,7 +146,7 @@ function render (products, siteConfig) {
 // One version's index, served at that version's root, e.g. /hazelcast/5.6/llms.txt. Its H1 names the product and version.
 function renderVersion (index, siteConfig) {
   const lines = [`# ${versionName(index)}`, '']
-  lines.push(`> Every page in ${versionName(index)} of the ${siteConfig.title}.`, '')
+  lines.push(`> Index of the Hazelcast ${versionName(index)} documentation.`, '')
   if (index.snapshot) lines.push('This version is unreleased. Its pages can change before the release.', '')
   lines.push(
     'Each link is the Markdown copy of a page, and the same URL without `.md` is the page itself. For the other ' +
