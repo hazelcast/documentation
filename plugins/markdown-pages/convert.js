@@ -159,16 +159,18 @@ function htmlTables ($, root) {
 
 // Site-relative links and images become absolute, so a page pasted elsewhere still resolves. A link to a page that
 // has a Markdown copy points at the copy; other links (assets, archived versions) keep their target.
-function links ($, root, { siteUrl, markdownRoutes }) {
+function links ($, root, { siteUrl, markdownRoutes, pageUrl }) {
   root.find('a[href^="/"]').each((_, a) => {
     const [pathname, hash] = $(a).attr('href').split('#')
     const target = markdownRoutes.has(pathname) ? `${pathname}.md` : pathname
     $(a).attr('href', siteUrl + target + (hash ? `#${hash}` : ''))
   })
   root.find('img[src^="/"]').each((_, img) => { $(img).attr('src', siteUrl + $(img).attr('src')) })
-  // Webpack inlines small images as data URIs, which have no URL to link. The alt text
-  // is all a reader of the Markdown can use.
-  root.find('img[src^="data:"]').each((_, img) => { $(img).replaceWith($('<span></span>').text($(img).attr('alt') || '')) })
+  // Webpack inlines small images as data URIs, which have no file to link.
+  // The Markdown has a link to the HTML page that shows the image, rather than an image.
+  root.find('img[src^="data:"]').each((_, img) => {
+    $(img).replaceWith($('<a></a>').attr('href', pageUrl).text(`Image: ${$(img).attr('alt') || ''}`))
+  })
 }
 
 // Inline replacements run first, so tab labels, admonition titles, and summaries read clean text.
@@ -220,12 +222,13 @@ async function getProcessor () {
 }
 
 // The page body as Markdown, or null if the page has no content root.
-// `siteUrl` makes links absolute; `markdownRoutes` is the set of routes that have a Markdown copy.
-async function toMarkdown (pageHtml, { siteUrl = '', markdownRoutes = new Set() } = {}) {
+// `siteUrl` makes links absolute; `markdownRoutes` is the set of routes that have a Markdown copy; `pageUrl` is the
+// page's own HTML URL.
+async function toMarkdown (pageHtml, { siteUrl = '', markdownRoutes = new Set(), pageUrl = '' } = {}) {
   const $ = cheerio.load(pageHtml)
   const root = $(CONTENT_SELECTOR).first()
   if (!root.length) return null
-  for (const transform of TRANSFORMS) transform($, root, { siteUrl, markdownRoutes })
+  for (const transform of TRANSFORMS) transform($, root, { siteUrl, markdownRoutes, pageUrl })
   return String(await (await getProcessor()).process(root.html()))
 }
 

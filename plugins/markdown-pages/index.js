@@ -52,7 +52,7 @@ module.exports = function markdownPagesPlugin () {
       const markdownRoutes = new Set(pages.map((page) => page.route))
       for (const { doc, versionLabel, route } of pages) {
         const htmlPath = path.join(outDir, `${route}.html`)
-        const body = await toMarkdown(fs.readFileSync(htmlPath, 'utf8'), { siteUrl: siteConfig.url, markdownRoutes })
+        const body = await toMarkdown(fs.readFileSync(htmlPath, 'utf8'), { siteUrl: siteConfig.url, markdownRoutes, pageUrl: siteConfig.url + route })
         if (body === null) {
           throw new Error(`[markdown-pages] no content root in ${htmlPath}`)
         }
