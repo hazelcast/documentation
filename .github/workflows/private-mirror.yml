@@ -15,6 +15,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          # A manual run can start from any branch. Only main may reach the mirror's main.
+          ref: main
           fetch-depth: 0
       # No force push: if the mirror's main has diverged, the push fails instead of overwriting it.
       - env:

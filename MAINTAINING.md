@@ -91,9 +91,9 @@ The list in `src/archivedVersions.json` must match `archive/archived-versions.js
 
 ### Private preview site
 
-To preview documentation without making it public, use `hazelcast/documentation-private`, an internal mirror of this repo. A separate Netlify site builds a password-protected deploy preview for every PR in the mirror. These private previews have a banner saying so, configured via the `DOCS_PRIVATE_PREVIEW` Netlify environment variable.
+To preview documentation without making it public, use `hazelcast/documentation-private`, an internal, Hazelcast-only mirror of this repo. A separate Netlify site builds a password-protected deploy preview for every PR in the mirror. These private previews have a banner saying so, configured via the `DOCS_PRIVATE_PREVIEW` Netlify environment variable.
 
-Do not merge PRs in the mirror. To publish the work, push the branch to this repo and open a PR here. GitHub Actions are turned off in the mirror. Its PRs get no CI checks until the branch reaches a PR in this repo.
+Do not merge PRs in the mirror. To publish the work, squash the branch's commits into one, push the branch to this repo, and open a PR here. Squash before you push, because pushing a branch makes its whole commit history public. GitHub Actions are turned off in the mirror. Its PRs get no CI checks until the branch reaches a PR in this repo.
 
 The `private-mirror.yml` workflow keeps the mirror up to date. It pushes `main` to the mirror after every push to `main` in this repo, using a deploy key secret.
 
