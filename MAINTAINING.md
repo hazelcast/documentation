@@ -63,6 +63,15 @@ The site is hosted on Netlify. Netlify reads its build settings from `netlify.to
 - It sets a cross-origin header on `/api/*`, because the Hazelcast Cloud console fetches `/api/cloud.json` from another domain.
 - It tells browsers to cache files under `/assets/` for a year without checking for a newer copy. Docusaurus puts a content hash in the name of every file there. A changed file therefore always gets a new name.
 - It redirects the per-product sitemaps of the previous Antora site, such as `/sitemap-hazelcast.xml`, to `/sitemap.xml`.
+- It serves each page's Markdown copy, such as `/hazelcast/5.7/maps.md`, as `text/markdown` with a `noindex` header. Search engines index the HTML page instead.
+
+Netlify also runs the edge function in `netlify/edge-functions/markdown-negotiation.js` on requests whose `Accept` header contains `text/markdown`, as some AI agents send. If the header prefers Markdown to HTML, the request gets the page's Markdown copy at the page's own URL. Any other request gets the HTML page.
+
+When an agent requests a URL that has no page, it can get a short Markdown 404 page instead of the HTML one. The Markdown 404 page has status 404 and links to `/llms.txt` and the sitemap. Which request gets it depends on the URL:
+- A request for a URL without `.md`, such as `/hazelcast/5.7/no-such-page`, gets the Markdown 404 page if its `Accept` header prefers Markdown. The `markdown-negotiation.js` function serves it. Any other request for that URL gets the HTML 404 page.
+- A request for a URL that ends in `.md`, such as `/hazelcast/5.7/no-such-page.md`, always gets the Markdown 404 page. The `netlify/edge-functions/markdown-not-found.js` function serves it.
+
+The edge functions run only on Netlify. The dev server and `npm run serve` do not run them.
 
 The sitemap lists only pages that are their own canonical URL. A page in an older release has the same page in the latest release as its canonical URL, and the sitemap leaves it out. A page that exists only in an older release stays in. Snapshot pages are always left out.
 
@@ -107,13 +116,13 @@ A second ruleset, a push ruleset, applies to every branch in this repo and in it
 
 These GitHub Actions workflows run in this repo:
 
-| Workflow                                           | Runs                                                                                         | What it does                                                                                                                       |
-| -------------------------------------------------- | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `build-site.yml`                                   | When another repo's workflow calls it                                                        | Starts a production build on Netlify through a build hook. See [Deployment](#deployment).                                          |
-| `maven-pr-builder.yaml`                            | On PRs that change `hazelcast/examples/`, `pom.xml`, or `src/variables.ts`, and every Sunday | Compiles the Java examples against the Platform version and minimum Java version of `main`, from `src/variables.ts`                |
-| `tests.yml`                                        | On every PR                                                                                  | Runs `npm test`: the unit tests for the plugins, remark plugins, and scripts                                                       |
-| `validate-docs-on-schedule.yml`                    | Every Monday, or by hand                                                                     | Builds the site and checks every external link. A link that returns 404 fails the run, and the run summary lists where it appears. |
-| `version-update.yml`, `package.yml`, `promote.yml` | By hand, or from a release pipeline                                                          | See [Releasing a version](#releasing-a-version)                                                                                    |
+| Workflow                                           | Runs                                                                                         | What it does                                                                                                                                              |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `build-site.yml`                                   | When another repo's workflow calls it                                                        | Starts a production build on Netlify through a build hook. See [Deployment](#deployment).                                                                 |
+| `maven-pr-builder.yaml`                            | On PRs that change `hazelcast/examples/`, `pom.xml`, or `src/variables.ts`, and every Sunday | Compiles the Java examples against the Platform version and minimum Java version of `main`, from `src/variables.ts`                                       |
+| `tests.yml`                                        | On every PR to `main`                                                                        | Runs `npm test`, the unit tests for the plugins, remark plugins, and scripts. Then runs `npm run lint:css`, which lints the CSS in `src/` with Stylelint. |
+| `validate-docs-on-schedule.yml`                    | Every Monday, or by hand                                                                     | Builds the site and checks every external link. A link that returns 404 fails the run, and the run summary lists where it appears.                        |
+| `version-update.yml`, `package.yml`, `promote.yml` | By hand, or from a release pipeline                                                          | See [Releasing a version](#releasing-a-version)                                                                                                           |
 
 The release workflows push branches and open PRs with the built-in Actions `GITHUB_TOKEN`. GitHub holds the `pull_request` workflows on a PR opened that way until someone with write access approves them. The workflows approve them with `.github/scripts/approve-pr-checks`. If that fails, the run warns, and you click **Approve workflows to run** on the PR before Promote Release or the merge. The organization secret `GH_TOKEN` is only used where a workflow reads other repos. The scheduled runs post failures to the `#docs-notifications` Slack channel through the `SLACK_WEBHOOK_DOCS` secret.
 
@@ -131,10 +140,25 @@ The crawler indexes only the latest release of each product. After a major or mi
 
 The build writes these files for other systems to read. Do not change their shape without checking with the consumer:
 
-| File              | Written by                    | Read by                                                                                                                            |
-| ----------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `/api/cloud.json` | `plugins/cloud-console-index` | The Hazelcast Cloud console, for its in-product help links. Built from the `cloud_*` frontmatter keys on Cloud and tutorial pages. |
-| `/llms.txt`       | `plugins/llms-txt`            | AI tools. It lists the title and `description` of each page in the latest release of each product.                                 |
+| File                            | Written by                    | Read by                                                                                                                                                                  |
+| ------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `/api/cloud.json`               | `plugins/cloud-console-index` | The Hazelcast Cloud console, for its in-product help links. Built from the `cloud_*` frontmatter keys on Cloud and tutorial pages.                                       |
+| `/llms.txt`                     | `plugins/llms-txt`            | AI tools. It lists the title and `description` of each page in the latest release of each product, and links its Markdown copy. It also links the index of each version. |
+| `/<product>/<version>/llms.txt` | `plugins/llms-txt`            | AI tools. It links the Markdown copies of the pages of one version, e.g. `/hazelcast/5.6/llms.txt`. Unversioned products have none.                                      |
+| `/<page>.md`                    | `plugins/markdown-pages`      | AI tools. See [Markdown copies of pages](#markdown-copies-of-pages).                                                                                                     |
+
+### Markdown copies of pages
+
+After the build, `plugins/markdown-pages` writes a Markdown copy of each page next to its HTML, e.g. `/hazelcast/5.7/maps.md` next to `/hazelcast/5.7/maps.html`. It converts the built HTML, not the MDX source. Partials, imported examples, and variables are therefore already resolved. Every version in the build gets copies. Unlisted pages and archived versions do not.
+
+AI tools reach the copies in three ways:
+- `/llms.txt` links them.
+- The **Markdown** menu above each page title copies or downloads the page's copy.
+- The edge function described in [Deployment](#deployment) serves the copy at the page's own URL to a request that asks for Markdown.
+
+Each copy starts with frontmatter for the page's URL, version, and page badges. The metadata is followed by a sentence that links to the index of the page's version, such as `/hazelcast/5.6/llms.txt`, and to `/llms.txt`. A page of an unversioned product links only to `/llms.txt`. Components become tags with an opening and a closing tag, such as `<Tabs>`, `<Tab label="Java">`, `<Note>`, and `<CodeCallouts>`. A table that has merged cells, or a code block in a cell, stays HTML. Markdown tables support neither.
+
+The converter handles each component by the HTML it renders. If you add a component, or change the HTML an existing one renders, update `plugins/markdown-pages/convert.js` and its tests in `plugins/markdown-pages/test/convert.test.js`. Otherwise the component's markup, such as tooltip text or button labels, ends up in the copies as text. The dev server does not write the copies. Run `npm run build` to check them.
 
 ## External content
 
