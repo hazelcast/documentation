@@ -223,6 +223,8 @@ const generated: Set<string> = ((globalThis as Record<string, unknown>).__hzGene
   new Set<string>()) as Set<string>;
 
 function ensureVersionedSidebars(id: string, releases: string[]): void {
+  // Set by test/helpers/docs-plugins.js: parallel test processes would delete each other's stubs.
+  if ((globalThis as Record<string, unknown>).__hzSkipSidebarStubs) return;
   const dir = path.join(siteDir, `${id}_versioned_sidebars`);
   fs.mkdirSync(dir, {recursive: true});
   for (const version of releases) {
