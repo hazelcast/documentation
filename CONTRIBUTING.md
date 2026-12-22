@@ -6,6 +6,7 @@ This guide covers how to write and change pages in this repo. To run the site lo
 
 Each documentation page is built from an MDX file. Each file starts with YAML frontmatter:
 - `title`: the page title.
+- `description`: a one- or two-sentence description of the page. Every page needs one. See [Write a page description](#write-a-page-description) below.
 - `sidebar_label`: the label that's shown in the side navigation.
 - `sidebar_position`: the position of this page within its section in the side navigation.
 - `slug`: used to maintain URLs from the previous documentation platform. Don't add a slug for new pages, or edit existing slugs.
@@ -18,7 +19,7 @@ Pages in `cloud/` and `tutorials/` can also have `cloud_title`, `cloud_tags`, an
 
 To add a page:
 1. Create an `.mdx` file in the folder where a reader would look for it. Use a lowercase, hyphenated file name, e.g. `configure-tls.mdx`.
-2. Add frontmatter with a `title`. Add `sidebar_position` if the page must not appear in alphabetical order. Do not add a `slug`.
+2. Add frontmatter with a `title` and a `description`. Add `sidebar_position` if the page must not appear in alphabetical order. Do not add a `slug` - these are used to maintain URLs from the previous documentation platform.
 3. Link to the new page from the pages that should lead to it.
 4. Run `npm run build` and check that the page appears in the side navigation.
 
@@ -32,6 +33,25 @@ To add a folder, which becomes a section in the side navigation, add a `_categor
 ```
 
 Prefer a new section in an existing page to a new page, unless the topic is distinct.
+
+### Write a page description
+
+The `description` frontmatter key is the page's search engine snippet and its entry in `llms.txt`. A reader or an AI tool scanning a list of titles and descriptions uses it to decide whether to open the page. `npm test` fails if a page has no `description`.
+
+Write a description as follows:
+- Say which feature or component the page covers, and the task or question the page answers. Do not list the page's sections, steps, or options, and do not summarize how something works.
+- Keep the terms a reader would search for, such as a command, a configuration key, or an OS name.
+- Start a task page with an imperative verb, e.g. "Turn on TLS to encrypt connections between Hazelcast members". Start a reference page with "Reference for".
+- Name the product, such as Hazelcast, Management Center, or CLC, unless the description already makes it clear, e.g. with a command name like `clc map`.
+- Keep to 160 characters or fewer, and end each sentence with a full stop.
+- Write plain text, with no Markdown, links, or HTML.
+- Do not write "This page", "Learn how to", or "Overview of". Do not write a version number, except for release notes.
+- For release notes, write "Release notes for <product> <version>."
+
+Example good description: "Install or uninstall CLC on macOS, Linux, or Windows."
+
+Example bad description that lists the page contents: "Install CLC on macOS, Linux, or Windows with the install script, the Windows installer, or a downloaded binary, and verify or uninstall it."
+
 
 ## Links and redirects
 
@@ -242,6 +262,19 @@ Every statement on a page must be true of the shipped product:
 - Do not promise future behavior or release dates. Do not use "currently" or "in the future". Each page describes its own version, and these words go out of date.
 - State a limitation plainly. Readers use these pages to decide what to run in production.
 - Release notes are generated at release time. Do not hand-edit them. Record a removal or a breaking change in the migration or upgrade guide instead.
+
+To verify a statement against the product code, use the product's source repo:
+
+| Product folder      | Source repo                             |
+| ------------------- | --------------------------------------- |
+| `hazelcast`         | `hazelcast/hazelcast-mono`              |
+| `management-center` | `hazelcast/management-center`           |
+| `operator`          | `hazelcast/hazelcast-platform-operator` |
+| `clc`               | `hazelcast/clc`                         |
+
+These repos are private. Each release has a tag in the form `vX.Y.Z`. The tags match the docs version: the tags for docs version 5.12 are `v5.12.0`, `v5.12.1`, and so on. To check a release, use the newest tag that starts with the first two numbers of its docs version. To check the unreleased version in the `<product>/` folder, use the source repo's default branch.
+
+Do not use `hazelcast/hazelcast` to check Platform: it has only the open source code, and has no patch releases after 5.3.
 
 ### Voice
 

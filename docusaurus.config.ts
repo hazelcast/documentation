@@ -55,7 +55,9 @@ const config: Config = {
   staticDirectories: ['static', '.api-specs'],
 
   onBrokenLinks: 'throw',
-  onBrokenAnchors: 'warn',
+  // Builds without Hazelcast GitHub credentials skip the API spec pages, causing broken anchors.
+  // Netlify has credentials, and can be strict.
+  onBrokenAnchors: process.env.NETLIFY === 'true' ? 'throw' : 'warn',
 
   markdown: {
     parseFrontMatter,
@@ -121,6 +123,8 @@ const config: Config = {
     included('tutorials') && './plugins/tutorial-examples',
     './plugins/tutorials-index',
     './plugins/llms-txt',
+    // Writes foo.md next to each docs page's foo.html, converted from the built HTML.
+    './plugins/markdown-pages',
     // Comments on deploy-preview PRs with links to the pages they change.
     './plugins/preview-pages',
     ['./plugins/archived-versions', archivedVersions],
