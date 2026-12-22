@@ -7,7 +7,7 @@ This file is for AI coding agents working in this repository. It covers the rule
 Read these files before you change anything:
 - [README.md](README.md): what the repo contains, the product folders, and the repository layout.
 - [CONTRIBUTING.md](CONTRIBUTING.md): how to write and change pages, including the writing style. Follow it for every page you add or edit.
-- [MAINTAINING.md](MAINTAINING.md): releases, deployment, external content, and CI. Read it before you change anything under `.github/`, `plugins/`, or `netlify.toml`.
+- [MAINTAINING.md](MAINTAINING.md): releases, deployment, external content, and CI. Read it before you change `netlify.toml` or anything under `.github/`, `plugins/`, or `netlify/`.
 
 ## What this repo is
 
@@ -27,6 +27,7 @@ Follow these rules in addition to CONTRIBUTING.md:
 - An imported code example can contain `{attribute}` placeholders. The build replaces them with the version's values. Do not replace them with literal values.
 - Do not change `.vale.ini` or the files in `.vale/` to silence an alert, unless the user asks. If you think a rule is wrong, tell the user.
 - When you are unsure how to write something, follow the pattern of the neighboring pages.
+- When you write a PR description, follow `.github/pull_request_template.md`.
 
 ## Versions
 
@@ -66,7 +67,8 @@ Run the checks that match what you changed:
 | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `npm run build`                          | Anything. It fails on a broken internal link, a broken Markdown link, or a missing image. It reports a broken anchor (`#fragment`) as a warning, but the Netlify build fails on one. Fix the warnings for the links you changed.  |
 | `npm run typecheck`                      | TypeScript in `src/`, `plugins/`, or `docusaurus.config.ts`.                                                                                                               |
-| `npm test`                               | Code in `src/`, `plugins/`, `scripts/`, or `.github/scripts/`, `docusaurus.config.ts`, or any file the release script rewrites. It runs every unit test in the repo. |
+| `npm run lint:css`                       | CSS in `src/`. If you run Stylelint with `--fix`, review the diff, because the fix can change more than formatting.                                         |
+| `npm test`                               | `docusaurus.config.ts`, any file the release script rewrites, or code in `src/`, `plugins/`, `scripts/`, `.github/scripts/`, or `netlify/`. It runs every unit test in the repo. |
 | `npm run test:version-update`            | `.github/scripts/version-update/`, or any file it rewrites: `src/variables.ts`, `src/redirects.ts`, `src/currentVersions.json`, `*_versions.json`, or `static/_redirects`. |
 | `npm run test:backport`                  | `scripts/backport/`, or `versionLink` in `.github/scripts/version-update/files.js`, which the backport script uses to rewrite links.                              |
 | `mvn test -Dversion.hazelcast=<version>` | Java in `hazelcast/examples/`.                                                                                                                                             |

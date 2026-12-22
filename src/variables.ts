@@ -25,6 +25,11 @@ export const variables: Record<string, string> = Object.assign(
 export const versionedVariables: Record<string, Record<string, Record<string, string>>> = {
   "clc": {
     "current": {
+      "full-version": "5.7.2",
+      "hazelcast-cloud": "Cloud",
+      "page-latest-supported-mc": "5.8"
+    },
+    "5.7.1": {
       "full-version": "5.7.1",
       "hazelcast-cloud": "Cloud",
       "page-latest-supported-mc": "5.8"
@@ -97,7 +102,7 @@ export const versionedVariables: Record<string, Record<string, Record<string, st
       "page-latest-supported-cplusplus-client": "5.7.1",
       "page-latest-supported-csharp-client": "5.7.0",
       "page-latest-supported-go-client": "1.6.0",
-      "page-latest-supported-mc": "5.13-snapshot",
+      "page-latest-supported-mc": "5.14-snapshot",
       "page-latest-supported-mc-installer": "latest-snapshot",
       "page-latest-supported-nodejs-client": "5.7.0",
       "page-latest-supported-po": "latest-snapshot",
@@ -108,9 +113,9 @@ export const versionedVariables: Record<string, Record<string, Record<string, st
       "version": "6.0-SNAPSHOT"
     },
     "5.7": {
-      "ee-version": "5.7.2",
+      "ee-version": "5.7.3",
       "enterprise-product-name": "Enterprise Edition",
-      "full-version": "5.7.2",
+      "full-version": "5.7.3",
       "hazelcast-cloud": "Cloud",
       "hz-repo-swagger-branch": "master",
       "java-client": "Java Client and Embedded Server",
@@ -124,7 +129,7 @@ export const versionedVariables: Record<string, Record<string, Record<string, st
       "page-latest-supported-cplusplus-client": "5.7.0",
       "page-latest-supported-csharp-client": "5.6.0",
       "page-latest-supported-go-client": "1.5.0",
-      "page-latest-supported-mc": "5.12",
+      "page-latest-supported-mc": "5.13",
       "page-latest-supported-mc-installer": "latest-snapshot",
       "page-latest-supported-nodejs-client": "5.6.0",
       "page-latest-supported-po": "latest-snapshot",
@@ -269,11 +274,19 @@ export const versionedVariables: Record<string, Record<string, Record<string, st
   "management-center": {
     "current": {
       "enterprise-product-name": "Enterprise Edition",
-      "full-version": "5.13.0-SNAPSHOT",
+      "full-version": "5.14.0-SNAPSHOT",
       "mc-repo-swagger-branch": "master",
       "open-source-product-name": "Community Edition",
       "page-latest-supported-clc": "5.5.1",
       "page-latest-supported-hazelcast": "6.0-snapshot"
+    },
+    "5.13": {
+      "enterprise-product-name": "Enterprise Edition",
+      "full-version": "5.13.0",
+      "mc-repo-swagger-branch": "5.13.0",
+      "open-source-product-name": "Community Edition",
+      "page-latest-supported-clc": "5.5.1",
+      "page-latest-supported-hazelcast": "5.7"
     },
     "5.12": {
       "enterprise-product-name": "Enterprise Edition",

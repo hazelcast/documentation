@@ -12,6 +12,7 @@ import latestLinks, {type LatestSegs} from './remark/latestLinks';
 import headingVariables from './remark/headingVariables';
 import imageAltUnescape from './remark/imageAltUnescape';
 import tableCodeBreaks from './remark/tableCodeBreaks';
+import webpImages from './remark/webpImages';
 
 const siteDir = path.resolve(__dirname, '..');
 
@@ -101,6 +102,7 @@ function contentDocs(options: Options): PluginConfig {
       beforeDefaultRemarkPlugins: [
         ...(options.beforeDefaultRemarkPlugins ?? []),
         [headingVariables, {pluginId: options.id}],
+        webpImages,
       ],
       remarkPlugins: [
         ...(options.remarkPlugins ?? []),

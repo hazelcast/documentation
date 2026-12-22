@@ -168,7 +168,7 @@ test('reads the repo from REPOSITORY_URL and refuses to guess', () => {
   assert.throws(() => repoFromUrl(undefined))
 })
 
-test('orders sections like the navbar, with products it does not list last', () => {
+test('orders sections like the navbar, with products without a docSidebar navbar item last', () => {
   const site = { themeConfig: { navbar: { items: [
     { type: 'dropdown', label: 'Products' },
     { type: 'docSidebar', docsPluginId: 'hazelcast', label: 'Platform' },

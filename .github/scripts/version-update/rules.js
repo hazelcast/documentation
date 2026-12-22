@@ -131,6 +131,7 @@ function planBump (flags, state) {
     'version': `${master}-SNAPSHOT`,
   })
   steps.push({step: 'setLatestRedirects', component: PLATFORM, latest: rel, latestDev: nextSeg})
+  steps.push({step: 'redirectSnapshot', component: PLATFORM, from: platform.currentSeg, to: rel})
   steps.push({step: 'dropPlaceholders', component: PLATFORM, segs: [rel, nextSeg]})
 
   setVars(MC, 'current', {[MC_HZ_VERSION]: nextSeg})
@@ -216,6 +217,7 @@ function planManagementCenter (release, {next}, state) {
   steps.push({step: 'setCurrent', component: MC, fromSeg: current.currentSeg, currentSeg: nextSeg, currentLabel: `${nextLine}-SNAPSHOT`})
   setVars(MC, 'current', {'full-version': `${nextLine}.0-SNAPSHOT`})
   steps.push({step: 'setLatestRedirects', component: MC, latest: line, latestDev: nextSeg})
+  steps.push({step: 'redirectSnapshot', component: MC, from: current.currentSeg, to: line})
   steps.push({step: 'dropPlaceholders', component: MC, segs: [line, nextSeg]})
   alias()
   setVars(PLATFORM, 'current', {[HZ_MC_VERSION]: nextSeg})
