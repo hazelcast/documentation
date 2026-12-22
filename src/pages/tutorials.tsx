@@ -48,7 +48,6 @@ const productRank = (p: string) => {
 const LANG_LABELS: Record<string, string> = {
   java: 'Java',
   python: 'Python',
-  python3: 'Python',
   node: 'Node.js',
   go: 'Go',
   sql: 'SQL',
