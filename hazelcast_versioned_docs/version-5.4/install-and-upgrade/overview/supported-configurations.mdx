@@ -1,0 +1,38 @@
+---
+title: "Supported configurations"
+description: "Reference for the cluster size, client, memory, and network requirements that a Hazelcast Platform deployment must meet to be supported."
+sidebar_label: "Supported configurations"
+sidebar_position: 2.5
+---
+
+To be eligible for <Variable name="enterprise-product-name" /> Support Services or Technical Guidance, Hazelcast requires that you configure Platform within the limits specified on this page. These requirements apply unless your license agreement states otherwise.
+
+These are the minimum and maximum supported configurations for Hazelcast implementations from Platform version 3.6 onwards. Find information on recommended configurations in the [Best practices](../../develop-build/best-practices/overview.mdx) section.
+
+For the operating systems, JDKs, environments, and client versions that Hazelcast supports, see [Supported versions](./versioning-compatibility.mdx).
+
+## Cluster size
+
+A cluster must have at least three members and at most 300 members.
+
+## Client connections
+
+The maximum number of clients connected to each member depends on the client's [operation mode](../../clients-apis/java.mdx#java-client-operation-modes):
+
+| Client operation mode | Maximum clients per member |
+| --- | --- |
+| Smart | 100 |
+| Unisocket | 1,000 |
+
+## High-Density Memory Store
+
+Each member must use at most 200 GB of [High-Density Memory Store](../../operate-manage/configuring-for-fault-tolerance/high-density-memory.mdx).
+
+## Network
+
+All members of a cluster must be connected by a network with a speed of at least 1 Gbps. A single cluster can run in one of the following:
+- One local area network (LAN)
+- Several availability zones in one cloud region
+- Several data centers in a metropolitan area network (MAN), if the mean ping latency is less than 1 ms and network availability is equal to that of a LAN
+
+A single cluster cannot span a wide area network (WAN). Use [WAN Replication](../../operate-manage/synchronizing-data-across-clusters/wan.mdx) between clusters instead.
