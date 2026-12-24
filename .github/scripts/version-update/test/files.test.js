@@ -77,7 +77,7 @@ function makeSite () {
 const read = (dir, file) => fs.readFileSync(path.join(dir, file), 'utf8')
 const release = (overrides) => flagsFromEnv({
   RELEASE_VERSION: '6.0.0', REL_MAJOR_MINOR: '6.0', MASTER_VERSION: '6.1.0-SNAPSHOT', MASTER_MAJOR_MINOR: '6.1',
-  MC_MAJOR_MINOR: '5.11', IS_PATCH_RELEASE: 'false', IS_REL_MAJOR_MINOR: 'true', IS_LATEST_STABLE_RELEASE: 'true',
+  IS_PATCH_RELEASE: 'false', IS_REL_MAJOR_MINOR: 'true', IS_LATEST_STABLE_RELEASE: 'true',
   IS_BETA_RELEASE: 'false', ...overrides,
 })
 

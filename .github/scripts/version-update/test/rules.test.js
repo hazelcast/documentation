@@ -43,7 +43,7 @@ const base = () => ({
 
 const flags = (overrides) => flagsFromEnv({
   RELEASE_VERSION: '6.0.0', REL_MAJOR_MINOR: '6.0', MASTER_VERSION: '6.1.0-SNAPSHOT', MASTER_MAJOR_MINOR: '6.1',
-  MC_MAJOR_MINOR: '5.11', IS_PATCH_RELEASE: 'false', IS_REL_MAJOR_MINOR: 'true', IS_LATEST_STABLE_RELEASE: 'true',
+  IS_PATCH_RELEASE: 'false', IS_REL_MAJOR_MINOR: 'true', IS_LATEST_STABLE_RELEASE: 'true',
   IS_BETA_RELEASE: 'false', ...overrides,
 })
 const patch = (version, latest) => flags({
@@ -59,12 +59,11 @@ test('a patch of the latest line sets full-version and ee-version, and leaves os
   assert.deepEqual(bump(patch('5.7.2', true)), expected)
 })
 
-test('a patch of the latest line points MC at that line', () => {
+test('a patch of the latest line leaves MC alone, so a value corrected by hand stays', () => {
   const state = base()
   state.variables[MC]['5.11']['page-latest-supported-hazelcast'] = '5.6'
   const expected = structuredClone(state)
   Object.assign(expected.variables[PLATFORM]['5.7'], {'full-version': '5.7.2', 'ee-version': '5.7.2'})
-  expected.variables[MC]['5.11']['page-latest-supported-hazelcast'] = '5.7'
   assert.deepEqual(bump(patch('5.7.2', true), state), expected)
 })
 
@@ -83,7 +82,7 @@ test('a major/minor release adds the release and moves main to the next snapshot
     current: {...current, 'full-version': '6.1.0-SNAPSHOT', 'os-version': '6.1.0-SNAPSHOT', 'ee-version': '6.1.0-SNAPSHOT',
       'minor-version': '6.1-SNAPSHOT', 'version': '6.1-SNAPSHOT'},
     '6.0': {...current, 'full-version': '6.0.0', 'os-version': '6.0.0', 'ee-version': '6.0.0',
-      'minor-version': '6.0', 'version': '6.0'},
+      'minor-version': '6.0', 'version': '6.0', 'page-latest-supported-mc': '5.11'},
     ...releases,
   }
   expected.releases[PLATFORM] = ['6.0', '5.7', '5.6']
@@ -127,9 +126,8 @@ test('rejects releases the tool cannot cut', () => {
   rejects({}, /already been released/)
 })
 
-test('rejects an MC version that src/variables.ts does not have', () => {
-  assert.throws(() => planBump(patch('5.7.2', true), {...base(), variables: {...base().variables, [MC]: {current: {}}}}), /no management-center '5\.11' entry/)
-  assert.throws(() => planBump(flags({MC_MAJOR_MINOR: '5.12'}), base()), /no management-center '5\.12' entry/)
+test('rejects an MC release that src/variables.ts does not have', () => {
+  assert.throws(() => planBump(flags(), {...base(), variables: {...base().variables, [MC]: {current: {}}}}), /no management-center '5\.11' entry/)
 })
 
 test('rejects missing or malformed release info', () => {
@@ -198,6 +196,14 @@ test('an MC release points the Platform version it supports at it', () => {
   assert.equal(release(MC, '5.11.2', {}, state).next.variables[PLATFORM]['5.7']['page-latest-supported-mc'], '5.11')
 })
 
+test('a patch of an older MC version leaves Platform on the newer one it supports', () => {
+  const state = base()
+  state.variables[PLATFORM]['5.7']['page-latest-supported-mc'] = '5.12'
+  const {next, notes} = release(MC, '5.11.2', {}, state)
+  assert.equal(next.variables[PLATFORM]['5.7']['page-latest-supported-mc'], '5.12')
+  assert.match(notes.join('\n'), /5\.7 already supports management-center 5\.12/)
+})
+
 test('a new Operator line adds the release with its chart and supported versions, and moves main to the upcoming snapshot', () => {
   const {steps, next} = release(OPERATOR, '5.20.0', {next: '5.21.0', hazelcast: '5.8.0', mc: '5.12.0'})
   const expected = base()
@@ -257,6 +263,14 @@ test('rejects product releases the tool cannot make', () => {
   rejects(PLATFORM, '6.0.0', {}, /needs --next/)
   rejects(MC, '5.12.0-BETA-1', {next: '5.13.0'}, /beta/)
   rejects('cloud', '1.0.0', {}, /Unknown component/)
+})
+
+test('a patch of an older Operator version leaves the unreleased version alone', () => {
+  const expected = base()
+  Object.assign(expected.variables[OPERATOR]['5.18'], {'operator-chart-version': '5.18.1', 'page-latest-supported-hazelcast': '5.7.1'})
+  const {next, notes} = release(OPERATOR, '5.18.1', {next: '5.19.0', hazelcast: '5.7.1', mc: '5.11.0'})
+  assert.deepEqual(next, expected)
+  assert.match(notes.join('\n'), /5\.18 is not the newest version/)
 })
 
 test('an Operator release of a version that is not live changes nothing, including main', () => {

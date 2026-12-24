@@ -10,7 +10,7 @@ const MC_HZ_VERSION = 'page-latest-supported-hazelcast'
 const HZ_MC_VERSION = 'page-latest-supported-mc'
 
 const FLAG_NAMES = [
-  'RELEASE_VERSION', 'REL_MAJOR_MINOR', 'MASTER_VERSION', 'MASTER_MAJOR_MINOR', 'MC_MAJOR_MINOR',
+  'RELEASE_VERSION', 'REL_MAJOR_MINOR', 'MASTER_VERSION', 'MASTER_MAJOR_MINOR',
   'IS_PATCH_RELEASE', 'IS_REL_MAJOR_MINOR', 'IS_LATEST_STABLE_RELEASE', 'IS_BETA_RELEASE',
 ]
 
@@ -27,7 +27,6 @@ function flagsFromEnv (env) {
     relMajorMinor: env.REL_MAJOR_MINOR,
     masterVersion: env.MASTER_VERSION,
     masterMajorMinor: env.MASTER_MAJOR_MINOR,
-    mcMajorMinor: env.MC_MAJOR_MINOR,
     isPatch: bool('IS_PATCH_RELEASE'),
     isMajorMinor: bool('IS_REL_MAJOR_MINOR'),
     isLatestStable: bool('IS_LATEST_STABLE_RELEASE'),
@@ -95,7 +94,6 @@ function planBump (flags, state) {
       }
       setVars(PLATFORM, rel, values)
     }
-    if (flags.isLatestStable) setVars(MC, flags.mcMajorMinor, {[MC_HZ_VERSION]: rel})
     return {steps, notes}
   }
 
@@ -115,7 +113,9 @@ function planBump (flags, state) {
   }
   if (!flags.isLatestStable) throw new Error(`${version} is not the latest stable release`)
 
-  const releaseVars = {...platformVars.current, 'full-version': version, 'ee-version': version, 'os-version': version}
+  // In src/variables.ts, Platform's `current` (snapshot) entry has the MC snapshot as its supported version. A release needs a released version.
+  // Use the newest MC release, even if a newer MC is about to follow. That MC's version update then replaces this value, but only if it is generated after this Platform version merges.
+  const releaseVars = {...platformVars.current, 'full-version': version, 'ee-version': version, 'os-version': version, [HZ_MC_VERSION]: state.releases[MC][0]}
   for (const key of ['minor-version', 'version']) {
     if (key in platformVars.current) releaseVars[key] = rel
   }
@@ -135,7 +135,7 @@ function planBump (flags, state) {
   steps.push({step: 'dropPlaceholders', component: PLATFORM, segs: [rel, nextSeg]})
 
   setVars(MC, 'current', {[MC_HZ_VERSION]: nextSeg})
-  setVars(MC, flags.mcMajorMinor, {[MC_HZ_VERSION]: rel})
+  setVars(MC, state.releases[MC][0], {[MC_HZ_VERSION]: rel})
   return {steps, notes}
 }
 
@@ -167,7 +167,6 @@ function platformFlags (release, {next}, state) {
     relMajorMinor: release.majorMinor,
     masterVersion: `${masterLine}.0-SNAPSHOT`,
     masterMajorMinor: masterLine,
-    mcMajorMinor: state.releases[MC][0],
     isPatch: release.isPatch,
     isMajorMinor: !release.isPatch,
     isLatestStable: !newest || compareMajorMinor(release.majorMinor, newest) >= 0,
@@ -188,8 +187,14 @@ function planManagementCenter (release, {next}, state) {
   }
   const pointPlatformAt = (mcVars) => {
     const platformVersion = mcVars[MC_HZ_VERSION]
-    if (state.releases[PLATFORM].includes(platformVersion)) setVars(PLATFORM, platformVersion, {[HZ_MC_VERSION]: line})
-    else notes.push(`${PLATFORM} '${platformVersion}' is not a release; skipping its ${HZ_MC_VERSION}`)
+    if (!state.releases[PLATFORM].includes(platformVersion)) {
+      notes.push(`${PLATFORM} '${platformVersion}' is not a release; skipping its ${HZ_MC_VERSION}`)
+      return
+    }
+    // Never go back to an older MC version. For example, an MC 5.12.2 patch must not change Platform 5.7's supported MC from 5.13 to 5.12.
+    const existing = state.variables[PLATFORM][platformVersion][HZ_MC_VERSION]
+    if (existing && compareMajorMinor(existing, line) > 0) notes.push(`${PLATFORM} ${platformVersion} already supports ${MC} ${existing}`)
+    else setVars(PLATFORM, platformVersion, {[HZ_MC_VERSION]: line})
   }
 
   if (release.isPatch) {
@@ -209,7 +214,8 @@ function planManagementCenter (release, {next}, state) {
   if (state.releases[MC].includes(line)) throw new Error(`${MC} ${line} has already been released`)
   const nextLine = nextSnapshot(release, next, MC)
   const nextSeg = `${nextLine}-snapshot`
-  // Main supports the Platform snapshot; a release supports the newest Platform release.
+  // In src/variables.ts, MC's `current` (snapshot) entry has the Platform snapshot as its supported version. A release needs a released version.
+  // This assumes that a new MC version should link to the newest Platform release.
   const mainPlatform = state.variables[MC].current[MC_HZ_VERSION]
   const releasePlatform = state.releases[PLATFORM].includes(mainPlatform) ? mainPlatform : state.releases[PLATFORM][0]
   const releaseVars = {...state.variables[MC].current, 'full-version': version, 'mc-repo-swagger-branch': version, [MC_HZ_VERSION]: releasePlatform}
@@ -236,11 +242,15 @@ function planOperator (release, {next, hazelcast, mc}, state) {
   }
   const supported = {[MC_HZ_VERSION]: hazelcast, [HZ_MC_VERSION]: mc}
   const releaseValues = {'operator-chart-version': version, ...supported}
+  const newest = state.releases[OPERATOR][0]
 
   if (state.releases[OPERATOR].includes(line)) {
     setVars(OPERATOR, line, releaseValues)
+    if (line !== newest) {
+      notes.push(`${OPERATOR} ${line} is not the newest version; leaving ${OPERATOR} current as it is`)
+      return {steps, notes}
+    }
   } else {
-    const newest = state.releases[OPERATOR][0]
     if (newest && compareMajorMinor(line, newest) <= 0) {
       notes.push(`${OPERATOR} ${line} is not a live version; nothing to change`)
       return {steps, notes}
