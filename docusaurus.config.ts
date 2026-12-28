@@ -272,6 +272,13 @@ const config: Config = {
               label: 'Support',
               href: 'https://support.hazelcast.com/s/?utm_source=docs-website',
             },
+            {
+              // The index for AI agents (plugins/llms-txt). It is linked from every page, so an agent that lands on any
+              // page, or on the 404 page, can find it. `pathname://`: the file is written after the build's link check.
+              label: 'llms.txt',
+              href: 'pathname:///llms.txt',
+              target: '_self',
+            },
           ],
         },
       ],
