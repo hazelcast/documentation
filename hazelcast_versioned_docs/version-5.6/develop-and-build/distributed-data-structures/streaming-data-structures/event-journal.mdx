@@ -91,6 +91,8 @@ The event journal is a partitioned data structure. The partitioning is done by t
 
 You can configure Hazelcast event journal with a `time-to-live` in seconds. Using this setting, you can control how long the items remain in the event journal before they are expired. By default, the `time-to-live` is set to 0, meaning that unless the item is overwritten, it remains in the journal indefinitely. The expiration time of the existing journal events is checked whenever a new event is appended to the event journal or when the event journal is being read. If the journal is not being read from or written to, the journal may keep expired items indefinitely.
 
+You can also control how aggressively expired events are cleaned up using the cluster property `hazelcast.journal.cleanup.threshold`, available from version 5.6.1.
+
 In the example below, an event journal is configured with a `time-to-live` of 180 seconds:
 
 <Tabs groupId="config-format">
