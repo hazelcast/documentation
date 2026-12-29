@@ -31,6 +31,9 @@ export const variables: Record<string, string> = Object.assign(
 export const versionedVariables: Record<string, Record<string, Record<string, string>>> = {
   "clc": {
     "current": {
+      "full-version": "5.7.2"
+    },
+    "5.7.1": {
       "full-version": "5.7.1"
     },
     "5.7.0": {
@@ -47,19 +50,19 @@ export const versionedVariables: Record<string, Record<string, Record<string, st
       "minimum-maven-version": "3.9",
       "minor-version": "6.0-SNAPSHOT",
       "os-version": "6.0.0-SNAPSHOT",
-      "page-latest-supported-clc": "5.7.1",
+      "page-latest-supported-clc": "5.7.2",
       "page-latest-supported-cplusplus-client": "5.7.1",
       "page-latest-supported-csharp-client": "5.7.0",
       "page-latest-supported-go-client": "1.6.0",
-      "page-latest-supported-mc": "5.13-snapshot",
+      "page-latest-supported-mc": "5.14-snapshot",
       "page-latest-supported-mc-installer": "latest-snapshot",
       "page-latest-supported-nodejs-client": "5.7.0",
       "page-latest-supported-po": "latest-snapshot",
       "page-latest-supported-python-client": "5.7.0"
     },
     "5.7": {
-      "ee-version": "5.7.2",
-      "full-version": "5.7.2",
+      "ee-version": "5.7.3",
+      "full-version": "5.7.3",
       "hz-repo-swagger-branch": "master",
       "jet-version": "4.5.4",
       "minimum-java-version": "17",
@@ -70,8 +73,8 @@ export const versionedVariables: Record<string, Record<string, Record<string, st
       "page-latest-supported-cplusplus-client": "5.7.1",
       "page-latest-supported-csharp-client": "5.7.0",
       "page-latest-supported-go-client": "1.6.0",
-      "page-latest-supported-mc": "5.12",
-      "page-latest-supported-mc-installer": "5.12",
+      "page-latest-supported-mc": "5.13",
+      "page-latest-supported-mc-installer": "5.13",
       "page-latest-supported-nodejs-client": "5.7.0",
       "page-latest-supported-po": "5.20",
       "page-latest-supported-python-client": "5.7.0"
@@ -143,10 +146,16 @@ export const versionedVariables: Record<string, Record<string, Record<string, st
   },
   "management-center": {
     "current": {
-      "full-version": "5.13.0-SNAPSHOT",
+      "full-version": "5.14.0-SNAPSHOT",
       "mc-repo-swagger-branch": "master",
       "page-latest-supported-clc": "5.5.1",
       "page-latest-supported-hazelcast": "6.0-snapshot"
+    },
+    "5.13": {
+      "full-version": "5.13.0",
+      "mc-repo-swagger-branch": "5.13.0",
+      "page-latest-supported-clc": "5.5.1",
+      "page-latest-supported-hazelcast": "5.7"
     },
     "5.12": {
       "full-version": "5.12.1",

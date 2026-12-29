@@ -45,6 +45,7 @@ Parameters:
 | Parameter | Required | Description | Default |
 | --- | --- | --- | --- |
 | `--name, -n` | Optional | Name of the map. | `default` |
+| `--yes` | Optional | Skip confirming the clear operation. | `false` |
 
 ## `clc map get`
 
@@ -380,8 +381,7 @@ Parameters:
 | `--name, -n` | Optional | Name of the map. | `default` |
 | `key` | Required | Key of the map entry. | N/A |
 | `--key-type, -k` | Optional | Data type of the key. One of: `string`, `bool`, `json`, `i8`, `i16`, `i32`, `i64`, `f32`, `f64` | String |
-
-\|`--ttl` \|Optional \|Duration in milliseconds after which the lock will expire. \|-1
+| `--ttl` | Optional | Duration in milliseconds after which the lock will expire. | `-1` |
 
 Example:
 
@@ -473,8 +473,9 @@ Parameters:
 | Parameter | Required | Description | Default |
 | --- | --- | --- | --- |
 | `--name, -n` | Optional | Name of the map. | `default` |
-| `keys` | Required | Keys of the map entries. | N/A |
+| `keys` | Optional | Keys of the map entries. If no key is given, all keys are loaded. | N/A |
 | `--key-type, -k` | Optional | Data type of the key. One of: `string`, `bool`, `json`, `i8`, `i16`, `i32`, `i64`, `f32`, `f64` | string |
+| `--replace` | Optional | Replace keys if they already exist in the map. | `false` |
 
 Example:
 
@@ -484,7 +485,7 @@ clc map load-all --key-type string key1 key2 --name myMap --replace
 
 ## `clc map remove`
 
-Deletes the value of a given key in a map and returns the key.
+Removes the value of a given key in a map and returns the old value.
 
 Usage:
 

@@ -1,0 +1,46 @@
+---
+title: "Release Notes"
+description: "Release notes for Hazelcast Management Center 5.13."
+sidebar_position: 3
+slug: /release-notes/release-notes
+hide_in_snapshot: true
+---
+
+These release notes list any new features, enhancements, fixes, security issues and breaking changes that were made for Hazelcast Management Center.
+
+## 5.13.0 {/* #5-13-0 */}
+
+For help installing Hazelcast Management Center, see [Install and start Management Center](./install.mdx).
+
+**Release date**: 2026-12-18
+
+### Enhancements
+
+- **Redesigned the Management Center UI**: Updated the look and feel of Management Center, including the top bar and side navigation, and added dark mode.
+- **Changed `upsert` mode to remove undeclared YAML entities**: Updated `applyMode: upsert` so that clusters, local users, Prometheus authentication, and sensitive properties are deleted if the YAML file does not declare them. Before you upgrade, declare every cluster and user that you want to keep. In either mode, a declared `local` security provider must now include an admin user, or Management Center does not start.
+- **Added properties to YAML configuration**: Added a `properties` section to the YAML configuration file for `hazelcast.mc.*` settings, such as LDAP keystore paths and passwords. System properties and environment variables take precedence.
+- **Added warning for omitted security provider**: Logged a warning when the YAML configuration file does not declare a security provider but one is already active.
+- **Saved chart presets on the server**: Stored user-defined chart presets in Management Center instead of the browser, so that they are kept when browser data is cleared. Presets already saved in a browser are not migrated.
+- **Added health check for shared license keys**: Added a warning when Management Center is connected to two or more clusters that use the same license key.
+- **Added health check for missing WAN replications**: Added a warning when a map or cache configuration refers to a WAN replication that is not configured, which means that its data is not replicated.
+- **Added health check for resource names**: Added a warning when the name of a resource, such as a map, contains `*`, `;`, `%`, or `/`, which can cause issues in Management Center.
+- **Added health check for disabled metrics**: Added a warning when a member is configured not to publish metrics to Management Center, which causes most of its values to be shown as N/A.
+- **Added Prometheus v2 mappings for new metrics**: Added mappings for CP map purge, CP session, memory manager, and Raft group metrics to the Prometheus v2 format.
+
+### Security
+
+- **Resolved CVEs**: CVE-2026-19863, CVE-2026-56857, CVE-2026-56866, CVE-2026-59273, CVE-2026-59329, CVE-2026-59330, CVE-2026-59331, CVE-2026-59333, CVE-2026-76184, CVE-2026-77299, CVE-2026-77711, CVE-2026-78659, CVE-2026-78660, CVE-2026-78663, CVE-2026-78667, CVE-2026-78669, CVE-2026-94439, CVE-2026-94440, CVE-2026-94444, CVE-2026-94447, CVE-2026-97031, CVE-2026-97032, and CVE-2026-110879.
+- **Hardened against security issues**: Updated Management Center's internal Hazelcast Platform library version to 5.7.3.
+- **Fixed cluster information exposure to untrusted instances**: Prevented Management Center from showing cluster details, such as the member list and cluster size, when its address is not in the cluster's `trusted-interfaces`.
+
+### Fixes
+
+- **Fixed sorting on the Maps page**: Applied sorting to all maps in the cluster, instead of only the maps on the current page. Metric columns cannot be sorted when a cluster has more than 500 maps, unless you increase `hazelcast.mc.ui.asyncTableThreshold`.
+- **Fixed redirect from new maps**: Resolved an issue where opening the details of a recently created map returned users to the Maps page.
+- **Blocked eviction policy changes on `NATIVE` maps**: Prevented users from changing the eviction policy of an existing map with the `NATIVE` in-memory format in the UI or the Clustered REST API, because the change could crash members.
+- **Fixed missing LDAP Start TLS error**: Displayed an error when Start TLS negotiation fails while an LDAP configuration is being saved. Previously, the cause appeared only in the logs.
+- **Fixed false warnings for environment variables**: Accepted the full `HAZELCAST_MC_*` environment variable name for every Management Center property. Previously, some of these names were reported as unknown properties.
+- **Removed deprecated property from the Docker image**: Replaced `MC_HEALTH_CHECK_PORT` with `MANAGEMENT_SERVER_PORT` in the Docker image, which prevents a deprecation warning at startup.
+- **Removed JDK warnings at startup**: Prevented warnings about restricted and deprecated JDK methods from appearing in the startup logs on recent JDK versions.
+- **Fixed database errors at shutdown**: Resolved an issue where `Database is already closed` errors could be logged when Management Center was stopped while connected to a cluster.
+- **Fixed disabled Save Configuration button**: Resolved an issue where the **Save Configuration** button for a map stayed disabled after WAN Replication was turned on and then off.

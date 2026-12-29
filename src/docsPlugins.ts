@@ -12,6 +12,7 @@ import latestLinks, {type LatestSegs} from './remark/latestLinks';
 import headingVariables from './remark/headingVariables';
 import imageAltUnescape from './remark/imageAltUnescape';
 import tableCodeBreaks from './remark/tableCodeBreaks';
+import webpImages from './remark/webpImages';
 
 const siteDir = path.resolve(__dirname, '..');
 
@@ -101,6 +102,7 @@ function contentDocs(options: Options): PluginConfig {
       beforeDefaultRemarkPlugins: [
         ...(options.beforeDefaultRemarkPlugins ?? []),
         [headingVariables, {pluginId: options.id}],
+        webpImages,
       ],
       remarkPlugins: [
         ...(options.remarkPlugins ?? []),
@@ -221,6 +223,8 @@ const generated: Set<string> = ((globalThis as Record<string, unknown>).__hzGene
   new Set<string>()) as Set<string>;
 
 function ensureVersionedSidebars(id: string, releases: string[]): void {
+  // Set by test/helpers/docs-plugins.js: parallel test processes would delete each other's stubs.
+  if ((globalThis as Record<string, unknown>).__hzSkipSidebarStubs) return;
   const dir = path.join(siteDir, `${id}_versioned_sidebars`);
   fs.mkdirSync(dir, {recursive: true});
   for (const version of releases) {

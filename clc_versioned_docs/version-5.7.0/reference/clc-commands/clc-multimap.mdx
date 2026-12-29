@@ -22,6 +22,7 @@ clc multimap [command] [flags]
 - [`clc multimap clear`](#clc-multimap-clear)
 - [`clc multimap destroy`](#clc-multimap-destroy)
 - [`clc multimap key-set`](#clc-multimap-key-set)
+- [`clc multimap values`](#clc-multimap-values)
 - [`clc multimap entry-set`](#clc-multimap-entry-set)
 - [`clc multimap lock`](#clc-multimap-lock)
 - [`clc multimap try-lock`](#clc-multimap-try-lock)
@@ -435,12 +436,14 @@ Parameters:
 | Parameter | Required | Description | Default |
 | --- | --- | --- | --- |
 | `--name, -n` | Optional | Name of the MultiMap. | `default` |
+| `key` | Required | Key of the MultiMap entry. | N/A |
 | `--key-type, -k` | Optional | Data type of the key. One of: `string`, `bool`, `json`, `i8`, `i16`, `i32`, `i64`, `f32`, `f64` | String |
+| `--ttl` | Optional | Duration in milliseconds after which the lock will expire. | `-1` |
 
 Example:
 
 ```bash
-clc multimap lock 1
+clc multimap lock -n myMultiMap --key-type string key1 --ttl 5000
 ```
 
 ## `clc multimap try-lock`
@@ -460,12 +463,14 @@ Parameters:
 | Parameter | Required | Description | Default |
 | --- | --- | --- | --- |
 | `--name, -n` | Optional | Name of the MultiMap. | `default` |
+| `key` | Required | Key of the MultiMap entry. | N/A |
 | `--key-type, -k` | Optional | Data type of the key. One of: `string`, `bool`, `json`, `i8`, `i16`, `i32`, `i64`, `f32`, `f64` | String |
+| `--ttl` | Optional | Duration in milliseconds after which the lock will expire. | `-1` |
 
 Example:
 
 ```bash
-clc multimap try-lock 1
+clc multimap try-lock -n myMultiMap --key-type string key1 --ttl 5000
 ```
 
 ## `clc multimap unlock`
@@ -485,10 +490,11 @@ Parameters:
 | Parameter | Required | Description | Default |
 | --- | --- | --- | --- |
 | `--name, -n` | Optional | Name of the MultiMap. | `default` |
+| `key` | Required | Key of the MultiMap entry. | N/A |
 | `--key-type, -k` | Optional | Data type of the key. One of: `string`, `bool`, `json`, `i8`, `i16`, `i32`, `i64`, `f32`, `f64` | String |
 
 Example:
 
 ```bash
-clc multimap unlock 1
+clc multimap unlock -n myMultiMap --key-type string key1
 ```

@@ -13,23 +13,27 @@ import styles from './styles.module.css';
 
 // Register the page's operation anchors with Docusaurus. This must render on the server: SSR is the only time useBrokenLinks().collectAnchor is honoured,
 // and the operations themselves only exist in the browser. Without it every link into an API page reports as a broken anchor, typos included.
-function useOperationAnchors(source: string): void {
+// Returns the staged spec URL.
+function useOperationAnchors(source: string): string {
   const brokenLinks = useBrokenLinks();
   // Read defensively, not destructured: the anchors only enable link validation, and missing plugin data (e.g. a stale dev server) must not blank the page.
   const pluginData = usePluginData('openapi-specs') as
     | {anchorsByUrl?: Record<string, string[]>}
     | undefined;
   const activeVersion = useActivePluginAndVersion()?.activeVersion;
-  const anchors = pluginData?.anchorsByUrl?.[specUrlFor(activeVersion?.path ?? '', source)] ?? [];
+  const specUrl = specUrlFor(activeVersion?.path ?? '', source);
+  const anchors = pluginData?.anchorsByUrl?.[specUrl] ?? [];
   for (const anchor of anchors) {
     brokenLinks.collectAnchor(anchor);
   }
+  return specUrl;
 }
 
 export default function ApiReference({source}: {source: string}): React.ReactElement {
-  useOperationAnchors(source);
+  const specUrl = useOperationAnchors(source);
+  // data-spec-url: the server-rendered HTML has no operations, so plugins/markdown-pages links the spec from it.
   return (
-    <BrowserOnly fallback={<div className={styles.placeholder}>Loading API reference…</div>}>
+    <BrowserOnly fallback={<div className={styles.placeholder} data-spec-url={specUrl}>Loading API reference…</div>}>
       {() => {
         const Renderer = (require('./Renderer') as typeof import('./Renderer')).default;
         return <Renderer source={source} />;

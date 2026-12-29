@@ -48,7 +48,12 @@ const FILES = {
     '];\n',
   'static/_redirects': '/hazelcast/latest/*       /hazelcast/5.7/:splat           307!\n' +
     '/hazelcast/latest-dev/*   /hazelcast/6.0-snapshot/:splat  307!\n' +
-    '/imdg/latest-dev/*        /hazelcast/5.7-snapshot/:splat  307!\n',
+    '/imdg/latest-dev/*        /hazelcast/5.7-snapshot/:splat  307!\n' +
+    '\n' +
+    '# Snapshot versions that have since been released\n' +
+    '/hazelcast/5.7-snapshot/*  /hazelcast/5.7/:splat  301!\n' +
+    '\n' +
+    '# Later section\n',
   'hazelcast/_partials/_note.mdx': 'A note.\n',
   'hazelcast/page.mdx': PAGE,
   'hazelcast/images/pic.png': 'not really a png',
@@ -129,7 +134,25 @@ test('a major/minor release cuts the new version and moves main', () => {
   assert.equal(read(dir, 'static/_redirects'),
     '/hazelcast/latest/*       /hazelcast/6.0/:splat           307!\n' +
     '/hazelcast/latest-dev/*   /hazelcast/6.1-snapshot/:splat  307!\n' +
-    '/imdg/latest-dev/*        /hazelcast/5.7-snapshot/:splat  307!\n')
+    '/imdg/latest-dev/*        /hazelcast/5.7-snapshot/:splat  307!\n' +
+    '\n' +
+    '# Snapshot versions that have since been released\n' +
+    '/hazelcast/5.7-snapshot/*  /hazelcast/5.7/:splat  301!\n' +
+    '/hazelcast/6.0-snapshot/*  /hazelcast/6.0/:splat  301!\n' +
+    '\n' +
+    '# Later section\n')
+})
+
+test('a major/minor release adds the snapshot section when static/_redirects has none', () => {
+  const dir = makeSite()
+  fs.writeFileSync(path.join(dir, 'static/_redirects'), '/hazelcast/latest/*  /hazelcast/5.7/:splat  307!\n' +
+    '/hazelcast/latest-dev/*  /hazelcast/6.0-snapshot/:splat  307!\n')
+  applySteps(dir, planBump(release(), readState(dir)).steps)
+  assert.equal(read(dir, 'static/_redirects'), '/hazelcast/latest/*  /hazelcast/6.0/:splat  307!\n' +
+    '/hazelcast/latest-dev/*  /hazelcast/6.1-snapshot/:splat  307!\n' +
+    '\n' +
+    '# Snapshot versions that have since been released\n' +
+    '/hazelcast/6.0-snapshot/*  /hazelcast/6.0/:splat  301!\n')
 })
 
 test('a patch changes only the variables', () => {

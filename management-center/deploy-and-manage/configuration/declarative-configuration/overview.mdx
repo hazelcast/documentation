@@ -202,6 +202,12 @@ If a **different** security provider type is already active (however it got ther
 
 :::
 
+:::note
+
+Removing the `securityProvider` block from the file does not deactivate the active provider, and does not stop Management Center from starting. The provider stays as it is. If a provider other than Dev Mode is active and the file has no `securityProvider` block, Management Center logs a warning at startup that names the active provider and points to `hz-mc conf security reset`. To remove the provider, run that command. Management Center logs no warning when no provider or Dev Mode is active.
+
+:::
+
 ### Local
 
 Mirrors [Local security provider](../../security/user-authentication/local-security-provider.mdx). Unlike the other providers, the `local` block holds no connection config, only the users to provision once the provider is active. The block must declare at least one user with the `admin` role, or Management Center refuses to start. `role` is one of `readonly`, `readwrite`, `metricsonly`, or `admin`.

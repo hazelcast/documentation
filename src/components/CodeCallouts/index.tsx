@@ -33,7 +33,7 @@ function itemContent(li: React.ReactElement): ReactNode[] {
 
 export default function CodeCallouts({children}: {children: ReactNode}) {
   return (
-    <div className="conum-list">
+    <div className="conum-list" data-md-callouts>
       {calloutItems(children).map((li, i) => (
         <div className="conum-item" key={i}>
           <i className="conum" data-value={i + 1} />

@@ -95,9 +95,10 @@ test('a major/minor release adds the release and moves main to the next snapshot
 
 test('a major/minor release copies main and moves the latest redirects', () => {
   const {steps} = planBump(flags(), base())
-  assert.deepEqual(steps.map((step) => step.step), ['addRelease', 'setCurrent', 'setVars', 'setLatestRedirects', 'dropPlaceholders', 'setVars', 'setVars'])
+  assert.deepEqual(steps.map((step) => step.step), ['addRelease', 'setCurrent', 'setVars', 'setLatestRedirects', 'redirectSnapshot', 'dropPlaceholders', 'setVars', 'setVars'])
   assert.equal(steps.find((step) => step.step === 'addRelease').fromSeg, '6.0-snapshot')
   assert.deepEqual(steps.find((step) => step.step === 'setLatestRedirects'), {step: 'setLatestRedirects', component: PLATFORM, latest: '6.0', latestDev: '6.1-snapshot'})
+  assert.deepEqual(steps.find((step) => step.step === 'redirectSnapshot'), {step: 'redirectSnapshot', component: PLATFORM, from: '6.0-snapshot', to: '6.0'})
 })
 
 test('a patch of a version that is not live changes nothing', () => {
@@ -178,6 +179,7 @@ test('an MC major/minor adds the release on the newest Platform release, moves m
   expected.variables[PLATFORM]['5.7']['page-latest-supported-mc'] = '5.12'
   assert.deepEqual(next, expected)
   assert.deepEqual(steps.find((step) => step.step === 'setLatestRedirects'), {step: 'setLatestRedirects', component: MC, latest: '5.12', latestDev: '5.13-snapshot'})
+  assert.deepEqual(steps.find((step) => step.step === 'redirectSnapshot'), {step: 'redirectSnapshot', component: MC, from: '5.12-snapshot', to: '5.12'})
   assert.equal(steps.find((step) => step.step === 'addAlias').from, '/management-center/5.12/release-notes/5-12-0')
 })
 

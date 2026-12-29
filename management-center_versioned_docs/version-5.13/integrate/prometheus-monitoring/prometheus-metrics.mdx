@@ -1,0 +1,886 @@
+---
+title: "Prometheus metrics"
+description: "Reference for the V1 and V2 names under which Management Center exports Hazelcast metrics to Prometheus."
+sidebar_position: 1
+slug: /integrate/prometheus-metrics
+enterprise: true
+---
+
+Management Center automatically reformats all <Variable href="/hazelcast/{page-latest-supported-hazelcast}/list-of-metrics" text="Hazelcast cluster metrics" /> for compatibility with Prometheus.
+
+In addition, Management Center updates a subset of metrics to align with Prometheus best practice recommendations. This makes it easier to construct complex queries, build dashboards, and work alongside metrics from other applications.
+
+## Metrics versions
+
+By default, Management Center exposes two versions of the <Variable href="/hazelcast/{page-latest-supported-hazelcast}/list-of-metrics" text="Hazelcast Metrics" />:
+
+**Version 1 (V1) metrics** apply a basic transformation for compatibility with Prometheus:
+  - Replace `.`, `:`, and `-` with `_`
+  - Add `hz_` prefix
+
+Every Platform metric is included in the V1 output.
+
+**Version 2 (V2) metrics** apply an advanced transformation for conformity with [Prometheus naming conventions](https://prometheus.io/docs/practices/naming/):
+  - Use `snake_case`
+  - Add `hazelcast_` prefix
+  - Take each metric name from a fixed list in Management Center
+  - Combine related metrics and add labels
+  - Convert to recommended base units:
+    - Time in seconds
+    - Memory in bytes
+    - Percentages as ratios (for example, 50% converts to 0.5)
+  - Append units to metric names
+  - Remove unit labels
+  - Append `_total` to accumulated metrics
+
+V2 output contains only the metrics in that list. A metric that is not in the list appears only in V1 output.
+
+The tables on this page list only the metrics that have a version 2 (V2) name.
+
+In some cases, several V1 metrics are combined into a single V2 metric differentiated by labels. For example, `hazelcast_map_operations_total` replaces `hz_map_getCount` and `hz_map_setCount` by adding `operation="get"` and `operation="set"` labels.
+
+### Examples
+
+This table compares four map metrics in V1 and V2:
+
+| V1 metric | V2 metric | V2 labels | V2 value |
+| --- | --- | --- | --- |
+| `hz_map_queryCount` | `hazelcast_map_queries_total` | No `unit` label | Same as V1 |
+| `hz_map_creationTime` | `hazelcast_map_creation_timestamp_seconds` | No `unit` label | Seconds instead of milliseconds |
+| `hz_map_totalMaxRemoveLatency` | `hazelcast_map_latency_max_seconds` | `operation="remove"` instead of `unit` | Seconds instead of milliseconds |
+| `hz_map_totalPutLatency` | `hazelcast_map_latency_seconds_total` | `operation="put"` instead of `unit` | Seconds instead of milliseconds |
+
+This is how they would look as `/metrics` output:
+
+```none
+# queryCount in V1 and V2
+hz_map_queryCount{name="map-1",mc_member="127.0.0.1:5701",mc_cluster="Cluster-1",unit="COUNT",} 0.0 1737715903399
+hazelcast_map_queries_total{name="map-1",mc_member="127.0.0.1:5701",mc_cluster="Cluster-1",} 0.0 1737715903399
+
+# creationTime in V1 and V2
+hz_map_creationTime{name="map-1",mc_member="127.0.0.1:5701",mc_cluster="Cluster-1",unit="MS",} 1.737715861118E12 1737715903399
+hazelcast_map_creation_timestamp_seconds{name="map-1",mc_member="127.0.0.1:5701",mc_cluster="Cluster-1",} 1.737715861118E9 1737715903399
+
+# totalMaxRemoveLatency in V1 and V2
+hz_map_totalMaxRemoveLatency{name="map-1",mc_member="127.0.0.1:5701",mc_cluster="Cluster-1",unit="MS",} 0.0 1737715903399
+hazelcast_map_latency_max_seconds{name="map-1",mc_member="127.0.0.1:5701",mc_cluster="Cluster-1",operation="remove",} 0.0 1737715903399
+
+# totalPutLatency in V1 and V2
+hz_map_totalPutLatency{name="map-1",mc_member="127.0.0.1:5701",mc_cluster="Cluster-1",unit="MS",} 2019.0 1743601193973
+hazelcast_map_latency_seconds_total{name="map-1",mc_member="127.0.0.1:5701",mc_cluster="Cluster-1",operation="put",} 2.019 1743601193973
+```
+
+### Change the metrics version {/* #config */}
+
+To change which set of metrics is exposed to Prometheus, update the `hazelcast.mc.prometheusExporter.printers` system property:
+
+- V1 and V2 (default): `hazelcast.mc.prometheusExporter.printers=V1,V2`
+- V1 only: `hazelcast.mc.prometheusExporter.printers=V1`
+- V2 only: `hazelcast.mc.prometheusExporter.printers=V2`
+
+See [System properties and environment variables](../../deploy-and-manage/configuration/system-properties.mdx).
+
+:::important
+
+If you set the property to `V2`, Management Center will only expose the subset of metrics that have updated versions available.
+
+:::
+
+## Map
+
+| V1 metric `hz_` | V2 metric `hazelcast_` | Additional labels |
+| --- | --- | --- |
+| `map_backupCount` | `map_backups_total` | n/a |
+| `map_backupEntryCount` | `map_backup_entries_total` | n/a |
+| `map_backupEntryMemoryCost` | `map_backup_entries_memory_cost_bytes` | n/a |
+| `map_creationTime` | `map_creation_timestamp_seconds` | n/a |
+| `map_dirtyEntryCount` | `map_dirty_entries_total` | n/a |
+| `map_evictionCount` | `map_evictions_total` | n/a |
+| `map_expirationCount` | `map_expirations_total` | n/a |
+| `map_getCount` | `map_operations_total` | `operation=get` |
+| `map_heapCost` | `map_heap_cost_bytes` | n/a |
+| `map_indexedQueryCount` | `map_indexed_queries_total` | n/a |
+| `map_lastAccessTime` | `map_last_access_timestamp_seconds` | n/a |
+| `map_lastUpdateTime` | `map_last_update_timestamp_seconds` | n/a |
+| `map_lockedEntryCount` | `map_locked_entries_total` | n/a |
+| `map_merkleTreesCost` | `map_merkle_trees_cost_bytes` | n/a |
+| `map_numberOfEvents` | `map_events_total` | n/a |
+| `map_numberOfOtherOperations` | `map_operations_total` | `operation=other` |
+| `map_ownedEntryCount` | `map_owned_entries_total` | n/a |
+| `map_ownedEntryMemoryCost` | `map_owned_entry_memory_cost_bytes` | n/a |
+| `map_putCount` | `map_operations_total` | `operation=put` |
+| `map_queryCount` | `map_queries_total` | n/a |
+| `map_removeCount` | `map_operations_total` | `operation=remove` |
+| `map_setCount` | `map_operations_total` | `operation=set` |
+| `map_hits` | `map_hits_total` | n/a |
+| `map_totalGetLatency` | `map_latency_seconds_total` | `operation=get` |
+| `map_totalMaxGetLatency` | `map_latency_max_seconds` | `operation=get` |
+| `map_totalPutLatency` | `map_latency_seconds_total` | `operation=put` |
+| `map_totalMaxPutLatency` | `map_latency_max_seconds` | `operation=put` |
+| `map_totalRemoveLatency` | `map_latency_seconds_total` | `operation=remove` |
+| `map_totalMaxRemoveLatency` | `map_latency_max_seconds` | `operation=remove` |
+| `map_totalSetLatency` | `map_latency_seconds_total` | `operation=set` |
+| `map_totalMaxSetLatency` | `map_latency_max_seconds` | `operation=set` |
+| `map_index_creationTime` | `map_index_creation_timestamp_seconds` | n/a |
+| `map_index_hitCount` | `map_index_hits_total` | n/a |
+| `map_index_insertCount` | `map_index_inserts_total` | n/a |
+| `map_index_memoryCost` | `map_index_memory_cost_bytes` | n/a |
+| `map_index_queryCount` | `map_index_queries_total` | n/a |
+| `map_index_removeCount` | `map_index_removes_total` | n/a |
+| `map_index_totalInsertLatency` | `map_index_latency_seconds_total` | `operation=insert` |
+| `map_index_totalRemoveLatency` | `map_index_latency_seconds_total` | `operation=remove` |
+| `map_index_totalUpdateLatency` | `map_index_latency_seconds_total` | `operation=update` |
+| `map_index_updateCount` | `map_index_updates_total` | n/a |
+| `map_index_averageHitLatency` | `map_index_average_hit_latency_seconds` | n/a |
+| `map_index_averageHitSelectivity` | `map_index_average_hit_selectivity_ratio` | n/a |
+| `map_index_partitionsIndexed` | `map_index_partitions_indexed_total` | n/a |
+| `map_index_partitionUpdatesStarted` | `map_index_partition_updates_started_total` | n/a |
+| `map_index_partitionUpdatesFinished` | `map_index_partition_updates_finished_total` | n/a |
+| `map_index_notReadyQueryCount` | `map_index_not_ready_queries_total` | n/a |
+| `map_entrySetCount` | `map_operations_total` | `operation=entry_set` |
+| `map_noMatchingIndexQueryCount` | `map_no_matching_index_queries_total` | n/a |
+| `map_indexesSkippedQueryCount` | `map_indexes_skipped_queries_total` | n/a |
+| `map_queryLimiterHitCount` | `map_query_limiter_hits_total` | n/a |
+| `map_store_offloaded_operations_waitingToBeProcessedCount` | `map_store_offloaded_operations_waiting_to_be_processed_total` | n/a |
+| `map_valuesCount` | `map_values_total` | n/a |
+
+## Set
+
+| V1 metric `hz_` | V2 metric `hazelcast_` | Additional labels |
+| --- | --- | --- |
+| `set_creationTime` | `set_creation_timestamp_seconds` | n/a |
+| `set_lastAccessTime` | `set_last_access_timestamp_seconds` | n/a |
+| `set_lastUpdateTime` | `set_last_update_timestamp_seconds` | n/a |
+
+## List
+
+| V1 metric `hz_` | V2 metric `hazelcast_` | Additional labels |
+| --- | --- | --- |
+| `list_creationTime` | `list_creation_timestamp_seconds` | n/a |
+| `list_lastAccessTime` | `list_last_access_timestamp_seconds` | n/a |
+| `list_lastUpdateTime` | `list_last_update_timestamp_seconds` | n/a |
+
+## Operating system
+
+| V1 metric `hz_` | V2 metric `hazelcast_` | Additional labels |
+| --- | --- | --- |
+| `os_committedVirtualMemorySize` | `os_committed_virtual_memory_size_bytes` | n/a |
+| `os_freePhysicalMemorySize` | `os_free_physical_memory_size_bytes` | n/a |
+| `os_freeSwapSpaceSize` | `os_free_swap_space_size_bytes` | n/a |
+| `os_maxFileDescriptorCount` | `os_max_file_descriptor_total` | n/a |
+| `os_openFileDescriptorCount` | `os_open_file_descriptor_total` | n/a |
+| `os_processCpuLoad` | `os_process_cpu_load_ratio` | n/a |
+| `os_processCpuTime` | `os_process_cpu_time_seconds` | n/a |
+| `os_systemCpuLoad` | `os_system_cpu_load_ratio` | n/a |
+| `os_systemLoadAverage` | `os_system_load_average_ratio` | n/a |
+| `os_totalPhysicalMemorySize` | `os_total_physical_memory_size_bytes` | n/a |
+| `os_totalSwapSpaceSize` | `os_total_swap_space_size_bytes` | n/a |
+
+## Events
+
+| V1 metric `hz_` | V2 metric `hazelcast_` | Additional labels |
+| --- | --- | --- |
+| `event_eventQueueSize` | `event_queue_size_total` | n/a |
+| `event_eventsProcessed` | `event_processed_total` | n/a |
+| `event_listenerCount` | `event_listeners_total` | n/a |
+| `event_publicationCount` | `event_publications_total` | n/a |
+| `event_queueCapacity` | `event_queue_capacity_total` | n/a |
+| `event_rejectedCount` | `event_rejected_total` | n/a |
+| `event_syncDeliveryFailureCount` | `event_sync_delivery_failures_total` | n/a |
+| `event_threadCount` | `event_threads_total` | n/a |
+| `event_totalFailureCount` | `event_failures_total` | n/a |
+
+## Listeners
+
+| V1 metric `hz_` | V2 metric `hazelcast_` | Additional labels |
+| --- | --- | --- |
+| `listeners_eventsProcessed` | `listeners_events_processed_total` | n/a |
+| `listeners_eventQueueSize` | `listeners_event_queue_size_total` | n/a |
+
+## Capacity
+
+| V1 metric `hz_` | V2 metric `hazelcast_` | Additional labels |
+| --- | --- | --- |
+| `file_partition_freeSpace` | `file_partition_free_space_bytes` | n/a |
+| `file_partition_totalSpace` | `file_partition_total_space_bytes` | n/a |
+| `file_partition_usableSpace` | `file_partition_usable_space_bytes` | n/a |
+
+## Garbage collection
+
+| V1 metric `hz_` | V2 metric `hazelcast_` | Additional labels |
+| --- | --- | --- |
+| `gc_majorCount` | `gc_major_total` | n/a |
+| `gc_majorTime` | `gc_major_time_seconds_total` | n/a |
+| `gc_minorCount` | `gc_minor_total` | n/a |
+| `gc_minorTime` | `gc_minor_time_seconds_total` | n/a |
+| `gc_unknownCount` | `gc_unknown_total` | n/a |
+| `gc_unknownTime` | `gc_unknown_time_seconds_total` | n/a |
+
+## Memory
+
+| V1 metric `hz_` | V2 metric `hazelcast_` | Additional labels |
+| --- | --- | --- |
+| `memory_committedHeap` | `memory_committed_heap_bytes` | n/a |
+| `memory_committedNative` | `memory_committed_native_bytes` | n/a |
+| `memory_freeHeap` | `memory_free_heap_bytes` | n/a |
+| `memory_freeNative` | `memory_free_native_bytes` | n/a |
+| `memory_freePhysical` | `memory_free_physical_bytes` | n/a |
+| `memory_maxHeap` | `memory_max_heap_bytes` | n/a |
+| `memory_maxMetadata` | `memory_max_metadata_bytes` | n/a |
+| `memory_maxNative` | `memory_max_native_bytes` | n/a |
+| `memory_totalPhysical` | `memory_total_physical_bytes` | n/a |
+| `memory_usedHeap` | `memory_used_heap_bytes` | n/a |
+| `memory_usedMetadata` | `memory_used_metadata_bytes` | n/a |
+| `memory_usedNative` | `memory_used_native_bytes` | n/a |
+
+## Memory Manager
+
+| V1 metric `hz_` | V2 metric `hazelcast_` | Additional labels |
+| --- | --- | --- |
+| `memorymanager_stats_committedHeap` | `memorymanager_committed_heap_bytes` | n/a |
+| `memorymanager_stats_committedNative` | `memorymanager_committed_native_bytes` | n/a |
+| `memorymanager_stats_freeHeap` | `memorymanager_free_heap_bytes` | n/a |
+| `memorymanager_stats_freeNative` | `memorymanager_free_native_bytes` | n/a |
+| `memorymanager_stats_freePhysical` | `memorymanager_free_physical_bytes` | n/a |
+| `memorymanager_stats_maxHeap` | `memorymanager_max_heap_bytes` | n/a |
+| `memorymanager_stats_maxMetadata` | `memorymanager_max_metadata_bytes` | n/a |
+| `memorymanager_stats_maxNative` | `memorymanager_max_native_bytes` | n/a |
+| `memorymanager_stats_totalPhysical` | `memorymanager_total_physical_bytes` | n/a |
+| `memorymanager_stats_usedHeap` | `memorymanager_used_heap_bytes` | n/a |
+| `memorymanager_stats_usedMetadata` | `memorymanager_used_metadata_bytes` | n/a |
+| `memorymanager_stats_usedNative` | `memorymanager_used_native_bytes` | n/a |
+
+## Operations
+
+| V1 metric `hz_` | V2 metric `hazelcast_` | Additional labels |
+| --- | --- | --- |
+| `operation_adhoc_executedOperationsCount` | `operation_adhoc_executed_operations_total` | n/a |
+| `operation_asyncOperations` | `operation_async_operations_total` | n/a |
+| `operation_completedCount` | `operation_completed_total` | n/a |
+| `operation_failedBackups` | `operation_failed_backups_total` | n/a |
+| `operation_generic_executedOperationsCount` | `operation_generic_executed_operations_total` | n/a |
+| `operation_genericPriorityQueueSize` | `operation_generic_priority_queue_size_total` | n/a |
+| `operation_genericQueueSize` | `operation_generic_queue_size_total` | n/a |
+| `operation_genericThreadCount` | `operation_generic_threads_total` | n/a |
+| `operation_invocations_backupTimeoutMillis` | `operation_invocations_backup_timeout_seconds` | n/a |
+| `operation_invocations_backupTimeouts` | `operation_invocations_backup_timeouts_total` | n/a |
+| `operation_invocations_delayedExecutionCount` | `operation_invocations_delayed_executions_total` | n/a |
+| `operation_invocations_heartbeatBroadcastPeriodMillis` | `operation_invocations_heartbeat_broadcast_period_seconds` | n/a |
+| `operation_invocations_heartbeatPacketsReceived` | `operation_invocations_heartbeat_packets_received_total` | n/a |
+| `operation_invocations_heartbeatPacketsSent` | `operation_invocations_heartbeat_packets_sent_total` | n/a |
+| `operation_invocations_invocationScanPeriodMillis` | `operation_invocations_invocation_scan_period_seconds` | n/a |
+| `operation_invocations_invocationTimeoutMillis` | `operation_invocations_invocation_timeout_seconds` | n/a |
+| `operation_invocations_lastCallId` | `operation_invocations_last_call_id_total` | n/a |
+| `operation_invocations_normalTimeouts` | `operation_invocations_normal_timeouts_total` | n/a |
+| `operation_invocations_pending` | `operation_invocations_pending_total` | n/a |
+| `operation_invocations_usedPercentage` | `operation_invocations_used_ratio` | n/a |
+| `operation_parker_parkQueueCount` | `operation_parker_park_queue_total` | n/a |
+| `operation_parker_totalParkedOperationCount` | `operation_parker_parked_operations_total` | n/a |
+| `operation_partition_executedOperationsCount` | `operation_partition_executed_operations_total` | n/a |
+| `operation_partitionThreadCount` | `operation_partition_threads_total` | n/a |
+| `operation_priorityQueueSize` | `operation_priority_queue_size_total` | n/a |
+| `operation_queueSize` | `operation_queue_size_total` | n/a |
+| `operation_responseQueueSize` | `operation_response_queue_size_total` | n/a |
+| `operation_responses_backupCount` | `operation_responses_backups_total` | n/a |
+| `operation_responses_errorCount` | `operation_responses_errors_total` | n/a |
+| `operation_responses_missingCount` | `operation_responses_missing_total` | n/a |
+| `operation_responses_normalCount` | `operation_responses_normal_total` | n/a |
+| `operation_responses_timeoutCount` | `operation_responses_timeouts_total` | n/a |
+| `operation_retryCount` | `operation_retries_total` | n/a |
+| `operation_runningCount` | `operation_running_total` | n/a |
+| `operation_runningGenericCount` | `operation_running_generic_total` | n/a |
+| `operation_runningPartitionCount` | `operation_running_partition_total` | n/a |
+| `operation_thread_completedOperationCount` | `operation_thread_completed_operations_total` | n/a |
+| `operation_thread_completedOperationBatchCount` | `operation_thread_completed_operation_batches_total` | n/a |
+| `operation_thread_completedPacketCount` | `operation_thread_completed_packets_total` | n/a |
+| `operation_thread_completedPartitionSpecificRunnableCount` | `operation_thread_completed_partition_specific_runnables_total` | n/a |
+| `operation_thread_completedRunnableCount` | `operation_thread_completed_runnables_total` | n/a |
+| `operation_thread_completedTotalCount` | `operation_thread_completed_total` | n/a |
+| `operation_thread_errorCount` | `operation_thread_errors_total` | n/a |
+| `operation_thread_normalPendingCount` | `operation_thread_normal_pending_total` | n/a |
+| `operation_thread_priorityPendingCount` | `operation_thread_priority_pending_total` | n/a |
+| `operation_callTimeoutCount` | `operation_call_timeouts_total` | n/a |
+
+## Runtime
+
+| V1 metric `hz_` | V2 metric `hazelcast_` | Additional labels |
+| --- | --- | --- |
+| `runtime_availableProcessors` | `runtime_available_processors_total` | n/a |
+| `runtime_freeMemory` | `runtime_free_memory_bytes` | n/a |
+| `runtime_maxMemory` | `runtime_max_memory_bytes` | n/a |
+| `runtime_totalMemory` | `runtime_total_memory_bytes` | n/a |
+| `runtime_uptime` | `runtime_up_time_seconds_total` | n/a |
+| `runtime_usedMemory` | `runtime_used_memory_bytes` | n/a |
+
+## TCP
+
+| V1 metric `hz_` | V2 metric `hazelcast_` | Additional labels |
+| --- | --- | --- |
+| `tcp_acceptor_eventCount` | `tcp_acceptor_events_total` | n/a |
+| `tcp_acceptor_exceptionCount` | `tcp_acceptor_exceptions_total` | n/a |
+| `tcp_acceptor_idleTimeMillis` | `tcp_acceptor_idle_time_seconds` | n/a |
+| `tcp_acceptor_selectorRecreateCount` | `tcp_acceptor_selector_recreate_total` | n/a |
+| `tcp_balancer_imbalanceDetectedCount` | `tcp_balancer_imbalance_detected_total` | n/a |
+| `tcp_balancer_migrationCompletedCount` | `tcp_balancer_migration_completed_total` | n/a |
+| `tcp_bytesReceived` | `tcp_received_bytes` | n/a |
+| `tcp_bytesSend` | `tcp_sent_bytes` | n/a |
+| `tcp_connection_acceptedSocketCount` | `tcp_connection_accepted_socket_total` | n/a |
+| `tcp_connection_activeCount` | `tcp_connection_active_total` | n/a |
+| `tcp_connection_clientCount` | `tcp_connection_clients_total` | n/a |
+| `tcp_connection_closedCount` | `tcp_connection_closed_total` | n/a |
+| `tcp_connection_connectionListenerCount` | `tcp_connection_listeners_total` | n/a |
+| `tcp_connection_count` | `tcp_connection_total` | n/a |
+| `tcp_connection_inProgressCount` | `tcp_connection_in_progress_total` | n/a |
+| `tcp_connection_openedCount` | `tcp_connection_opened_total` | n/a |
+| `tcp_connection_textCount` | `tcp_connection_text_total` | n/a |
+| `tcp_connection_in_completedMigrations` | `tcp_connection_completed_migrations_total` | `direction=in` |
+| `tcp_connection_out_completedMigrations` | `tcp_connection_completed_migrations_total` | `direction=out` |
+| `tcp_connection_in_opsInterested` | `tcp_connection_ops_interested_total` | `direction=in` |
+| `tcp_connection_out_opsInterested` | `tcp_connection_ops_interested_total` | `direction=out` |
+| `tcp_connection_in_opsReady` | `tcp_connection_ops_ready_total` | `direction=in` |
+| `tcp_connection_out_opsReady` | `tcp_connection_ops_ready_total` | `direction=out` |
+| `tcp_connection_in_ownerId` | `tcp_connection_owner_id_total` | `direction=in` |
+| `tcp_connection_out_ownerId` | `tcp_connection_owner_id_total` | `direction=out` |
+| `tcp_connection_in_processCount` | `tcp_connection_process_total` | `direction=in` |
+| `tcp_connection_out_processCount` | `tcp_connection_process_total` | `direction=out` |
+| `tcp_connection_in_startedMigrations` | `tcp_connection_started_migrations_total` | `direction=in` |
+| `tcp_connection_out_startedMigrations` | `tcp_connection_started_migrations_total` | `direction=out` |
+| `tcp_connection_in_bytesRead` | `tcp_connection_in_read_bytes` | n/a |
+| `tcp_connection_in_idleTimeMs` | `tcp_connection_in_idle_time_seconds` | n/a |
+| `tcp_connection_in_normalFramesRead` | `tcp_connection_in_normal_frames_read_total` | n/a |
+| `tcp_connection_in_priorityFramesRead` | `tcp_connection_in_priority_frames_read_total` | n/a |
+| `tcp_connection_out_bytesWritten` | `tcp_connection_out_written_bytes` | n/a |
+| `tcp_connection_out_idleTimeMillis` | `tcp_connection_out_idle_time_seconds` | n/a |
+| `tcp_connection_out_normalFramesWritten` | `tcp_connection_out_normal_frames_written_total` | n/a |
+| `tcp_connection_out_priorityFramesWritten` | `tcp_connection_out_priority_frames_written_total` | n/a |
+| `tcp_connection_out_priorityWriteQueuePendingBytes` | `tcp_connection_out_priority_write_queue_pending_bytes` | n/a |
+| `tcp_connection_out_priorityWriteQueueSize` | `tcp_connection_out_priority_write_queue_size_total` | n/a |
+| `tcp_connection_out_scheduled` | `tcp_connection_out_scheduled_total` | n/a |
+| `tcp_connection_out_writeQueuePendingBytes` | `tcp_connection_out_write_queue_pending_bytes` | n/a |
+| `tcp_connection_out_writeQueueSize` | `tcp_connection_out_write_queue_size_total` | n/a |
+| `tcp_inputThread_bytesTransceived` | `tcp_transceived_bytes` | `thread=input` |
+| `tcp_outputThread_bytesTransceived` | `tcp_transceived_bytes` | `thread=output` |
+| `tcp_inputThread_completedTaskCount` | `tcp_completed_tasks_total` | `thread=input` |
+| `tcp_outputThread_completedTaskCount` | `tcp_completed_tasks_total` | `thread=output` |
+| `tcp_inputThread_eventCount` | `tcp_events_total` | `thread=input` |
+| `tcp_outputThread_eventCount` | `tcp_events_total` | `thread=output` |
+| `tcp_inputThread_framesTransceived` | `tcp_transceived_frames_total` | `thread=input` |
+| `tcp_outputThread_framesTransceived` | `tcp_transceived_frames_total` | `thread=output` |
+| `tcp_inputThread_idleTimeMillis` | `tcp_idle_seconds` | `thread=input` |
+| `tcp_outputThread_idleTimeMillis` | `tcp_idle_seconds` | `thread=output` |
+| `tcp_inputThread_ioThreadId` | `tcp_io_thread_id_total` | `thread=input` |
+| `tcp_outputThread_ioThreadId` | `tcp_io_thread_id_total` | `thread=output` |
+| `tcp_inputThread_priorityFramesTransceived` | `tcp_priority_frames_transceived_total` | `thread=input` |
+| `tcp_outputThread_priorityFramesTransceived` | `tcp_priority_frames_transceived_total` | `thread=output` |
+| `tcp_inputThread_processCount` | `tcp_process_total` | `thread=input` |
+| `tcp_outputThread_processCount` | `tcp_process_total` | `thread=output` |
+| `tcp_inputThread_selectorIOExceptionCount` | `tcp_selector_io_exceptions_total` | `thread=input` |
+| `tcp_outputThread_selectorIOExceptionCount` | `tcp_selector_io_exceptions_total` | `thread=output` |
+| `tcp_inputThread_taskQueueSize` | `tcp_task_queue_size_total` | `thread=input` |
+| `tcp_outputThread_taskQueueSize` | `tcp_task_queue_size_total` | `thread=output` |
+| `tcp_inputThread_selectorRebuildCount` | `tcp_selector_rebuild_total` | `thread=input` |
+| `tcp_outputThread_selectorRebuildCount` | `tcp_selector_rebuild_total` | `thread=output` |
+
+## Threads
+
+| V1 metric `hz_` | V2 metric `hazelcast_` | Additional labels |
+| --- | --- | --- |
+| `thread_daemonThreadCount` | `thread_daemon_total` | n/a |
+| `thread_peakThreadCount` | `thread_peak_total` | n/a |
+| `thread_threadCount` | `thread_total` | n/a |
+| `thread_totalStartedThreadCount` | `thread_started_total` | n/a |
+
+## Topic
+
+| V1 metric `hz_` | V2 metric `hazelcast_` | Additional labels |
+| --- | --- | --- |
+| `topic_creationTime` | `topic_creation_timestamp_seconds` | n/a |
+| `topic_totalPublishes` | `topic_publishes_total` | n/a |
+| `topic_totalReceivedMessages` | `topic_received_messages_total` | n/a |
+
+## Reliable Topic
+
+| V1 metric `hz_` | V2 metric `hazelcast_` | Additional labels |
+| --- | --- | --- |
+| `reliableTopic_creationTime` | `reliable_topic_creation_timestamp_seconds` | n/a |
+| `reliableTopic_totalPublishes` | `reliable_topic_publishes_total` | n/a |
+| `reliableTopic_totalReceivedMessages` | `reliable_topic_received_messages_total` | n/a |
+
+## Flake ID Generator
+
+| V1 metric `hz_` | V2 metric `hazelcast_` | Additional labels |
+| --- | --- | --- |
+| `flakeIdGenerator_batchCount` | `flake_id_generator_batches_total` | n/a |
+| `flakeIdGenerator_creationTime` | `flake_id_generator_creation_timestamp_seconds` | n/a |
+| `flakeIdGenerator_idCount` | `flake_id_generator_ids_total` | n/a |
+
+## PN counter
+
+| V1 metric `hz_` | V2 metric `hazelcast_` | Additional labels |
+| --- | --- | --- |
+| `pnCounter_creationTime` | `pn_counter_creation_timestamp_seconds` | n/a |
+| `pnCounter_totalDecrementOperationCount` | `pn_counter_decrement_operations_total` | n/a |
+| `pnCounter_totalIncrementOperationCount` | `pn_counter_increment_operations_total` | n/a |
+| `pnCounter_value` | `pn_counter_value_total` | n/a |
+
+## User Code Deployment
+
+| V1 metric `hz_` | V2 metric `hazelcast_` | Additional labels |
+| --- | --- | --- |
+| `classloading_loadedClassesCount` | `user_code_deployment_currently_loaded_classes_total` | n/a |
+| `classloading_totalLoadedClassesCount` | `user_code_deployment_loaded_classes_total` | n/a |
+| `classloading_unloadedClassesCount` | `user_code_deployment_unloaded_classes_total` | n/a |
+
+## Clients
+
+| V1 metric `hz_` | V2 metric `hazelcast_` | Additional labels |
+| --- | --- | --- |
+| `client_endpoint_count` | `client_endpoints_total` | n/a |
+| `client_endpoint_totalRegistrations` | `client_endpoint_registrations_total` | n/a |
+
+## Client invocations
+
+| V1 metric `hz_` | V2 metric `hazelcast_` | Additional labels |
+| --- | --- | --- |
+| `invocations_maxCurrentInvocations` | `invocations_max_current_total` | n/a |
+| `invocations_pendingCalls` | `invocations_pending_calls_total` | n/a |
+| `invocations_startedInvocations` | `invocations_started_total` | n/a |
+
+## HD Memory Store
+
+| V1 metric `hz_` | V2 metric `hazelcast_` | Additional labels |
+| --- | --- | --- |
+| `map_usedMemory` | `map_hd_used_memory_bytes` | n/a |
+| `map_forceEvictionCount` | `map_hd_force_evictions_total` | n/a |
+| `map_forceEvictedEntryCount` | `map_hd_force_evicted_entries_total` | n/a |
+| `map_entryCount` | `map_hd_entries_total` | n/a |
+
+## Proxies
+
+| V1 metric `hz_` | V2 metric `hazelcast_` | Additional labels |
+| --- | --- | --- |
+| `proxy_createdCount` | `proxy_created_total` | n/a |
+| `proxy_destroyedCount` | `proxy_destroyed_total` | n/a |
+| `proxy_proxyCount` | `proxy_active_total` | n/a |
+
+## Transactions
+
+| V1 metric `hz_` | V2 metric `hazelcast_` | Additional labels |
+| --- | --- | --- |
+| `transactions_commitCount` | `transactions_committed_total` | n/a |
+| `transactions_rollbackCount` | `transactions_rolled_back_total` | n/a |
+| `transactions_startCount` | `transactions_started_total` | n/a |
+
+## User Code Namespace (UCN)
+
+| V1 metric `hz_` | V2 metric `hazelcast_` | Additional labels |
+| --- | --- | --- |
+| `ucn_updateTime` | `ucn_update_timestamp_seconds` | n/a |
+| `ucn_resourceCount` | `ucn_resources_total` | n/a |
+| `ucn_resource_resourceType` | `ucn_resource_type_info` | n/a |
+| `ucn_resource_resourceSizeBytes` | `ucn_resource_size_bytes` | n/a |
+
+## Persistence
+
+| V1 metric `hz_` | V2 metric `hazelcast_` | Additional labels |
+| --- | --- | --- |
+| `persistence_liveTombstones` | `persistence_live_tombstones_total` | n/a |
+| `persistence_liveValues` | `persistence_live_values_total` | n/a |
+| `persistence_tombGarbage` | `persistence_tomb_garbage_bytes` | n/a |
+| `persistence_tombOccupancy` | `persistence_tomb_occupancy_bytes` | n/a |
+| `persistence_valGarbage` | `persistence_val_garbage_bytes` | n/a |
+| `persistence_valOccupancy` | `persistence_val_occupancy_bytes` | n/a |
+
+## Streaming engine
+
+| V1 metric `hz_` | V2 metric `hazelcast_` | Additional labels |
+| --- | --- | --- |
+| `blockingWorkerCount` | `streaming_engine_blocking_workers_total` | n/a |
+| `jobs_submitted` | `streaming_engine_jobs_submitted_total` | n/a |
+| `jobs_completedSuccessfully` | `streaming_engine_jobs_completed_successfully_total` | n/a |
+| `jobs_completedWithFailure` | `streaming_engine_jobs_completed_with_failure_total` | n/a |
+| `jobs_executionStarted` | `streaming_engine_jobs_executions_started_total` | n/a |
+| `jobs_executionTerminated` | `streaming_engine_jobs_executions_terminated_total` | n/a |
+| `iterationCount` | `streaming_engine_iterations_total` | n/a |
+| `taskletCount` | `streaming_engine_tasklets_total` | n/a |
+| `jobs_executionCompleted` | `streaming_engine_jobs_executions_completed_total` | n/a |
+
+## Cluster
+
+| V1 metric `hz_` | V2 metric `hazelcast_` | Additional labels |
+| --- | --- | --- |
+| `cluster_clock_clusterStartTime` | `cluster_clock_cluster_start_timestamp_seconds` | n/a |
+| `cluster_clock_clusterTime` | `cluster_clock_cluster_time_seconds_total` | n/a |
+| `cluster_clock_clusterTimeDiff` | `cluster_clock_cluster_time_diff_seconds` | n/a |
+| `cluster_clock_clusterUpTime` | `cluster_clock_cluster_up_time_seconds_total` | n/a |
+| `cluster_clock_localClockTime` | `cluster_clock_local_clock_timestamp_seconds` | n/a |
+| `cluster_clock_maxClusterTimeDiff` | `cluster_clock_max_cluster_time_diff_seconds` | n/a |
+| `cluster_connection_closedTime` | `cluster_connection_closed_timestamp_seconds` | n/a |
+| `cluster_connection_connectionId` | `cluster_connection_connection_id_info` | n/a |
+| `cluster_connection_eventHandlerCount` | `cluster_connection_event_handlers_total` | n/a |
+| `cluster_heartbeat_lastHeartbeat` | `cluster_heartbeat_last_heartbeat_timestamp_seconds` | n/a |
+| `cluster_size` | `cluster_size_total` | n/a |
+
+## Executor service
+
+| V1 metric `hz_` | V2 metric `hazelcast_` | Additional labels |
+| --- | --- | --- |
+| `executor_cancelled` | `executor_operations_total` | `operation=cancelled` |
+| `executor_completed` | `executor_operations_total` | `operation=completed` |
+| `executor_creationTime` | `executor_creation_timestamp_seconds` | n/a |
+| `executor_pending` | `executor_operations_total` | `operation=pending` |
+| `executor_started` | `executor_operations_total` | `operation=started` |
+| `executor_totalExecutionTime` | `executor_execution_time_seconds_total` | n/a |
+| `executor_totalStartLatency` | `executor_start_latency_seconds_total` | n/a |
+| `executor_internal_completedTasks` | `executor_internal_completed_tasks_total` | n/a |
+| `executor_internal_maximumPoolSize` | `executor_internal_maximum_pool_size_total` | n/a |
+| `executor_internal_poolSize` | `executor_internal_pool_size_total` | n/a |
+| `executor_internal_queueSize` | `executor_internal_queue_size_total` | n/a |
+| `executor_internal_remainingQueueCapacity` | `executor_internal_remaining_queue_capacity_total` | n/a |
+
+## Queue
+
+| V1 metric `hz_` | V2 metric `hazelcast_` | Additional labels |
+| --- | --- | --- |
+| `queue_averageAge` | `queue_average_age_seconds` | n/a |
+| `queue_backupItemCount` | `queue_backup_items_total` | n/a |
+| `queue_creationTime` | `queue_creation_timestamp_seconds` | n/a |
+| `queue_eventOperationCount` | `queue_event_operations_total` | n/a |
+| `queue_maxAge` | `queue_max_age_seconds` | n/a |
+| `queue_minAge` | `queue_min_age_seconds` | n/a |
+| `queue_numberOfEmptyPolls` | `queue_empty_polls_total` | n/a |
+| `queue_numberOfEvents` | `queue_events_total` | n/a |
+| `queue_numberOfOffers` | `queue_operations_total` | `operation=offer` |
+| `queue_numberOfOtherOperations` | `queue_operations_total` | `operation=other` |
+| `queue_numberOfPolls` | `queue_operations_total` | `operation=poll` |
+| `queue_numberOfRejectedOffers` | `queue_rejected_offers_total` | n/a |
+| `queue_ownedItemCount` | `queue_owned_items_total` | n/a |
+| `queue_total` | `queue_operations_total` | n/a |
+
+## Near Cache
+
+| V1 metric `hz_` | V2 metric `hazelcast_` | Additional labels |
+| --- | --- | --- |
+| `nearcache_creationTime` | `nearcache_creation_timestamp_seconds` | n/a |
+| `nearcache_evictions` | `nearcache_evictions_total` | n/a |
+| `nearcache_expirations` | `nearcache_expirations_total` | n/a |
+| `nearcache_hits` | `nearcache_hits_total` | n/a |
+| `nearcache_invalidationRequests` | `nearcache_invalidation_requests_total` | n/a |
+| `nearcache_invalidations` | `nearcache_invalidations_total` | n/a |
+| `nearcache_lastPersistenceDuration` | `nearcache_last_persistence_duration_seconds` | n/a |
+| `nearcache_lastPersistenceKeyCount` | `nearcache_last_persistence_keys_total` | n/a |
+| `nearcache_lastPersistenceTime` | `nearcache_last_persistence_timestamp_seconds` | n/a |
+| `nearcache_lastPersistenceWrittenBytes` | `nearcache_last_persistence_written_bytes` | n/a |
+| `nearcache_misses` | `nearcache_misses_total` | n/a |
+| `nearcache_ownedEntryCount` | `nearcache_owned_entries_total` | n/a |
+| `nearcache_ownedEntryMemoryCost` | `nearcache_owned_entries_memory_cost_bytes` | n/a |
+| `nearcache_persistenceCount` | `nearcache_persistences_total` | n/a |
+
+## Cache
+
+| V1 metric `hz_` | V2 metric `hazelcast_` | Additional labels |
+| --- | --- | --- |
+| `cache_averageGetTime` | `cache_average_operation_time_seconds` | `operation=get` |
+| `cache_averagePutTime` | `cache_average_operation_time_seconds` | `operation=put` |
+| `cache_averageRemovalTime` | `cache_average_operation_time_seconds` | `operation=remove` |
+| `cache_cacheEvictions` | `cache_evictions_total` | n/a |
+| `cache_cacheGets` | `cache_operations_total` | `operation=get` |
+| `cache_cacheHits` | `cache_hits_total` | n/a |
+| `cache_cacheHitPercentage` | `cache_hit_ratio` | n/a |
+| `cache_cachePuts` | `cache_operations_total` | `operation=put` |
+| `cache_cacheRemovals` | `cache_operations_total` | `operation=remove` |
+| `cache_cacheMisses` | `cache_misses_total` | n/a |
+| `cache_cacheMissPercentage` | `cache_miss_ratio` | n/a |
+| `cache_creationTime` | `cache_creation_timestamp_seconds` | n/a |
+| `cache_lastAccessTime` | `cache_last_access_timestamp_seconds` | n/a |
+| `cache_lastUpdateTime` | `cache_last_update_timestamp_seconds` | n/a |
+| `cache_ownedEntryCount` | `cache_owned_entries_total` | n/a |
+
+## Raft
+
+| V1 metric `hz_` | V2 metric `hazelcast_` | Additional labels |
+| --- | --- | --- |
+| `raft_destroyedGroupIds` | `raft_destroyed_group_ids_total` | n/a |
+| `raft_group_availableLogCapacity` | `raft_group_available_log_capacity_total` | n/a |
+| `raft_group_commitIndex` | `raft_group_commit_index_total` | n/a |
+| `raft_group_lastApplied` | `raft_group_last_applied_total` | n/a |
+| `raft_group_lastLogIndex` | `raft_group_last_log_index_total` | n/a |
+| `raft_group_lastLogTerm` | `raft_group_last_log_term_total` | n/a |
+| `raft_group_memberCount` | `raft_group_members_total` | n/a |
+| `raft_group_snapshotIndex` | `raft_group_snapshot_index_total` | n/a |
+| `raft_group_term` | `raft_group_term_total` | n/a |
+| `raft_metadata_activeMembersCommitIndex` | `raft_metadata_active_members_commit_index_total` | n/a |
+| `raft_metadata_activeMembers` | `raft_metadata_active_members_total` | n/a |
+| `raft_metadata_groups` | `raft_metadata_groups_total` | n/a |
+| `raft_missingMembers` | `raft_missing_members_total` | n/a |
+| `raft_nodes` | `raft_nodes_total` | n/a |
+| `raft_terminatedRaftNodeGroupIds` | `raft_terminated_node_group_ids_total` | n/a |
+| `raft_group_leadership_averageTimeMs` | `raft_group_leadership_average_time_seconds` | n/a |
+| `raft_group_leadership_electedCount` | `raft_group_leadership_elected_total` | n/a |
+| `raft_group_snapshotBuild_count` | `raft_group_snapshot_build_total` | n/a |
+| `raft_group_snapshotBuild_durationMs` | `raft_group_snapshot_build_duration_seconds` | n/a |
+| `raft_group_snapshotTransfer_count` | `raft_group_snapshot_transfer_total` | n/a |
+| `raft_group_snapshotTransfer_durationMs` | `raft_group_snapshot_transfer_duration_seconds` | n/a |
+
+## Replicated Map
+
+| V1 metric `hz_` | V2 metric `hazelcast_` | Additional labels |
+| --- | --- | --- |
+| `replicatedMap_creationTime` | `replicated_map_creation_timestamp_seconds` | n/a |
+| `replicatedMap_getCount` | `replicated_map_operations_total` | `operation=get` |
+| `replicatedMap_hits` | `replicated_map_hits_total` | n/a |
+| `replicatedMap_lastAccessTime` | `replicated_map_last_access_timestamp_seconds` | n/a |
+| `replicatedMap_lastUpdateTime` | `replicated_map_last_update_timestamp_seconds` | n/a |
+| `replicatedMap_maxGetLatency` | `replicated_map_latency_max_seconds` | `operation=get` |
+| `replicatedMap_maxPutLatency` | `replicated_map_latency_max_seconds` | `operation=put` |
+| `replicatedMap_maxRemoveLatency` | `replicated_map_latency_max_seconds` | `operation=remove` |
+| `replicatedMap_numberOfEvents` | `replicated_map_events_total` | n/a |
+| `replicatedMap_numberOfOtherOperations` | `replicated_map_operations_total` | `operation=other` |
+| `replicatedMap_ownedEntryCount` | `replicated_map_owned_entries_total` | n/a |
+| `replicatedMap_ownedEntryMemoryCost` | `replicated_map_owned_entry_memory_cost_bytes` | n/a |
+| `replicatedMap_putCount` | `replicated_map_operations_total` | `operation=put` |
+| `replicatedMap_removeCount` | `replicated_map_operations_total` | `operation=remove` |
+| `replicatedMap_totalGetLatencies` | `replicated_map_latency_seconds_total` | `operation=get` |
+| `replicatedMap_totalPutLatencies` | `replicated_map_latency_seconds_total` | `operation=put` |
+| `replicatedMap_totalRemoveLatencies` | `replicated_map_latency_seconds_total` | `operation=remove` |
+| `replicatedMap_total` | `replicated_map_operations_total` | n/a |
+| `replicatedMap_entrySetCount` | `replicated_map_operations_total` | `operation=entry_set` |
+| `replicatedMap_valuesCount` | `replicated_map_values_total` | n/a |
+
+## Streaming engine job-specific
+
+| V1 metric `hz_` | V2 metric `hazelcast_` | Additional labels |
+| --- | --- | --- |
+| `executionStartTime` | `streaming_job_execution_timestamp_seconds` | `phase=start` |
+| `executionCompletionTime` | `streaming_job_execution_timestamp_seconds` | `phase=completion` |
+| `status` | `streaming_job_status_info` | n/a |
+| `userCancelled` | `streaming_job_user_cancelled_info` | n/a |
+| `snapshotBytes` | `streaming_job_snapshot_bytes` | n/a |
+| `snapshotKeys` | `streaming_job_snapshot_keys_total` | n/a |
+| `distributedBytesIn` | `streaming_job_distributed_bytes` | `direction=in` |
+| `distributedBytesOut` | `streaming_job_distributed_bytes` | `direction=out` |
+| `distributedItemsIn` | `streaming_job_distributed_items_total` | `direction=in` |
+| `distributedItemsOut` | `streaming_job_distributed_items_total` | `direction=out` |
+| `topObservedWm` | `streaming_job_watermark_seconds` | `type=top_observed` |
+| `coalescedWm` | `streaming_job_watermark_seconds` | `type=coalesced` |
+| `lastForwardedWm` | `streaming_job_watermark_seconds` | `type=last_forwarded` |
+| `lastForwardedWmLatency` | `streaming_job_watermark_latency_seconds` | n/a |
+| `queuesCapacity` | `streaming_job_queues_capacity_total` | n/a |
+| `queuesSize` | `streaming_job_queues_size_total` | n/a |
+| `emittedCount` | `streaming_job_items_emitted_total` | n/a |
+| `receivedCount` | `streaming_job_items_received_total` | n/a |
+| `receivedBatches` | `streaming_job_batches_received_total` | n/a |
+| `numInFlightOps` | `streaming_job_operations_in_flight_total` | n/a |
+| `totalKeys` | `streaming_job_keys_total` | n/a |
+| `totalWindows` | `streaming_job_windows_total` | n/a |
+| `totalFrames` | `streaming_job_frames_total` | n/a |
+| `totalKeysInFrames` | `streaming_job_keys_in_frames_total` | n/a |
+| `lateEventsDropped` | `streaming_job_late_events_dropped_total` | n/a |
+
+## Vector collection
+
+| V1 metric `hz_` | V2 metric `hazelcast_` | Additional labels |
+| --- | --- | --- |
+| `vectorCollection_backupCount` | `vector_collection_backups_total` | n/a |
+| `vectorCollection_backupEntryCount` | `vector_collection_backup_entries_total` | n/a |
+| `vectorCollection_backupEntryHeapMemoryCost` | `vector_collection_backup_entry_heap_memory_cost_bytes` | n/a |
+| `vectorCollection_clearCount` | `vector_collection_operations_total` | `operation=clear` |
+| `vectorCollection_creationTime` | `vector_collection_creation_timestamp_seconds` | n/a |
+| `vectorCollection_deleteCount` | `vector_collection_operations_total` | `operation=delete` |
+| `vectorCollection_getCount` | `vector_collection_operations_total` | `operation=get` |
+| `vectorCollection_heapCost` | `vector_collection_heap_cost_bytes` | n/a |
+| `vectorCollection_lastAccessTime` | `vector_collection_last_access_timestamp_seconds` | n/a |
+| `vectorCollection_lastUpdateTime` | `vector_collection_last_update_timestamp_seconds` | n/a |
+| `vectorCollection_maxClearLatency` | `vector_collection_latency_max_seconds` | `operation=clear` |
+| `vectorCollection_maxOptimizeLatency` | `vector_collection_latency_max_seconds` | `operation=optimize` |
+| `vectorCollection_maxSearchLatency` | `vector_collection_latency_max_seconds` | `operation=search` |
+| `vectorCollection_maxSizeLatency` | `vector_collection_latency_max_seconds` | `operation=size` |
+| `vectorCollection_optimizeCount` | `vector_collection_operations_total` | `operation=optimize` |
+| `vectorCollection_ownedEntryCount` | `vector_collection_owned_entries_total` | n/a |
+| `vectorCollection_ownedEntryHeapMemoryCost` | `vector_collection_owned_entry_heap_memory_cost_bytes` | n/a |
+| `vectorCollection_putAllCount` | `vector_collection_operations_total` | `operation=put_all` |
+| `vectorCollection_putAllEntryCount` | `vector_collection_put_all_entries_total` | n/a |
+| `vectorCollection_putCount` | `vector_collection_operations_total` | `operation=put` |
+| `vectorCollection_removeCount` | `vector_collection_operations_total` | `operation=remove` |
+| `vectorCollection_searchCount` | `vector_collection_operations_total` | `operation=search` |
+| `vectorCollection_searchIndexQueryCount` | `vector_collection_search_index_queries_total` | n/a |
+| `vectorCollection_searchIndexVisitedNodes` | `vector_collection_search_index_visited_nodes_total` | n/a |
+| `vectorCollection_searchResultsCount` | `vector_collection_search_results_total` | n/a |
+| `vectorCollection_setCount` | `vector_collection_operations_total` | `operation=set` |
+| `vectorCollection_sizeCount` | `vector_collection_operations_total` | `operation=size` |
+| `vectorCollection_totalClearLatency` | `vector_collection_latency_seconds_total` | `operation=clear` |
+| `vectorCollection_totalDeleteLatency` | `vector_collection_latency_seconds_total` | `operation=delete` |
+| `vectorCollection_totalGetLatency` | `vector_collection_latency_seconds_total` | `operation=get` |
+| `vectorCollection_totalMaxDeleteLatency` | `vector_collection_latency_max_seconds` | `operation=delete` |
+| `vectorCollection_totalMaxGetLatency` | `vector_collection_latency_max_seconds` | `operation=get` |
+| `vectorCollection_totalMaxPutAllLatency` | `vector_collection_latency_max_seconds` | `operation=put_all` |
+| `vectorCollection_totalMaxPutLatency` | `vector_collection_latency_max_seconds` | `operation=put` |
+| `vectorCollection_totalMaxRemoveLatency` | `vector_collection_latency_max_seconds` | `operation=remove` |
+| `vectorCollection_totalMaxSetLatency` | `vector_collection_latency_max_seconds` | `operation=set` |
+| `vectorCollection_totalOptimizeLatency` | `vector_collection_latency_seconds_total` | `operation=optimize` |
+| `vectorCollection_totalPutAllLatency` | `vector_collection_latency_seconds_total` | `operation=put_all` |
+| `vectorCollection_totalPutLatency` | `vector_collection_latency_seconds_total` | `operation=put` |
+| `vectorCollection_totalRemoveLatency` | `vector_collection_latency_seconds_total` | `operation=remove` |
+| `vectorCollection_totalSearchLatency` | `vector_collection_latency_seconds_total` | `operation=search` |
+| `vectorCollection_totalSetLatency` | `vector_collection_latency_seconds_total` | `operation=set` |
+| `vectorCollection_totalSizeLatency` | `vector_collection_latency_seconds_total` | `operation=size` |
+
+## `MultiMap`
+
+| V1 metric `hz_` | V2 metric `hazelcast_` | Additional labels |
+| --- | --- | --- |
+| `multiMap_backupCount` | `multi_map_backups_total` | n/a |
+| `multiMap_backupEntryCount` | `multi_map_backup_entries_total` | n/a |
+| `multiMap_creationTime` | `multi_map_creation_timestamp_seconds` | n/a |
+| `multiMap_dirtyEntryCount` | `multi_map_dirty_entries_total` | n/a |
+| `multiMap_getCount` | `multi_map_operations_total` | `operation=get` |
+| `multiMap_hits` | `multi_map_hits_total` | n/a |
+| `multiMap_indexedQueryCount` | `multi_map_indexed_queries_total` | n/a |
+| `multiMap_lastAccessTime` | `multi_map_last_access_timestamp_seconds` | n/a |
+| `multiMap_lastUpdateTime` | `multi_map_last_update_timestamp_seconds` | n/a |
+| `multiMap_lockedEntryCount` | `multi_map_locked_entries_total` | n/a |
+| `multiMap_merkleTreesCost` | `multi_map_merkle_trees_cost_bytes` | n/a |
+| `multiMap_numberOfEvents` | `multi_map_events_total` | n/a |
+| `multiMap_numberOfOtherOperations` | `multi_map_operations_total` | `operation=other` |
+| `multiMap_ownedEntryCount` | `multi_map_owned_entries_total` | n/a |
+| `multiMap_putCount` | `multi_map_operations_total` | `operation=put` |
+| `multiMap_queryCount` | `multi_map_queries_total` | n/a |
+| `multiMap_removeCount` | `multi_map_operations_total` | `operation=remove` |
+| `multiMap_setCount` | `multi_map_operations_total` | `operation=set` |
+| `multiMap_totalGetLatency` | `multi_map_latency_seconds_total` | `operation=get` |
+| `multiMap_totalMaxGetLatency` | `multi_map_latency_max_seconds` | `operation=get` |
+| `multiMap_totalMaxPutLatency` | `multi_map_latency_max_seconds` | `operation=put` |
+| `multiMap_totalMaxRemoveLatency` | `multi_map_latency_max_seconds` | `operation=remove` |
+| `multiMap_totalMaxSetLatency` | `multi_map_latency_max_seconds` | `operation=set` |
+| `multiMap_totalPutLatency` | `multi_map_latency_seconds_total` | `operation=put` |
+| `multiMap_totalRemoveLatency` | `multi_map_latency_seconds_total` | `operation=remove` |
+| `multiMap_totalSetLatency` | `multi_map_latency_seconds_total` | `operation=set` |
+| `multiMap_entrySetCount` | `multi_map_operations_total` | `operation=entry_set` |
+| `multiMap_evictionCount` | `multi_map_evictions_total` | n/a |
+| `multiMap_expirationCount` | `multi_map_expirations_total` | n/a |
+| `multiMap_indexesSkippedQueryCount` | `multi_map_indexes_skipped_queries_total` | n/a |
+| `multiMap_noMatchingIndexQueryCount` | `multi_map_no_matching_index_queries_total` | n/a |
+| `multiMap_valuesCount` | `multi_map_values_total` | n/a |
+| `multiMap_queryLimiterHitCount` | `multi_map_query_limiter_hits_total` | n/a |
+
+For historical reasons, these MultiMap metrics also exist, but they always report 0:
+
+| V1 metric `hz_` | V2 metric `hazelcast_` | Additional labels |
+| --- | --- | --- |
+| `multiMap_backupEntryMemoryCost` | `multi_map_backup_entries_memory_cost_bytes` | n/a |
+| `multiMap_heapCost` | `multi_map_heap_cost_bytes` | n/a |
+| `multiMap_ownedEntryMemoryCost` | `multi_map_owned_entry_memory_cost_bytes` | n/a |
+
+## CP Subsystem
+
+| V1 metric `hz_` | V2 metric `hazelcast_` | Additional labels |
+| --- | --- | --- |
+| `cp_atomiclong_value` | `cp_atomiclong_value_info` | n/a |
+| `cp_countdownlatch_count` | `cp_countdownlatch_total` | n/a |
+| `cp_countdownlatch_remaining` | `cp_countdownlatch_remaining_total` | n/a |
+| `cp_countdownlatch_round` | `cp_countdownlatch_round_total` | n/a |
+| `cp_lock_acquireLimit` | `cp_lock_acquire_limit_total` | n/a |
+| `cp_lock_lockCount` | `cp_lock_locks_total` | n/a |
+| `cp_lock_owner` | `cp_lock_owner_info` | n/a |
+| `cp_lock_ownerSessionId` | `cp_lock_owner_session_id_info` | n/a |
+| `cp_semaphore_available` | `cp_semaphore_available_total` | n/a |
+| `cp_semaphore_initialized` | `cp_semaphore_initialized_info` | n/a |
+| `cp_map_size` | `cp_map_size_total` | n/a |
+| `cp_map_sizeBytes` | `cp_map_size_bytes` | n/a |
+| `cp_session_creationTime` | `cp_session_creation_timestamp_seconds` | n/a |
+| `cp_session_endpoint` | `cp_session_endpoint_info` | n/a |
+| `cp_session_endpointType` | `cp_session_endpoint_type_info` | n/a |
+| `cp_session_expirationTime` | `cp_session_expiration_timestamp_seconds` | n/a |
+| `cp_session_version` | `cp_session_version_total` | n/a |
+| `cp_atomiclong_summary_destroyed_count` | `cp_summary_total` | `object_type=atomiclong`, `state=destroyed` |
+| `cp_atomiclong_summary_live_count` | `cp_summary_total` | `object_type=atomiclong`, `state=live` |
+| `cp_atomicref_summary_destroyed_count` | `cp_summary_total` | `object_type=atomicref`, `state=destroyed` |
+| `cp_atomicref_summary_live_count` | `cp_summary_total` | `object_type=atomicref`, `state=live` |
+| `cp_countdownlatch_summary_destroyed_count` | `cp_summary_total` | `object_type=countdownlatch`, `state=destroyed` |
+| `cp_countdownlatch_summary_live_count` | `cp_summary_total` | `object_type=countdownlatch`, `state=live` |
+| `cp_lock_summary_destroyed_count` | `cp_summary_total` | `object_type=lock`, `state=destroyed` |
+| `cp_lock_summary_live_count` | `cp_summary_total` | `object_type=lock`, `state=live` |
+| `cp_map_summary_destroyed_count` | `cp_summary_total` | `object_type=map`, `state=destroyed` |
+| `cp_map_summary_live_count` | `cp_summary_total` | `object_type=map`, `state=live` |
+| `cp_semaphore_summary_destroyed_count` | `cp_summary_total` | `object_type=semaphore`, `state=destroyed` |
+| `cp_semaphore_summary_live_count` | `cp_summary_total` | `object_type=semaphore`, `state=live` |
+| `cp_map_purge_last_count` | `cp_map_purge_last_entries_total` | n/a |
+| `cp_map_purge_last_duration_nanoseconds` | `cp_map_purge_last_duration_seconds` | n/a |
+| `cp_map_purge_max_duration_nanoseconds` | `cp_map_purge_max_duration_seconds` | n/a |
+| `cp_map_purge_pending_count` | `cp_map_purge_pending_entries_total` | n/a |
+| `cp_map_purge_total_count` | `cp_map_purge_entries_total` | n/a |
+| `cp_session_summary_sessionCount` | `cp_session_summary_sessions_total` | n/a |
+
+## Partitions
+
+| V1 metric `hz_` | V2 metric `hazelcast_` | Additional labels |
+| --- | --- | --- |
+| `partitions_activePartitionCount` | `partitions_active_total` | n/a |
+| `partitions_completedMigrations` | `partitions_completed_migrations_total` | `period=latest_repartitioning` |
+| `partitions_elapsedDestinationCommitTime` | `partitions_elapsed_destination_commit_time_seconds_total` | `period=latest_repartitioning` |
+| `partitions_elapsedMigrationOperationTime` | `partitions_elapsed_migration_operation_time_seconds_total` | `period=latest_repartitioning` |
+| `partitions_elapsedMigrationTime` | `partitions_elapsed_migration_time_seconds_total` | `period=latest_repartitioning` |
+| `partitions_lastRepartitionTime` | `partitions_last_repartition_timestamp_seconds` | n/a |
+| `partitions_localPartitionCount` | `partitions_local_total` | n/a |
+| `partitions_maxBackupCount` | `partitions_max_backups_total` | n/a |
+| `partitions_memberGroupsSize` | `partitions_member_groups_size_total` | n/a |
+| `partitions_migrationActive` | `partitions_migration_active_info` | n/a |
+| `partitions_migrationQueueSize` | `partitions_migration_queue_size_total` | n/a |
+| `partitions_partitionCount` | `partitions_total` | n/a |
+| `partitions_plannedMigrations` | `partitions_planned_migrations_total` | n/a |
+| `partitions_replicaSyncRequestsCounter` | `partitions_replica_sync_requests_total` | n/a |
+| `partitions_replicaSyncSemaphore` | `partitions_replica_sync_semaphore_permits_total` | n/a |
+| `partitions_stateStamp` | `partitions_state_stamp_info` | n/a |
+| `partitions_totalCompletedMigrations` | `partitions_completed_migrations_total` | `period=since_beginning` |
+| `partitions_totalElapsedDestinationCommitTime` | `partitions_elapsed_destination_commit_time_seconds_total` | `period=since_beginning` |
+| `partitions_totalElapsedMigrationOperationTime` | `partitions_elapsed_migration_operation_time_seconds_total` | `period=since_beginning` |
+| `partitions_totalElapsedMigrationTime` | `partitions_elapsed_migration_time_seconds_total` | `period=since_beginning` |
+
+## WAN replication
+
+| V1 metric `hz_` | V2 metric `hazelcast_` | Additional labels |
+| --- | --- | --- |
+| `wan_ackDelayCurrentMillis` | `wan_ack_delay_current_time_seconds` | n/a |
+| `wan_ackDelayLastEnd` | `wan_ack_delay_last_end_timestamp_seconds` | n/a |
+| `wan_ackDelayLastStart` | `wan_ack_delay_last_start_timestamp_seconds` | n/a |
+| `wan_ackDelayTotalCount` | `wan_ack_delay_total` | n/a |
+| `wan_ackDelayTotalMillis` | `wan_ack_delay_total_time_seconds` | n/a |
+| `wan_consistencyCheck_lastCheckedPartitionCount` | `wan_consistency_check_last_checked_partitions_total` | n/a |
+| `wan_consistencyCheck_lastCheckedLeafCount` | `wan_consistency_check_last_checked_leaves_total` | n/a |
+| `wan_consistencyCheck_lastDiffLeafCount` | `wan_consistency_check_last_diff_leaves_total` | n/a |
+| `wan_consistencyCheck_lastDiffPartitionCount` | `wan_consistency_check_last_diff_partitions_total` | n/a |
+| `wan_consistencyCheck_lastEntriesToSync` | `wan_consistency_check_last_entries_to_sync_total` | n/a |
+| `wan_droppedCount` | `wan_events_total` | `event_type=drop` |
+| `wan_outboundQueueSize` | `wan_outbound_queue_size_total` | n/a |
+| `wan_removeCount` | `wan_events_total` | `event_type=remove` |
+| `wan_syncCount` | `wan_events_total` | `event_type=sync` |
+| `wan_sync_avgEntriesPerLeaf` | `wan_sync_entries_per_leaf_total` | `aggregation=avg` |
+| `wan_sync_maxLeafEntryCount` | `wan_sync_entries_per_leaf_total` | `aggregation=max` |
+| `wan_sync_minLeafEntryCount` | `wan_sync_entries_per_leaf_total` | `aggregation=min` |
+| `wan_sync_nodesSynced` | `wan_sync_nodes_synced_total` | n/a |
+| `wan_sync_partitionsSynced` | `wan_sync_partitions_synced_total` | n/a |
+| `wan_sync_partitionsToSync` | `wan_sync_partitions_to_sync_total` | n/a |
+| `wan_sync_recordsSynced` | `wan_sync_records_synced_total` | n/a |
+| `wan_sync_syncDurationNanos` | `wan_sync_duration_seconds` | n/a |
+| `wan_sync_stdDevEntriesPerLeaf` | `wan_sync_entries_per_leaf_total` | `aggregation=std_dev` |
+| `wan_sync_syncStartNanos` | `wan_sync_start_time_seconds` | n/a |
+| `wan_totalPublishLatency` | `wan_publish_latency_seconds_total` | n/a |
+| `wan_totalPublishedEventCount` | `wan_published_events_total` | n/a |
+| `wan_updateCount` | `wan_events_total` | `event_type=update` |
+| `wan_connectionHealth` | `wan_connection_healthy_info` | n/a |
+| `wan_failedTransmitCount` | `wan_failed_transmits_total` | n/a |
+| `wan_queueFillPercent` | `wan_queue_fill_ratio` | n/a |
+
+## Management Center
+
+| V1 metric `hz_` | V2 metric `hazelcast_` | Additional labels |
+| --- | --- | --- |
+| `healthcheck_status_fail` | `healthcheck_failures_total` | n/a |
+| `healthcheck_status_warning` | `healthcheck_warnings_total` | n/a |
+| `healthcheck_status_info` | `healthcheck_info_total` | n/a |
+| `healthcheck_status_pass` | `healthcheck_passes_total` | n/a |
+| `healthcheck_status_na` | `healthcheck_na_total` | n/a |
+| `healthcheck_status_disabled` | `healthcheck_disabled_total` | n/a |
+| `slow_operation_invocation_duration` | `slow_operation_invocations_duration_seconds_total` | n/a |
+| `slow_operation_total_invocations` | `slow_operation_invocations_total` | n/a |
+| `license_expiration` | `license_expiration_timestamp_seconds` | n/a |

@@ -1,0 +1,32 @@
+---
+title: "5.7.2 Release Notes"
+description: "Release notes for Hazelcast CLC 5.7.2."
+sidebar_label: "5.7.2"
+sidebar_position: 0.99
+slug: /release-notes-5.7.2
+---
+
+## New Features
+
+- Added `cloud list-hazelcast-versions` command.
+- Added `cpmap put-if-absent` command.
+- Added `cpmap_put_if_absent` advanced scripting command.
+
+## Changes
+
+- `cloud create-cluster` command doesn't show the Hazelcast version selector if `--quiet` flag is used, or CLC is running in a pipe. In that case, the first non-snapshot Hazelcast version is selected.
+
+## Fixes
+
+- Fixed an error when the `write` advanced scripting function saved some nested dictionaries as JSON.
+- Fixed the `read` advanced scripting function returning `None` for JSON and YAML files that do not contain a dictionary at the top level.
+- The `read` advanced scripting function now raises an error, instead of returning `None`, if it cannot read or parse the file.
+- Fixed the default `format` of the `read` advanced scripting function, which caused an invalid format error.
+- Fixed job commands failing to find a job by name if the name is also a valid hexadecimal number, such as `fc`.
+- Fixed the `map_set` advanced scripting function using the `ttl` value for `max_idle`.
+- Fixed a panic when a key or value passed on the command line does not match its specified type.
+
+## Security Updates
+
+- [CVE-2026-77299](https://www.cve.org/CVERecord?id=CVE-2026-77299)
+- [GO-2026-6865](https://pkg.go.dev/vuln/GO-2026-6865)

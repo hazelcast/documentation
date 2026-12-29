@@ -27,7 +27,7 @@ export default function CodeBlockLayout({className}) {
   return (
     <>
       {metadata.title && (
-        <div className={styles.codeBlockTitle}>
+        <div className={styles.codeBlockTitle} data-md-code-title>
           <Title>{metadata.title}</Title>
         </div>
       )}
