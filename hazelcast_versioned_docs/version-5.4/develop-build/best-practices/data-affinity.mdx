@@ -81,7 +81,7 @@ There are couple of things you should consider.
 - There are four distributed operations there: lock, remove, `keySet`, unlock. Can you reduce the number of distributed operations?
 - The customer object may not be that big, but can you not have to pass that object through the wire? Think about a scenario where you set order count to the customer object for fast access, so you should do a get and a put, and as a result, the customer object is passed through the wire twice.
 
-Instead, why not move the computation over to the member (JVM) where your customer data resides. Here is how you can do this with distributed executor service.
+Instead, why not move the computation over to the member where your customer data resides. Here is how you can do this with distributed executor service.
 
 1. Send a `PartitionAware` `Callable` task.
 2. `Callable` does the deletion of the order right there and returns with the remaining order count.

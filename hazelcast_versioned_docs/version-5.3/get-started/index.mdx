@@ -65,15 +65,9 @@ The unique capability of Hazelcast is its ability to process both batch and stre
 
 The fundamental key components of Hazelcast are as follows:
 
-- A **member** is the computational and data storage unit in Hazelcast. Typically it is a JVM.
-- A Hazelcast **cluster** is a set of members communicating with each other. Members which run Hazelcast automatically discover one another and form a cluster at runtime.
+- A **member**, also called a node, is the computational and data storage unit in Hazelcast. Each member runs in a Java Virtual Machine (JVM), and one JVM can host multiple members.
+- A Hazelcast **cluster** is a set of members communicating with each other. Members which run Hazelcast automatically discover one another and form a cluster at runtime. Each member belongs to only one cluster.
 - **Partitions** are the memory segments that store portions of data. They are distributed evenly among the available cluster members. They can contain hundreds or thousands of data entries each, depending on the memory capacity of your system. Hazelcast also automatically creates backups of these partitions which are also distributed in the cluster. This makes Hazelcast resilient to data loss.
-
-:::note
-
-*Node* and *Member* are interchangeable, and both mean a Java Virtual Machine (JVM) on which one or more instances of Hazelcast are in operation.
-
-:::
 
 Hazelcast's **streaming engine** focuses on data transformation while it does all the heavy lifting of getting the data flowing and computation running across a cluster of members. It supports working with both bounded (batch) and unbounded (streaming) data.
 
