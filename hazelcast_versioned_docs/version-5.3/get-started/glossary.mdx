@@ -31,6 +31,8 @@ slug: /glossary
 <dd>The recovery of storage that is being used by an application when that application no longer needs the storage. This frees the storage for use by other applications (or processes within an application). It also ensures that an application using increasing amounts of storage does not reach its quota. Programming languages that use garbage collection are often interpreted within virtual machines like the JVM. The environment that runs the code is also responsible for garbage collection.</dd>
 <dt>Hazelcast cluster</dt>
 <dd>A virtual environment formed by Hazelcast members communicating with each other in the cluster.</dd>
+<dt><Anchor id="hazelcast-instance" />Hazelcast instance</dt>
+<dd>A [member](#member) of a Hazelcast cluster, or a Java client that connects to a cluster. In the Java API, both are `HazelcastInstance` objects. Each instance has its own socket and threads. Multiple instances can be created on a single Java Virtual Machine (JVM).</dd>
 <dt>Hazelcast partition</dt>
 <dd>Memory segments containing the data. Hazelcast is built-on the partition concept, it uses partitions to store and process data. Each partition can have hundreds or thousands of data entries depending on your memory capacity. You can think of a partition as a block of data. In general and optimally, a partition should have a maximum size of 50-100 Megabytes.</dd>
 <dt>IMDG</dt>
@@ -55,8 +57,8 @@ slug: /glossary
 <dl>
 <dt>Lite member</dt>
 <dd>A member that does not store data and has no partitions. These members are often used to execute tasks and register listeners.</dd>
-<dt>Member</dt>
-<dd>A Hazelcast instance. Depending on your Hazelcast topology, it can refer to a server or a Java virtual machine (JVM). Members belong to a Hazelcast cluster. Members may also be referred as member nodes, cluster members, Hazelcast members, or data members.</dd>
+<dt><Anchor id="member" />Member</dt>
+<dd>The computational and data storage unit in Hazelcast. Members run Hazelcast software and form clusters. Each member can be part of only one cluster, and has its own configuration, socket, and threads. A Java Virtual Machine (JVM) can host multiple members. [Lite members](#lite-member) are members that do not store data. Members that store data are called data members. Members are also called nodes.</dd>
 <dt>Multicast</dt>
 <dd>A type of communication where data is addressed to a group of destination members simultaneously.</dd>
 <dt>Near cache</dt>

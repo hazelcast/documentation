@@ -92,6 +92,8 @@ slug: /glossary
 <dd>Libraries that run outside the cluster and connect to Hazelcast members over the network to access and operate on distributed data structures and services. Hazelcast provides clients for Java, .NET, Python, C++, Go, Node.js.</dd>
 <dt>Hazelcast cluster</dt>
 <dd>A virtual environment formed by Hazelcast members communicating with each other in the cluster.</dd>
+<dt><Anchor id="hazelcast-instance" />Hazelcast instance</dt>
+<dd>A [member](#member) of a Hazelcast cluster, or a Java client that connects to a cluster. In the Java API, both are `HazelcastInstance` objects. Each instance has its own socket and threads. Multiple instances can be created on a single Java Virtual Machine (JVM).</dd>
 <dt>Hazelcast partition</dt>
 <dd>Memory segments containing data. Hazelcast automatically distributes data into primary and backup partitions across the cluster. Each partition can have hundreds or thousands of data entries, depending on your memory capacity. You can think of a partition as a block of data. In general and optimally, a partition should have a maximum size of 50-100 megabytes.</dd>
 <dt>Hazelcast Platform</dt>
@@ -146,8 +148,8 @@ slug: /glossary
 <dd>The process of running live data points into a machine learning algorithm (or "ML model") to calculate an output such as a single numerical score.</dd>
 <dt>Management Center</dt>
 <dd>Hazelcast's web-based tool for monitoring and managing clusters. It provides real-time dashboards and metrics for members, clients, and data structures; supports SQL browsing (including streaming results); and offers administrative features such as license management, client filtering, and diagnostics. Management Center can also expose clustered JMX and Prometheus metrics and integrates with enterprise authentication and RBAC (role-based access control) in <Variable name="enterprise-product-name" />.</dd>
-<dt>Member</dt>
-<dd>A Hazelcast instance. Depending on your Hazelcast topology, it can refer to a server or a Java virtual machine (JVM). Members belong to a Hazelcast cluster. Members may also be referred as member nodes, cluster members, Hazelcast members, or data members.</dd>
+<dt><Anchor id="member" />Member</dt>
+<dd>The computational and data storage unit in Hazelcast. Members run Hazelcast software and form clusters. Each member can be part of only one cluster, and has its own configuration, socket, and threads. A Java Virtual Machine (JVM) can host multiple members. [Lite members](#lite-member) are members that do not store data. Members that store data are called data members. Members are also called nodes.</dd>
 <dt>Micro-batch processing</dt>
 <dd>The practice of collecting data in small groups ("batches") for the purposes of taking action on (processing) that data.</dd>
 <dt><Anchor id="microservices" />Microservices</dt>
