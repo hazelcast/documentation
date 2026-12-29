@@ -274,10 +274,9 @@ const config: Config = {
             },
             {
               // The index for AI agents (plugins/llms-txt). It is linked from every page, so an agent that lands on any
-              // page, or on the 404 page, can find it. `pathname://`: the file is written after the build's link check.
-              label: 'llms.txt',
-              href: 'pathname:///llms.txt',
-              target: '_self',
+              // page, or on the 404 page, can find it. Raw HTML: the file is written after the build's link check, and an
+              // `href` item would show the external link icon.
+              html: '<a class="footer__link-item" href="/llms.txt">llms.txt</a>',
             },
           ],
         },
