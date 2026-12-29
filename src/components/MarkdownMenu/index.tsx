@@ -1,5 +1,6 @@
 import React, {useEffect, useRef, useState, type ReactNode} from 'react';
 import clsx from 'clsx';
+import Head from '@docusaurus/Head';
 import {useDoc} from '@docusaurus/plugin-content-docs/client';
 import {Check, ChevronDown, Copy, Download, FileText} from 'react-feather';
 
@@ -9,6 +10,8 @@ import styles from './styles.module.css';
 // That plugin skips unlisted pages, so they get no menu. The file exists only in a build: on the dev server both
 // actions fail. HIVE has no dropdown (its ContextMenu opens on right-click only), so this uses Infima's, as the
 // navbar's version dropdown does.
+// The menu also adds a <link rel="alternate" type="text/markdown"> to the page's head, which tells an agent that reads
+// the HTML where the Markdown copy is.
 
 type CopyState = 'idle' | 'copied' | 'failed';
 
@@ -62,6 +65,9 @@ export default function MarkdownMenu(): ReactNode {
 
   return (
     <div ref={root} className={clsx('dropdown', 'dropdown--right', open && 'dropdown--show')}>
+      <Head>
+        <link rel="alternate" type="text/markdown" href={href} />
+      </Head>
       <button
         type="button"
         className={styles.trigger}
