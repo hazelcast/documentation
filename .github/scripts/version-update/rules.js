@@ -8,6 +8,8 @@ const OPERATOR = 'operator'
 const CLC = 'clc'
 const MC_HZ_VERSION = 'page-latest-supported-hazelcast'
 const HZ_MC_VERSION = 'page-latest-supported-mc'
+const HZ_MC_INSTALLER = 'page-latest-supported-mc-installer'
+const HZ_OPERATOR_VERSION = 'page-latest-supported-po'
 
 const FLAG_NAMES = [
   'RELEASE_VERSION', 'REL_MAJOR_MINOR', 'MASTER_VERSION', 'MASTER_MAJOR_MINOR',
@@ -111,9 +113,12 @@ function planBump (flags, state) {
   }
   if (!flags.isLatestStable) throw new Error(`${version} is not the latest stable release`)
 
-  // In src/variables.ts, Platform's `current` (snapshot) entry has the MC snapshot as its supported version. A release needs a released version.
+  // In src/variables.ts, Platform's `current` (snapshot) entry has the MC and Operator snapshots as its supported versions. A release needs released versions.
   // Use the newest MC release, even if a newer MC is about to follow. That MC's version update then replaces this value, but only if it is generated after this Platform version merges.
-  const releaseVars = {...platformVars.current, 'full-version': version, 'ee-version': version, 'os-version': version, [HZ_MC_VERSION]: state.releases[MC][0]}
+  const releaseVars = {
+    ...platformVars.current, 'full-version': version, 'ee-version': version, 'os-version': version,
+    [HZ_MC_VERSION]: state.releases[MC][0], [HZ_MC_INSTALLER]: state.releases[MC][0], [HZ_OPERATOR_VERSION]: state.releases[OPERATOR][0],
+  }
   if ('minor-version' in platformVars.current) releaseVars['minor-version'] = rel
   steps.push({step: 'addRelease', component: PLATFORM, version: rel, fromSeg: platform.currentSeg, variables: releaseVars})
 
@@ -187,9 +192,11 @@ function planManagementCenter (release, {next}, state) {
       return
     }
     // Never go back to an older MC version. For example, an MC 5.12.2 patch must not change Platform 5.7's supported MC from 5.13 to 5.12.
-    const existing = state.variables[PLATFORM][platformVersion][HZ_MC_VERSION]
+    const platformVars = state.variables[PLATFORM][platformVersion]
+    const existing = platformVars[HZ_MC_VERSION]
     if (existing && compareMajorMinor(existing, line) > 0) notes.push(`${PLATFORM} ${platformVersion} already supports ${MC} ${existing}`)
-    else setVars(PLATFORM, platformVersion, {[HZ_MC_VERSION]: line})
+    // Platform 5.5 and earlier have no installer variable.
+    else setVars(PLATFORM, platformVersion, {[HZ_MC_VERSION]: line, [HZ_MC_INSTALLER]: HZ_MC_INSTALLER in platformVars ? line : undefined})
   }
 
   if (release.isPatch) {

@@ -20,6 +20,7 @@ const VARIABLES = {
     current: {'page-latest-supported-hazelcast': '6.0-snapshot'},
     '5.11': {'page-latest-supported-hazelcast': '5.7'},
   },
+  operator: {current: {}, '5.19': {}},
 }
 
 const PAGE = `import Note from '@site/hazelcast/_partials/_note.mdx';
@@ -35,9 +36,11 @@ const FILES = {
   'src/currentVersions.json': JSON.stringify({
     hazelcast: {currentSeg: '6.0-snapshot', currentLabel: '6.0-SNAPSHOT', defaultVersion: 'latest-release'},
     'management-center': {currentSeg: '5.12-snapshot', currentLabel: '5.12-SNAPSHOT', defaultVersion: 'latest-release'},
+    operator: {currentSeg: 'latest-snapshot', defaultVersion: 'latest-release'},
   }, null, 2) + '\n',
   'hazelcast_versions.json': JSON.stringify(['5.7'], null, 2) + '\n',
   'management-center_versions.json': JSON.stringify(['5.11'], null, 2) + '\n',
+  'operator_versions.json': JSON.stringify(['5.19'], null, 2) + '\n',
   'src/variables.ts': '// header\nexport const variables = {};\n\nexport const versionedVariables: Record<string, Record<string, Record<string, string>>> = ' +
     JSON.stringify(VARIABLES, null, 2) + ';\n',
   'src/redirects.ts': '// header\nexport const redirects: {from: string; to: string}[] = [\n' +

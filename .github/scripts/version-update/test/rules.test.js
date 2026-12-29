@@ -19,9 +19,11 @@ const base = () => ({
   variables: {
     [PLATFORM]: {
       current: {'full-version': '6.0.0-SNAPSHOT', 'os-version': '6.0.0-SNAPSHOT', 'ee-version': '6.0.0-SNAPSHOT',
-        'minor-version': '6.0-SNAPSHOT', 'page-latest-supported-mc': '5.12-snapshot'},
+        'minor-version': '6.0-SNAPSHOT', 'page-latest-supported-mc': '5.12-snapshot',
+        'page-latest-supported-mc-installer': 'latest-snapshot', 'page-latest-supported-po': 'latest-snapshot'},
       '5.7': {'full-version': '5.7.1', 'os-version': '5.7.0', 'ee-version': '5.7.1',
-        'minor-version': '5.7', 'page-latest-supported-mc': '5.11'},
+        'minor-version': '5.7', 'page-latest-supported-mc': '5.11',
+        'page-latest-supported-mc-installer': '5.11', 'page-latest-supported-po': '5.18'},
       '5.6': {'full-version': '5.6.2', 'os-version': '5.6.0', 'ee-version': '5.6.2',
         'minor-version': '5.6', 'page-latest-supported-mc': '5.10'},
     },
@@ -82,7 +84,8 @@ test('a major/minor release adds the release and moves main to the next snapshot
     current: {...current, 'full-version': '6.1.0-SNAPSHOT', 'os-version': '6.1.0-SNAPSHOT', 'ee-version': '6.1.0-SNAPSHOT',
       'minor-version': '6.1-SNAPSHOT'},
     '6.0': {...current, 'full-version': '6.0.0', 'os-version': '6.0.0', 'ee-version': '6.0.0',
-      'minor-version': '6.0', 'page-latest-supported-mc': '5.11'},
+      'minor-version': '6.0', 'page-latest-supported-mc': '5.11',
+      'page-latest-supported-mc-installer': '5.11', 'page-latest-supported-po': '5.19'},
     ...releases,
   }
   expected.releases[PLATFORM] = ['6.0', '5.7', '5.6']
@@ -174,7 +177,7 @@ test('an MC major/minor adds the release on the newest Platform release, moves m
   expected.releases[MC] = ['5.12', '5.11']
   Object.assign(expected.current[MC], {currentSeg: '5.13-snapshot', currentLabel: '5.13-SNAPSHOT'})
   expected.variables[PLATFORM].current['page-latest-supported-mc'] = '5.13-snapshot'
-  expected.variables[PLATFORM]['5.7']['page-latest-supported-mc'] = '5.12'
+  Object.assign(expected.variables[PLATFORM]['5.7'], {'page-latest-supported-mc': '5.12', 'page-latest-supported-mc-installer': '5.12'})
   assert.deepEqual(next, expected)
   assert.deepEqual(steps.find((step) => step.step === 'setLatestRedirects'), {step: 'setLatestRedirects', component: MC, latest: '5.12', latestDev: '5.13-snapshot'})
   assert.deepEqual(steps.find((step) => step.step === 'redirectSnapshot'), {step: 'redirectSnapshot', component: MC, from: '5.12-snapshot', to: '5.12'})
@@ -187,6 +190,7 @@ test('an MC major/minor keeps the Platform version main supports when it is alre
   const {next} = release(MC, '5.12.0', {next: '5.13.0-SNAPSHOT'}, state)
   assert.equal(next.variables[MC]['5.12']['page-latest-supported-hazelcast'], '5.6')
   assert.equal(next.variables[PLATFORM]['5.6']['page-latest-supported-mc'], '5.12')
+  assert.ok(!('page-latest-supported-mc-installer' in next.variables[PLATFORM]['5.6']), 'a version without the installer variable does not get one')
   assert.equal(next.variables[PLATFORM]['5.7']['page-latest-supported-mc'], '5.11')
 })
 
@@ -198,9 +202,10 @@ test('an MC release points the Platform version it supports at it', () => {
 
 test('a patch of an older MC version leaves Platform on the newer one it supports', () => {
   const state = base()
-  state.variables[PLATFORM]['5.7']['page-latest-supported-mc'] = '5.12'
+  Object.assign(state.variables[PLATFORM]['5.7'], {'page-latest-supported-mc': '5.12', 'page-latest-supported-mc-installer': '5.12'})
   const {next, notes} = release(MC, '5.11.2', {}, state)
   assert.equal(next.variables[PLATFORM]['5.7']['page-latest-supported-mc'], '5.12')
+  assert.equal(next.variables[PLATFORM]['5.7']['page-latest-supported-mc-installer'], '5.12')
   assert.match(notes.join('\n'), /5\.7 already supports management-center 5\.12/)
 })
 
