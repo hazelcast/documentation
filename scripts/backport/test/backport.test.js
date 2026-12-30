@@ -95,6 +95,34 @@ test('a clash with the release\'s own text leaves conflict markers labelled with
   assert.equal(read(dir, `${V57}/maps.mdx`), '<<<<<<< 5.7\nMaps in 5.7 are fast.\n=======\nMaps are very fast.\n>>>>>>> 6.0-snapshot\n')
 })
 
+test('working files with CRLF line endings merge cleanly and keep them', () => {
+  const crlf = (text) => text.replace(/\n/g, '\r\n')
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'backport-test-'))
+  write(dir, {
+    ...STATE,
+    'hazelcast/maps.mdx': crlf('Intro.\n\nFirst.\n\nLast.\n'),
+    [`${V57}/maps.mdx`]: crlf('Intro for 5.7.\n\nFirst.\n\nLast.\n'),
+    'hazelcast/gone.mdx': crlf('Gone.\n'),
+    [`${V57}/gone.mdx`]: crlf('Gone.\n'),
+  })
+  run(dir, 'init', '-q', '-b', 'main')
+  run(dir, 'config', 'core.autocrlf', 'true')
+  commit(dir, 'initial')
+  write(dir, {'hazelcast/maps.mdx': crlf('Intro.\n\nFirst.\n\nLast, fixed.\n')})
+  fs.rmSync(path.join(dir, 'hazelcast/gone.mdx'))
+
+  const result = backport(dir, {targets: ['5.7']})
+
+  assert.deepEqual(outcomes(result), {[`${V57}/maps.mdx`]: 'applied', [`${V57}/gone.mdx`]: 'applied'})
+  assert.equal(read(dir, `${V57}/maps.mdx`), crlf('Intro for 5.7.\n\nFirst.\n\nLast, fixed.\n'))
+  assert.equal(exists(dir, `${V57}/gone.mdx`), false)
+
+  write(dir, {'hazelcast/added.mdx': crlf('Added.\n'), [`${V57}/added.mdx`]: crlf('Added.\n')})
+  commit(dir, 'change')
+  const again = backport(dir, {targets: ['5.7'], from: 'current', commit: 'HEAD'})
+  assert.deepEqual(new Set(Object.values(outcomes(again))), new Set(['unchanged']))
+})
+
 test('a page a release does not have is reported, not created', () => {
   const dir = repo({'hazelcast/new.mdx': 'Old.\n'})
   write(dir, {'hazelcast/new.mdx': 'New.\n'})

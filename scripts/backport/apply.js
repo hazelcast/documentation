@@ -11,6 +11,9 @@ const {planBackport, rewriter} = require('./plan')
 const git = (siteDir, args, env) => execFileSync('git', args, {cwd: siteDir, maxBuffer: 1 << 30, env})
 const lines = (buffer) => buffer.toString().split('\0').filter(Boolean)
 const isBinary = (buffer) => buffer.includes(0)
+// Blobs in git have LF line endings, but with core.autocrlf the working files have CRLF; text is compared and merged as LF.
+// latin1 keeps every byte, whatever the file's encoding.
+const lf = (buffer) => (isBinary(buffer) ? buffer : Buffer.from(buffer.toString('latin1').replace(/\r\n/g, '\n'), 'latin1'))
 
 function readState (siteDir) {
   const read = (file) => JSON.parse(fs.readFileSync(path.join(siteDir, file), 'utf8'))
@@ -101,13 +104,13 @@ function applyFile (siteDir, job, file, contents, rewrite, dryRun) {
   if (file.status === 'A') {
     const theirs = rewritten(file.source, contents.after(file.source))
     if (!exists(file.target)) return write(file.target, theirs), result('applied')
-    if (read(file.target).equals(theirs)) return result('unchanged')
+    if (lf(read(file.target)).equals(lf(theirs))) return result('unchanged')
     return result('not applied', `already exists in ${job.toSeg} with different content`)
   }
 
   if (file.status === 'D') {
     if (!exists(file.target)) return result('unchanged')
-    if (!read(file.target).equals(rewritten(file.source, contents.before(file.source)))) {
+    if (!lf(read(file.target)).equals(lf(rewritten(file.source, contents.before(file.source))))) {
       return result('not applied', `differs from the ${job.fromSeg} copy, so it was not deleted`)
     }
     return remove(file.target), result('applied')
@@ -126,7 +129,9 @@ function applyFile (siteDir, job, file, contents, rewrite, dryRun) {
     if (ours.equals(theirs) || ours.equals(base)) merged = {content: theirs, conflicts: 0}
     else return result('not applied', `binary file differs in ${job.toSeg}`)
   } else {
-    merged = merge(ours, base, theirs, [job.toSeg, 'before', job.fromSeg])
+    merged = merge(lf(ours), lf(base), lf(theirs), [job.toSeg, 'before', job.fromSeg])
+    // Keep the target's line endings.
+    if (ours.includes('\r\n')) merged.content = Buffer.from(merged.content.toString('latin1').replace(/\n/g, '\r\n'), 'latin1')
   }
   if (file.status === 'R') {
     write(file.target, merged.content)
