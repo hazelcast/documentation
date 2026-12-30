@@ -138,23 +138,25 @@ function apiReferences ($, root) {
   })
 }
 
-// A GFM table cell holds one line, and cannot merge cells. A table with merged cells or a code block (by now a <pre>,
-// from codeBlocks) stays HTML, minus TableCodeBreaks' <span>/<wbr> line-break hints.
-// It is carried in a <pre data-raw>, because rehype-remark would collapse the newlines in its code anywhere else.
-// Blank lines in its code are dropped: a blank line ends an HTML block, and Markdown parsers would read the rest of the
-// table as Markdown.
+// A GFM table cell holds one line of inline content, and cannot merge cells. A table that needs more gets HTML table
+// tags, with Markdown inside the cells.
+const HTML_TABLE_CONTENT = '[rowspan], [colspan], pre, ul, ol, dl, p + p, md-tabs, md-admonition, md-details, md-callouts'
+
 function htmlTables ($, root) {
-  root.find('table:has([rowspan], [colspan], pre)').each((_, table) => {
-    $(table).find('colgroup, wbr').remove()
-    $(table).find('span').each((_, span) => { $(span).replaceWith($(span).contents()) })
-    $(table).find('*').removeAttr('class').removeAttr('style')
-    $(table).find('pre').each((_, pre) => {
-      const code = $('<code></code>').text($(pre).text().replace(/\n\s*(?=\n)/g, ''))
-      if ($(pre).attr('data-lang')) code.addClass(`language-${$(pre).attr('data-lang')}`)
-      $(pre).replaceWith($('<pre></pre>').append(code))
+  root.find(`table:has(${HTML_TABLE_CONTENT})`).each((_, table) => {
+    const el = $('<md-table></md-table>')
+    $(table).find('tr').each((_, tr) => {
+      const row = $('<md-row></md-row>')
+      $(tr).children('td, th').each((_, cell) => {
+        const spans = ['rowspan', 'colspan'].filter((name) => $(cell).attr(name)).map((name) => ` ${name}="${attr($(cell).attr(name))}"`)
+        row.append($('<md-cell></md-cell>').attr('tag', cell.name).attr('spans', spans.join('')).append($(cell).contents()))
+      })
+      el.append(row)
     })
-    $(table).replaceWith($('<pre data-raw></pre>').text($.html(table)))
+    $(table).replaceWith(el)
   })
+  // remark-stringify writes a line break in a Markdown table cell as a space.
+  root.find('td br, th br').replaceWith('<md-br></md-br>')
 }
 
 // Site-relative links and images become absolute, so a page pasted elsewhere still resolves. A link to a page that
@@ -182,10 +184,9 @@ const capitalize = (s) => s.charAt(0).toUpperCase() + s.slice(1)
 
 // rehype-remark handlers for the placeholders. state.toFlow wraps loose inline content in paragraphs.
 const HANDLERS = {
-  // Only the <pre> elements codeBlocks() and htmlTables() wrote exist by now; their only child is text.
+  // Only the <pre> elements codeBlocks() wrote exist by now; their only child is text.
   pre: (state, node) => {
-    const { dataLang, dataTitle, dataRaw } = node.properties
-    if (dataRaw !== undefined) return html(node.children.map((c) => c.value).join(''))
+    const { dataLang, dataTitle } = node.properties
     return { type: 'code', lang: dataLang || null, meta: dataTitle ? `title="${attr(dataTitle)}"` : null, value: node.children.map((c) => c.value).join('') }
   },
   'md-tabs': (state, node) => [html('<Tabs>'), ...state.all(node), html('</Tabs>')],
@@ -196,6 +197,30 @@ const HANDLERS = {
     return [html(`<${tag}${title}>`), ...state.toFlow(state.all(node)), html(`</${tag}>`)]
   },
   'md-details': (state, node) => [html(`<details>\n<summary>${node.properties.summary}</summary>`), ...state.toFlow(state.all(node)), html('</details>')],
+  // A blank line ends an HTML block, so the content between the tags parses as Markdown. Tags with no content between
+  // them share one HTML node, to avoid a blank line after each.
+  'md-table': (state, node) => {
+    const nodes = []
+    for (const next of [html('<table>'), ...state.all(node), html('</table>')]) {
+      const last = nodes.at(-1)
+      if (next.type === 'html' && last?.type === 'html') last.value += `\n${next.value}`
+      else nodes.push(next)
+    }
+    return nodes
+  },
+  'md-row': (state, node) => [html('<tr>'), ...state.all(node), html('</tr>')],
+  'md-cell': (state, node) => {
+    const { tag, spans } = node.properties
+    const content = state.toFlow(state.all(node))
+    // A cell with only plain text, or nothing, stays on one line.
+    const inline = content.flatMap((block) => block.type === 'paragraph' ? block.children : [block])
+    if (content.length < 2 && inline.every((child) => child.type === 'text')) {
+      const text = inline.map((child) => child.value).join('').trim()
+      return html(`<${tag}${spans}>${text.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</${tag}>`)
+    }
+    return [html(`<${tag}${spans}>`), ...content, html(`</${tag}>`)]
+  },
+  'md-br': () => html('<br>'),
   'md-callouts': (state, node) => [html('<CodeCallouts>'), ...state.all(node), html('</CodeCallouts>')],
 }
 

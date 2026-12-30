@@ -124,21 +124,42 @@ test('API reference placeholder: a link to the spec', async () => {
   assert.equal(md, 'The API reference on this page is generated from an OpenAPI specification: [api.yaml](https://docs.hazelcast.com/hazelcast/5.7/_attachments/swagger/api.yaml).\n')
 })
 
-test('a table with merged cells stays HTML, with its code lines intact and no blank lines', async () => {
+test('a table with merged cells or code blocks gets HTML table tags, with Markdown in its cells', async () => {
   const md = await convert(
-    '<table><colgroup><col></colgroup><tbody><tr><td colspan=2 class=x>Near Cache: <code><span style=white-space:nowrap>Near</span><wbr><span>Cache</span></code></td></tr>' +
-      `<tr><td>${codeBlock('java', ['a();', '', '  ', 'b();'])}</td><td>-</td></tr></tbody></table>`,
+    '<table><colgroup><col></colgroup><thead><tr><th colspan=2 class=x>R&amp;D &lt;x&gt;</th></tr></thead>' +
+      `<tbody><tr><td>${codeBlock('java', ['a();', '', 'b();'])}</td><td></td></tr></tbody></table>`,
   )
   assert.equal(
     md,
-    '<table><tbody><tr><td colspan="2">Near Cache: <code>NearCache</code></td></tr>' +
-      '<tr><td><pre><code class="language-java">a();\nb();</code></pre></td><td>-</td></tr></tbody></table>\n',
+    '<table>\n<tr>\n<th colspan="2">R&amp;D &lt;x></th>\n</tr>\n<tr>\n<td>\n\n```java\na();\n\nb();\n```\n\n</td>\n<td></td>\n</tr>\n</table>\n',
   )
 })
 
-test('a table with a code block stays HTML, because a Markdown table cell holds one line', async () => {
-  const md = await convert(`<table><thead><tr><th>3.x</th></tr></thead><tbody><tr><td>${codeBlock('xml', ['&lt;quorum&gt;', '&lt;/quorum&gt;'])}</td></tr></tbody></table>`)
-  assert.equal(md, '<table><thead><tr><th>3.x</th></tr></thead><tbody><tr><td><pre><code class="language-xml">&lt;quorum&gt;\n&lt;/quorum&gt;</code></pre></td></tr></tbody></table>\n')
+test('a table with a list or several paragraphs in a cell gets HTML table tags', async () => {
+  const cell = (content) => convert(`<table><thead><tr><th>A</th></tr></thead><tbody><tr><td>${content}</td></tr></tbody></table>`)
+  const expected = (content) => `<table>\n<tr>\n<th>A</th>\n</tr>\n<tr>\n<td>\n\n${content}\n\n</td>\n</tr>\n</table>\n`
+  assert.equal(await cell('<p>One of:</p><ul>\n<li><code>bash</code></li>\n<li>zsh</li></ul>'), expected('One of:\n\n- `bash`\n- zsh'))
+  assert.equal(await cell('<p>One.</p><p>Two.</p>'), expected('One.\n\nTwo.'))
+})
+
+test('containers and links in an HTML table are written as on the rest of the page', async () => {
+  const md = await convert(
+    '<table><tbody><tr>' +
+      '<td><div class="theme-admonition theme-admonition-note"><div>Before you start</div><div><p>See <a href=/hazelcast/5.7/maps>Maps</a>.</p></div></div></td>' +
+      '<td><div><ul role=tablist><li role=tab>XML</li></ul><div><div role=tabpanel><p>X</p></div></div></div></td>' +
+      '</tr></tbody></table>',
+    { siteUrl: 'https://docs.hazelcast.com', markdownRoutes: new Set(['/hazelcast/5.7/maps']) },
+  )
+  assert.equal(
+    md,
+    '<table>\n<tr>\n<td>\n<Note title="Before you start">\n\nSee [Maps](https://docs.hazelcast.com/hazelcast/5.7/maps.md).\n\n</Note>\n</td>\n' +
+      '<td>\n<Tabs>\n<Tab label="XML">\n\nX\n\n</Tab>\n</Tabs>\n</td>\n</tr>\n</table>\n',
+  )
+})
+
+test('a line break in a Markdown table cell is kept as <br>', async () => {
+  const md = await convert('<table><thead><tr><th>A</th></tr></thead><tbody><tr><td>One.<br><br>Two.</td></tr></tbody></table>')
+  assert.equal(md, '| A |\n| - |\n| One.<br><br>Two. |\n')
 })
 
 test('links: absolute, and to the .md copy when the target has one', async () => {
