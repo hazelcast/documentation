@@ -344,3 +344,82 @@ This example assumes that you have a map named `myMap` of type `IMap<Person, Lon
 5. A new entry with the same partition key will be put to the same cluster member.
 
 When you want to query for an entry with the key `new Person(1, "John", 3)`, the exact same turn of events described above occurs, except the operation will be `get` instead of `put`.
+
+## Zero-hash partition keys
+
+If a separate partition key has a Murmur3 hash of `0`, Hazelcast historically wrote `0` in the serialized key header. Because `0` also means "no partition hash", affected keys fell back to whole-object hashing and lost data affinity.
+
+Set the `hazelcast.partition.hash.avoid.zero` property to `true` on all members and clients to fix this behavior. When enabled, Hazelcast writes `Integer.MIN_VALUE` instead of `0` for those partition keys, which maps composite keys and their main key to partition `0`. This property is `false` by default to provide a transition window.
+
+### Scan for affected keys
+
+Before enabling `hazelcast.partition.hash.avoid.zero`, check whether your cluster contains affected entries:
+
+1. Enable scripting on members (`management-center.scripting-enabled: true`) and ensure Groovy (`groovy` and `groovy-jsr223`) is on the member classpath.
+2. In Management Center, open **Scripting**, select all members, choose the **Groovy** engine, and run:
+
+```groovy
+import com.hazelcast.core.DistributedObject
+import com.hazelcast.map.IMap
+import com.hazelcast.partition.PartitioningStrategy
+import com.hazelcast.partition.strategy.AttributePartitioningStrategy
+import com.hazelcast.partition.strategy.DefaultPartitioningStrategy
+import com.hazelcast.spi.properties.ClusterProperty
+
+def EMPTY = { obj -> null } as PartitioningStrategy
+def ss = hazelcast.serializationService
+def globalClass = hazelcast.config.getProperty(ClusterProperty.PARTITIONING_STRATEGY_CLASS.name)
+def globalStrategy = (globalClass && !globalClass.isEmpty())
+        ? Class.forName(globalClass).getDeclaredConstructor().newInstance()
+        : new DefaultPartitioningStrategy()
+
+def maxSamples = 10
+def report = new StringBuilder()
+def totalAffected = 0L
+
+hazelcast.distributedObjects
+    .findAll { it instanceof IMap && !it.name.startsWith("__") }
+    .each { DistributedObject obj ->
+        def mapName = obj.name
+        def mapCfg = hazelcast.config.findMapConfig(mapName)
+        PartitioningStrategy strategy = null
+
+        def psCfg = mapCfg.partitioningStrategyConfig
+        if (psCfg?.partitioningStrategy != null) {
+            strategy = psCfg.partitioningStrategy
+        } else if (psCfg?.partitioningStrategyClass) {
+            strategy = Class.forName(psCfg.partitioningStrategyClass).getDeclaredConstructor().newInstance()
+        } else if (mapCfg.partitioningAttributeConfigs && !mapCfg.partitioningAttributeConfigs.isEmpty()) {
+            def attrs = mapCfg.partitioningAttributeConfigs.collect { it.attributeName } as String[]
+            strategy = new AttributePartitioningStrategy(attrs)
+        } else {
+            strategy = globalStrategy
+        }
+
+        def affected = 0L
+        def samples = []
+        IMap map = hazelcast.getMap(mapName)
+        for (def key : map.localKeySet()) {
+            def pk = strategy.getPartitionKey(key)
+            if (pk != null && pk != key) {
+                def pkData = ss.toData(pk, EMPTY)
+                if (pkData != null && pkData.getPartitionHash() == 0) {
+                    affected++
+                    if (samples.size() < maxSamples) {
+                        samples << key.toString()
+                    }
+                }
+            }
+        }
+        if (affected > 0) {
+            totalAffected += affected
+            report.append("Map '${mapName}': ${affected} affected key(s) on this member. Samples: ${samples}\n")
+        }
+    }
+
+return (totalAffected == 0
+        ? "No affected keys found on member ${hazelcast.cluster.localMember.address}."
+        : "Member ${hazelcast.cluster.localMember.address} found ${totalAffected} affected key(s):\n${report}").toString()
+```
+
+If the script reports affected keys, remove and re-insert them after enabling `hazelcast.partition.hash.avoid.zero=true` across all members and clients.
