@@ -61,8 +61,8 @@ export const versionedVariables: Record<string, Record<string, Record<string, st
       "page-latest-supported-python-client": "5.7.0"
     },
     "5.7": {
-      "ee-version": "5.7.3",
-      "full-version": "5.7.3",
+      "ee-version": "5.7.4",
+      "full-version": "5.7.4",
       "hz-repo-swagger-branch": "master",
       "jet-version": "4.5.4",
       "minimum-java-version": "17",
