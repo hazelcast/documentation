@@ -8,7 +8,9 @@ slug: /data-structures/map-config
 import Tabs from "@theme/Tabs";
 import TabItem from "@theme/TabItem";
 
-Map configuration is part of the overall Hazelcast server configuration. When you create your map, it inherits the configuration that is set up on the server. It is important to plan your map configuration ahead of time, as you cannot change the configuration of a map once it is created without restarting your entire cluster.
+Map configuration is part of the overall Hazelcast server configuration. When you create your map, it inherits the configuration that is set up on the server. It is important to plan your map configuration ahead of time.
+
+To change the configuration of an existing map, shut down all members, then start them with the new configuration. This is a [whole cluster restart](../../../../operate-and-manage/maintaining-a-cluster/restart-cluster.mdx#whole), not a rolling restart. During a rolling restart, members with the old and new configuration run at the same time, and Hazelcast does not check that their map configurations match. Some changes can then cause data loss, such as removing a write-behind MapStore.
 
 ## Hazelcast Map Configuration Defaults {/* #map-configuration-defaults */}
 
